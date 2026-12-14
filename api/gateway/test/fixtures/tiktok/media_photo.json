@@ -1,0 +1,49 @@
+{
+  "request": "/videos/media?video=7715596235788307725",
+  "response": {
+    "id": "7715596235788307725",
+    "link": "https://www.tiktok.com/@tiktok/photo/7715596235788307725",
+    "type": "photo",
+    "description": "you loved, remixed and reimagined them, these are your top 10 global songs of #TheYearOnTikTok 👏",
+    "author": {
+      "id": "107955",
+      "sec_uid": "MS4wLjABAAAAv7iSuuXDJGDvJkmH_vz1qkDZYo1apxgzaxdBSeIuPiM",
+      "username": "tiktok",
+      "nickname": "TikTok",
+      "link": "https://www.tiktok.com/@tiktok",
+      "profile_picture": "https://p16-common-sign.tiktokcdn.com/tos-maliva-avt-0068/ba67b11de451691939223e9d978e613a~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=14579&refresh_token=da9d889b&x-expires=1797382800&x-signature=C5FkUxPlNNjPijciblDiTO32ybA%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=my3",
+      "is_verified": true,
+      "is_private": false,
+      "biography": "Your next discovery is waiting on TikTok."
+    },
+    "cover": "https://p16-common-sign.tiktokcdn.com/tos-maliva-i-photomode-us/06f9acd922484fa1974e0f61394c6d83~tplv-photomode-image.jpeg?dr=14555&x-expires=1797382800&x-signature=ASQwsqWyRhr7h%2BETAMSooLTa%2FCE%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=9b759fb9&idc=my2&ftpl=1",
+    "video": null,
+    "images": [
+      {
+        "width": 1080,
+        "height": 1350,
+        "link": "https://p16-common-sign.tiktokcdn.com/tos-maliva-i-photomode-us/06f9acd922484fa1974e0f61394c6d83~tplv-photomode-image.jpeg?dr=14555&x-expires=1797382800&x-signature=ASQwsqWyRhr7h%2BETAMSooLTa%2FCE%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=9b759fb9&idc=my2&ftpl=1",
+        "links": [
+          "https://p16-common-sign.tiktokcdn.com/tos-maliva-i-photomode-us/06f9acd922484fa1974e0f61394c6d83~tplv-photomode-image.jpeg?dr=14555&x-expires=1797382800&x-signature=ASQwsqWyRhr7h%2BETAMSooLTa%2FCE%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=9b759fb9&idc=my2&ftpl=1",
+          "https://p19-common-sign.tiktokcdn.com/tos-maliva-i-photomode-us/06f9acd922484fa1974e0f61394c6d83~tplv-photomode-image.jpeg?dr=14555&x-expires=1797382800&x-signature=HEpCJ2J2iDwuQaRTe9DvScczfOM%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=9b759fb9&idc=my2&ftpl=1"
+        ]
+      }
+    ],
+    "music": {
+      "id": "0",
+      "title": "original sound - TikTok",
+      "link": "https://www.tiktok.com/music/original-sound-TikTok-0",
+      "author_name": null,
+      "album": null,
+      "duration_seconds": null,
+      "play_link": null,
+      "cover": null,
+      "is_original_sound": false,
+      "is_copyrighted": false,
+      "is_commercial_use_allowed": null,
+      "is_unlimited_music": null,
+      "is_private": null,
+      "streaming_links": []
+    }
+  }
+}

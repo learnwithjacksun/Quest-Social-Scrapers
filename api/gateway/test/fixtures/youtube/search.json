@@ -1,0 +1,1498 @@
+{
+  "request": "/search?query=lofi&type=video",
+  "response": {
+    "query": "lofi",
+    "estimated_total_count": 11766538,
+    "correction": null,
+    "count": 20,
+    "results": [
+      {
+        "type": "video",
+        "id": "P-XnYn3FUq4",
+        "title": "Christian Lofi Playlist - To relax, chill, study, or pray to. 📚",
+        "link": "https://www.youtube.com/watch?v=P-XnYn3FUq4",
+        "thumbnail": "https://i.ytimg.com/vi/P-XnYn3FUq4/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDE7wKAJX5rziHgSOksc8sNJCc4fQ",
+        "description": "Your mental clarity and ability to focus is too critical for you to not be intentional!! This 3-hour mix of soothing LoFi is designed to ...",
+        "duration_seconds": 11284,
+        "view_count": 1041456,
+        "watching_count": null,
+        "published_time_text": "1 year ago",
+        "is_live": false,
+        "is_upcoming": false,
+        "scheduled_start_at": null,
+        "badges": [
+          "4K"
+        ],
+        "channel": {
+          "id": "UCOVQ9bWjKpS_1DSieC3LIUQ",
+          "name": "REDEFINED TV",
+          "handle": "@Beredefined",
+          "link": "https://www.youtube.com/@Beredefined",
+          "thumbnail": "https://yt3.ggpht.com/ytc/AIdro_k1_Mchmqj1qUmUmYh80jWhuEz03N0jvydkePQrBZwdyA=s68-c-k-c0x00ffffff-no-rj",
+          "is_verified": true,
+          "is_artist": false
+        }
+      },
+      {
+        "type": "video",
+        "id": "UJs6__K7gSY",
+        "title": "Bedtime Lofi 💤  8 hours of relaxing beats to sleep to",
+        "link": "https://www.youtube.com/watch?v=UJs6__K7gSY",
+        "thumbnail": "https://i.ytimg.com/vi/UJs6__K7gSY/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDA8IrebGVz9w6NwVV6tCAQqDpKkQ",
+        "description": "Time to catch some z's with our brand-new 8hr sleep mix, perfect to help you unwind and guide you into deep sleep | Listen ...",
+        "duration_seconds": 28828,
+        "view_count": 8873144,
+        "watching_count": null,
+        "published_time_text": "1 year ago",
+        "is_live": false,
+        "is_upcoming": false,
+        "scheduled_start_at": null,
+        "badges": [
+          "6 products"
+        ],
+        "channel": {
+          "id": "UCSJ4gkVC6NrvII8umztf0Ow",
+          "name": "Lofi Girl",
+          "handle": null,
+          "link": "https://www.youtube.com/channel/UCSJ4gkVC6NrvII8umztf0Ow",
+          "thumbnail": "https://yt3.ggpht.com/REcZL_LGu0DaDaC-G7VIbN0uE_5l-i_dw6ZvOETRnY3pRhUmfkOq6C1MLephPZkV4VSzQAhEi_4=s88-c-k-c0x00ffffff-no-rj",
+          "is_verified": true,
+          "is_artist": true
+        }
+      },
+      {
+        "type": "video",
+        "id": "rFZHOHl-L8A",
+        "title": "lofi hip hop radio 📚 beats to relax/study to",
+        "link": "https://www.youtube.com/watch?v=rFZHOHl-L8A",
+        "thumbnail": "https://i.ytimg.com/vi/rFZHOHl-L8A/hq720.jpg?v=6ad62bed&sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCdekX1ygqqUJynjbliA5ayfR7tlw",
+        "description": "Holiday season is approaching 2026 Christmas playlist available now: https://lnk.to/Christmas_lofi02 | Listen on Spotify, ...",
+        "duration_seconds": null,
+        "view_count": null,
+        "watching_count": 10332,
+        "published_time_text": null,
+        "is_live": true,
+        "is_upcoming": false,
+        "scheduled_start_at": null,
+        "badges": [
+          "21 products"
+        ],
+        "channel": {
+          "id": "UCSJ4gkVC6NrvII8umztf0Ow",
+          "name": "Lofi Girl",
+          "handle": null,
+          "link": "https://www.youtube.com/channel/UCSJ4gkVC6NrvII8umztf0Ow",
+          "thumbnail": "https://yt3.ggpht.com/REcZL_LGu0DaDaC-G7VIbN0uE_5l-i_dw6ZvOETRnY3pRhUmfkOq6C1MLephPZkV4VSzQAhEi_4=s88-c-k-c0x00ffffff-no-rj",
+          "is_verified": true,
+          "is_artist": true
+        }
+      },
+      {
+        "type": "video",
+        "id": "sF80I-TQiW0",
+        "title": "90's Chill Lofi ☕️ Study Music Lofi Rain Chillhop Beats ☔️ Lofi Rain Playlist",
+        "link": "https://www.youtube.com/watch?v=sF80I-TQiW0",
+        "thumbnail": "https://i.ytimg.com/vi/sF80I-TQiW0/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDvC6F5Dp3k6NUG05KMqn8XpBFQuQ",
+        "description": "The Japanese Town is dedicated for lofi beats & lofi rain music. We present relaxing rain Atmosphere and lofi ambience which is ...",
+        "duration_seconds": 42825,
+        "view_count": 33146336,
+        "watching_count": null,
+        "published_time_text": "Streamed 2 years ago",
+        "is_live": false,
+        "is_upcoming": false,
+        "scheduled_start_at": null,
+        "badges": [
+          "4K"
+        ],
+        "channel": {
+          "id": "UCuS_-bvOCh4W5Sy11Uf4H5A",
+          "name": "The Japanese Town",
+          "handle": "@TheJapaneseTown-jt6fy",
+          "link": "https://www.youtube.com/@TheJapaneseTown-jt6fy",
+          "thumbnail": "https://yt3.ggpht.com/qSCIEHMCVV3joyY5lrPVv1xoHwPk-ou_M-7r5yrORp9bNJT6H_wsUlZ46Nn6cxajPOheR0hxzg4=s68-c-k-c0x00ffffff-no-rj",
+          "is_verified": null,
+          "is_artist": null
+        }
+      },
+      {
+        "type": "video",
+        "id": "JD-kMIpDfnY",
+        "title": "lofi hip hop radio 💤 beats to sleep/chill to",
+        "link": "https://www.youtube.com/watch?v=JD-kMIpDfnY",
+        "thumbnail": "https://i.ytimg.com/vi/JD-kMIpDfnY/hq720.jpg?v=6ad62daa&sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAvnKB17vr74kxVQz64qz2irNlE4A",
+        "description": "Listen on Spotify, Apple music and more → https://fanlink.tv/Lofi-Sleep | Lofi Girl on all social media ...",
+        "duration_seconds": null,
+        "view_count": null,
+        "watching_count": 1536,
+        "published_time_text": null,
+        "is_live": true,
+        "is_upcoming": false,
+        "scheduled_start_at": null,
+        "badges": [
+          "21 products"
+        ],
+        "channel": {
+          "id": "UCSJ4gkVC6NrvII8umztf0Ow",
+          "name": "Lofi Girl",
+          "handle": null,
+          "link": "https://www.youtube.com/channel/UCSJ4gkVC6NrvII8umztf0Ow",
+          "thumbnail": "https://yt3.ggpht.com/REcZL_LGu0DaDaC-G7VIbN0uE_5l-i_dw6ZvOETRnY3pRhUmfkOq6C1MLephPZkV4VSzQAhEi_4=s88-c-k-c0x00ffffff-no-rj",
+          "is_verified": true,
+          "is_artist": true
+        }
+      },
+      {
+        "type": "video",
+        "id": "lTRiuFIWV54",
+        "title": "1 A.M Study Session 📚 [lofi hip hop]",
+        "link": "https://www.youtube.com/watch?v=lTRiuFIWV54",
+        "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAq8gHVPtzHjHLuLO3_wVOk1BLifw",
+        "description": "Listen on Spotify, Apple music and more → https://fanlink.tv/lofigirl-music | Create your lofi avatar now ...",
+        "duration_seconds": 3674,
+        "view_count": 139081795,
+        "watching_count": null,
+        "published_time_text": "7 years ago",
+        "is_live": false,
+        "is_upcoming": false,
+        "scheduled_start_at": null,
+        "badges": [
+          "3 products"
+        ],
+        "channel": {
+          "id": "UCSJ4gkVC6NrvII8umztf0Ow",
+          "name": "Lofi Girl",
+          "handle": null,
+          "link": "https://www.youtube.com/channel/UCSJ4gkVC6NrvII8umztf0Ow",
+          "thumbnail": "https://yt3.ggpht.com/REcZL_LGu0DaDaC-G7VIbN0uE_5l-i_dw6ZvOETRnY3pRhUmfkOq6C1MLephPZkV4VSzQAhEi_4=s88-c-k-c0x00ffffff-no-rj",
+          "is_verified": true,
+          "is_artist": true
+        },
+        "chapters": [
+          {
+            "title": "Intro",
+            "start_seconds": 0,
+            "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault_14000.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAxbk_XqxSiOSmWykqEQ86f6jbysg"
+          },
+          {
+            "title": "WYS - Snowman",
+            "start_seconds": 15,
+            "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault_43000.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLD4JmOnFhEh0KUgI3anQeOJCzClLw"
+          },
+          {
+            "title": "Fatb - Cotton Cloud",
+            "start_seconds": 205,
+            "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault_227966.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAkqknxvgpKm5BsDORjdmP2z5d7dg"
+          },
+          {
+            "title": "rook1e x tender spring - the places we used to walk",
+            "start_seconds": 328,
+            "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault_375933.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLA28_B0q5EUiuoIgM0JMPXpZhe_aA"
+          },
+          {
+            "title": "imagiro - wool gloves",
+            "start_seconds": 464,
+            "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault_495833.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDHvIuKsWKt8sou_llMorNkuDuavg"
+          },
+          {
+            "title": "Glimlip x Yasper - I'm sorry",
+            "start_seconds": 628,
+            "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault_687866.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDiwawmr9fTeyZ-yX2PdJiR949rZQ"
+          },
+          {
+            "title": "mell-ø - Nova",
+            "start_seconds": 763,
+            "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault_763200.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBcCPXqU3dozDxofCsUZ1L91b82gA"
+          },
+          {
+            "title": "goosetaf x the fields tape x francis - carried away",
+            "start_seconds": 864,
+            "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault_914300.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCjtHbqPkMq8NWM_iGHs2G44nbi5g"
+          },
+          {
+            "title": "j'san x epektase - snow & sand",
+            "start_seconds": 980,
+            "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault_986166.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBUZ9PmmqZjcpOtbi7o8T-spFksiA"
+          },
+          {
+            "title": "HM Surf - Single Phial",
+            "start_seconds": 1142,
+            "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault_1174100.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDvnt3suzupHl7s4ddF8lipgmJJdA"
+          },
+          {
+            "title": "cocabona x Glimlip - Drops",
+            "start_seconds": 1246,
+            "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault_1291200.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCGKNW3ha_amI-ssTurWexVxKXnyQ"
+          },
+          {
+            "title": "Aso - espresso",
+            "start_seconds": 1363,
+            "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault_1363133.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBbr-jWUaG8o4KDVk18ZbJduN2LYw"
+          },
+          {
+            "title": "Ambulo x mell-ø - Luminescence",
+            "start_seconds": 1510,
+            "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault_1514000.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLA1duyUaucC9g9GdlMZzy4ZLU2YVQ"
+          },
+          {
+            "title": "DLJ x BIDØ - Explorers",
+            "start_seconds": 1610,
+            "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault_1666066.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLD1HZudcHRS3ZXZMSdoq46ErexLAg"
+          },
+          {
+            "title": "Sarcastic Sounds - Wish You Were Mine",
+            "start_seconds": 1728,
+            "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault_1743000.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAO7Npa8XW3VIDIn_BwWOLazcavnw"
+          },
+          {
+            "title": "BluntOne - Reflections",
+            "start_seconds": 1851,
+            "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault_1888966.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLC0U4yySr5xFqEucy2KYmvbYD9QTg"
+          },
+          {
+            "title": "Purrple Cat - Alone Time",
+            "start_seconds": 1968,
+            "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault_2003866.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDql9cqbd1qHDjeb9JSVqQuY2Nn2A"
+          },
+          {
+            "title": "Kupla - Owls of the Night",
+            "start_seconds": 2168,
+            "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault_2185966.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLA8tTE9iFU6TpzxeSN-WYBj4TirCQ"
+          },
+          {
+            "title": "dryhope - Steps",
+            "start_seconds": 2308,
+            "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault_2336833.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDAxnO3xwGtxH0NkLEAepfujxrIog"
+          },
+          {
+            "title": "ENRA - amber",
+            "start_seconds": 2454,
+            "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault_2497866.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCQbJy4DvvFGB9XbwhU4XM1zfoJjg"
+          },
+          {
+            "title": "Psalm Trees - fever",
+            "start_seconds": 2540,
+            "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault_2570833.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDdpFlKRN2oHVyVRWSsadLJerGvxw"
+          },
+          {
+            "title": "H.1 - Circle",
+            "start_seconds": 2691,
+            "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault_2718800.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLD8xJqN1pWqSKH6vun0r9PtQfo1Gw"
+          },
+          {
+            "title": "Pandrezz - Cuddlin",
+            "start_seconds": 2801,
+            "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault_2833300.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLChV72gwtrhlSuJcMDx31a8h7NaZA"
+          },
+          {
+            "title": "Jordy Chandra - Late Night Call",
+            "start_seconds": 2972,
+            "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault_2984266.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCYqNbhXm73UyPH-FaiNzQcTIh3FA"
+          },
+          {
+            "title": "less.people - Gyoza",
+            "start_seconds": 3104,
+            "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault_3135166.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAJ-UESXUoflqMOUuLhpec1CDeWBw"
+          },
+          {
+            "title": "G Mills - Keyframe",
+            "start_seconds": 3222,
+            "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault_3252066.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAwJ7ripQYQberrHzK926rwPHvkSQ"
+          },
+          {
+            "title": "mvdb - breeze",
+            "start_seconds": 3392,
+            "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault_3401033.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAZH_JGyrf6huy1ZD-RKqyEoY4_ug"
+          },
+          {
+            "title": "Mondo Loops - Lunar Drive",
+            "start_seconds": 3486,
+            "thumbnail": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault_3512000.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLABKT4_Q6OJ_9L87m-XxAOwCW-DhQ"
+          }
+        ]
+      },
+      {
+        "type": "video",
+        "id": "rjYm7L9B7R0",
+        "title": "Night Balcony Lofi 🌙 Chill Beats for Late Night Minds ☔ Lofi Rain Playlist",
+        "link": "https://www.youtube.com/watch?v=rjYm7L9B7R0",
+        "thumbnail": "https://i.ytimg.com/vi/rjYm7L9B7R0/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAWHFlxTHhdzk6-mn44Iy9gwBLUhQ",
+        "description": "Night Balcony Lofi Chill Beats for Late Night Minds ☔ Lofi Rain Playlist Retro-Rhythm is dedicated for lofi beats & lofi rain music ...",
+        "duration_seconds": 6130,
+        "view_count": 1292921,
+        "watching_count": null,
+        "published_time_text": "1 year ago",
+        "is_live": false,
+        "is_upcoming": false,
+        "scheduled_start_at": null,
+        "badges": [
+          "4K"
+        ],
+        "channel": {
+          "id": "UC0eMHSuZ-3ssTCs4dDPwAnQ",
+          "name": "Retro-Rhythm",
+          "handle": "@retrorhythm-on",
+          "link": "https://www.youtube.com/@retrorhythm-on",
+          "thumbnail": "https://yt3.ggpht.com/PwMcsN6OcCiShl8X4ksg4tPlNtirm6dsj1yrLDxJ404mNHElhZhonmDsqXhIXfuvgzYY8sBUsao=s68-c-k-c0x00ffffff-no-rj",
+          "is_verified": null,
+          "is_artist": null
+        }
+      },
+      {
+        "type": "video",
+        "id": "VAlMDl00mYY",
+        "title": "sleep lofi radio 🌌 relaxing music to sleep/dream to",
+        "link": "https://www.youtube.com/watch?v=VAlMDl00mYY",
+        "thumbnail": "https://i.ytimg.com/vi/VAlMDl00mYY/hq720.jpg?v=6ad62e47&sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAgGDF433vsw7GaUAacYgzDg9S27w",
+        "description": "Relaxing lofi music to sleep, dream and unwind in a cozy bedroom atmosphere. | Listen on Spotify, Apple Music and more ...",
+        "duration_seconds": null,
+        "view_count": null,
+        "watching_count": 1106,
+        "published_time_text": null,
+        "is_live": true,
+        "is_upcoming": false,
+        "scheduled_start_at": null,
+        "badges": [
+          "21 products"
+        ],
+        "channel": {
+          "id": "UCSJ4gkVC6NrvII8umztf0Ow",
+          "name": "Lofi Girl",
+          "handle": null,
+          "link": "https://www.youtube.com/channel/UCSJ4gkVC6NrvII8umztf0Ow",
+          "thumbnail": "https://yt3.ggpht.com/REcZL_LGu0DaDaC-G7VIbN0uE_5l-i_dw6ZvOETRnY3pRhUmfkOq6C1MLephPZkV4VSzQAhEi_4=s88-c-k-c0x00ffffff-no-rj",
+          "is_verified": true,
+          "is_artist": true
+        }
+      },
+      {
+        "type": "video",
+        "id": "n61ULEU7CO0",
+        "title": "Best of lofi hip hop 2021 ✨ [beats to relax/study to]",
+        "link": "https://www.youtube.com/watch?v=n61ULEU7CO0",
+        "thumbnail": "https://i.ytimg.com/vi/n61ULEU7CO0/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAi4TCpAtbxLFIBULRlcZHudl1uFw",
+        "description": "Listen on Spotify, Apple music and more → https://fanlink.tv/BestofLofi2021 The new Lofi Girl compilation “Best of 2021” is out now ...",
+        "duration_seconds": 22258,
+        "view_count": 59292314,
+        "watching_count": null,
+        "published_time_text": "4 years ago",
+        "is_live": false,
+        "is_upcoming": false,
+        "scheduled_start_at": null,
+        "badges": [
+          "1 product"
+        ],
+        "channel": {
+          "id": "UCSJ4gkVC6NrvII8umztf0Ow",
+          "name": "Lofi Girl",
+          "handle": null,
+          "link": "https://www.youtube.com/channel/UCSJ4gkVC6NrvII8umztf0Ow",
+          "thumbnail": "https://yt3.ggpht.com/REcZL_LGu0DaDaC-G7VIbN0uE_5l-i_dw6ZvOETRnY3pRhUmfkOq6C1MLephPZkV4VSzQAhEi_4=s88-c-k-c0x00ffffff-no-rj",
+          "is_verified": true,
+          "is_artist": true
+        }
+      },
+      {
+        "type": "video",
+        "id": "kWnxXiFUkag",
+        "title": "“PALM SPRINGS” / Smoothl R&B Afro Jazz Lofi Mix | Late Nights, Chill Afro | Ideal for Focus Work Day",
+        "link": "https://www.youtube.com/watch?v=kWnxXiFUkag",
+        "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCw3hL8pZO5_1UeNMzo0CUfD6oB_w",
+        "description": "Chill Afro Lofi Jazz Mix 2026 “palm springs” — A Smooth R&B Afro Mix made for quiet mornings, deep focus, and smooth rooftop ...",
+        "duration_seconds": 5167,
+        "view_count": 722833,
+        "watching_count": null,
+        "published_time_text": "3 months ago",
+        "is_live": false,
+        "is_upcoming": false,
+        "scheduled_start_at": null,
+        "badges": [
+          "4K"
+        ],
+        "channel": {
+          "id": "UCiQj80dfjzopdceBm9aSI7Q",
+          "name": "Log Drums",
+          "handle": "@bylogdrums",
+          "link": "https://www.youtube.com/@bylogdrums",
+          "thumbnail": "https://yt3.ggpht.com/2z03QNjG8pRB4jaRHGsDuN_CDdp7oacg5xGOZjibMpDfQOgHL0qBMZvkCNWKVZFprQdnMpBM=s68-c-k-c0x00ffffff-no-rj",
+          "is_verified": null,
+          "is_artist": null
+        },
+        "chapters": [
+          {
+            "title": "Afro Chill Love",
+            "start_seconds": 0,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_18866.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCofR7AT55v05TU3y1pvudq0OkhXA"
+          },
+          {
+            "title": "No Wahala",
+            "start_seconds": 175,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_198833.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBpQcpJOwMK3cHySBQXuV4SVOcgAg"
+          },
+          {
+            "title": "LoFi Afrobeats",
+            "start_seconds": 311,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_318800.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCv2VXZtDpZgrkD0U8A_xqsPwRI5w"
+          },
+          {
+            "title": "Slow Wine",
+            "start_seconds": 469,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_469266.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLD-pDV3apzqHJdaV-_TtNHYP7RAwg"
+          },
+          {
+            "title": "Afro 5AM",
+            "start_seconds": 629,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_649233.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCg0CIiZ1VDFJC0t4BgMm82ZjA6ag"
+          },
+          {
+            "title": "Sweet Escape",
+            "start_seconds": 840,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_859266.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDOeVpowyKlGaz5qVTmoZfdql7ufA"
+          },
+          {
+            "title": "Chill Amapiano",
+            "start_seconds": 1006,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_1009266.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBX6GCb_5S4KnzbFsw_qe4pwCRzlQ"
+          },
+          {
+            "title": "Good Vibes",
+            "start_seconds": 1131,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_1159266.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLD-xdJl7355gN8BUW-xU4nz2coTgA"
+          },
+          {
+            "title": "Lagos Nights",
+            "start_seconds": 1342,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_1343200.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDRxV4hUZGj-sNm17tmGL7STnq8ng"
+          },
+          {
+            "title": "Soft Life",
+            "start_seconds": 1432,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_1433200.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLC-3qbr5QH6E65eSAeNuVttoUuTiQ"
+          },
+          {
+            "title": "Afro Soul Mood",
+            "start_seconds": 1574,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_1579066.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLA3NyslrJqqAfILC_2IKE-_Ze-Deg"
+          },
+          {
+            "title": "Midnight Afrobeats",
+            "start_seconds": 1754,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_1759000.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDmyunvEtpmuWP1OXnnG-a4zKYi9Q"
+          },
+          {
+            "title": "Lowkey Love",
+            "start_seconds": 1881,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_1908966.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLC2FdsV95UMdeMdIwJA736DzoATjg"
+          },
+          {
+            "title": "After Midnight",
+            "start_seconds": 2055,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_2059000.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBv70IPTCdMjTShEC2rlmD44EYwew"
+          },
+          {
+            "title": "My Love",
+            "start_seconds": 2243,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_2243000.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBEbvTFI54x8NjGbNOvGeTdjra4uQ"
+          },
+          {
+            "title": "Don’t Rush",
+            "start_seconds": 2399,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_2418866.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCJU8rcZLahpD5wYMpdb825GZSQuQ"
+          },
+          {
+            "title": "Find Me",
+            "start_seconds": 2522,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_2538833.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCWb54xMEg_5AWsZnQO0cdDaJB90w"
+          },
+          {
+            "title": "Sun & Sea",
+            "start_seconds": 2691,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_2717800.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLC4GfCS5_J3wdlEnLbTQLM60XB_zg"
+          },
+          {
+            "title": "5AM in Lagos",
+            "start_seconds": 2878,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_2898766.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBFA6XME6ZwkzAJJOmC1ove8JVsXw"
+          },
+          {
+            "title": "Deep Feelings",
+            "start_seconds": 2949,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_2958733.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAJl6zNhb7RPNleEEFOD1ogH_CZzQ"
+          },
+          {
+            "title": "Late Night Afro",
+            "start_seconds": 3090,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_3109200.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDE2PXykq62p6Cd1urTmSyUp9PzTA"
+          },
+          {
+            "title": "Afro LoFi Dreams",
+            "start_seconds": 3274,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_3289166.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCTETE8nR-wDr3gum-caJOM3VQ2Qg"
+          },
+          {
+            "title": "Lost Location",
+            "start_seconds": 3450,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_3469133.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBud7MhHfI_iinG4CtQqz3gzcahSw"
+          },
+          {
+            "title": "Far From Home",
+            "start_seconds": 3603,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_3619133.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLANZkdLtyxuOJQHUvDbaF5cSNqO-A"
+          },
+          {
+            "title": "Soul Dome",
+            "start_seconds": 3793,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_3799133.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLB_Rmlb-bEectY154d1FEtdJC8BaQ"
+          },
+          {
+            "title": "Inside Your Love",
+            "start_seconds": 3980,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_3982166.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBPdxGy1eu_j6McaceD5-mTS6-Ukg"
+          },
+          {
+            "title": "Chill Afro R&B",
+            "start_seconds": 4156,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_4159000.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAw1UefdZAKGqGwGcKSB1DwBeJuXg"
+          },
+          {
+            "title": "LoFi Dome",
+            "start_seconds": 4328,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_4339000.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLA8HKKHQ_sHXIv98oxwbrUTR2Vs9w"
+          },
+          {
+            "title": "Private Location",
+            "start_seconds": 4502,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_4519000.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLA2xmhsNg1uX_o4SZI777Eusr1AYA"
+          },
+          {
+            "title": "Afro Love Song",
+            "start_seconds": 4669,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_4669000.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCnlEoJHDjoaeTLx4YRZ-li4mvldQ"
+          },
+          {
+            "title": "Summer Afrosoul",
+            "start_seconds": 4811,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_4819000.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLC2nvqvRWbjCVuaQvqqDDvalJW7Qw"
+          },
+          {
+            "title": "Lucky Love",
+            "start_seconds": 4992,
+            "thumbnail": "https://i.ytimg.com/vi/kWnxXiFUkag/hqdefault_4998833.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAVLZ7B-lPJqkCzkGHPUiUcJaSsRQ"
+          }
+        ]
+      },
+      {
+        "type": "video",
+        "id": "WWjDHX-s-vc",
+        "title": "Warm Lofi Coffee ☕ Let the City Fade Behind You 🌆 Lofi Beats for Work / Study / Relax",
+        "link": "https://www.youtube.com/watch?v=WWjDHX-s-vc",
+        "thumbnail": "https://i.ytimg.com/vi/WWjDHX-s-vc/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBgX1CAXnWmOW4ybi9eK6kdWWgBLQ",
+        "description": "W I N D: https://open.spotify.com/playlist/42osoxBtcCiqNFv0lXTKKC Warm Lofi Coffee ☕ Let the City Fade Behind You Lofi ...",
+        "duration_seconds": 42899,
+        "view_count": 111004,
+        "watching_count": null,
+        "published_time_text": "Streamed 1 month ago",
+        "is_live": false,
+        "is_upcoming": false,
+        "scheduled_start_at": null,
+        "badges": [],
+        "channel": {
+          "id": "UCPb7HS_gEFJYV-1IOrKIUKw",
+          "name": "W I N D",
+          "handle": "@windlofi.",
+          "link": "https://www.youtube.com/@windlofi.",
+          "thumbnail": "https://yt3.ggpht.com/IUp-7w1zir3rb96hveOGeC4QEflVa-jjYwxnEMIWx1UdUfdIvgoNAP5s7uKXrbgx_pLPjYUf=s68-c-k-c0x00ffffff-no-rj",
+          "is_verified": null,
+          "is_artist": null
+        }
+      },
+      {
+        "type": "video",
+        "id": "BCxTQq0UiFs",
+        "title": "Chill Lofi Beats Mix [chill lo-fi hip hop beats/Study & Relax Music] Vol. 32",
+        "link": "https://www.youtube.com/watch?v=BCxTQq0UiFs",
+        "thumbnail": "https://i.ytimg.com/vi/BCxTQq0UiFs/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBp8ebPgLt4RmEjYGA7SmvEOP9JAA",
+        "description": "lofimusic #chill #lofi #lofihiphop # Chill Lofi Beats [chill lo-fi hip hop beats] Chill Drive - Lofi hip hop mix - Stress Relief, Relaxing ...",
+        "duration_seconds": 6175,
+        "view_count": 6298625,
+        "watching_count": null,
+        "published_time_text": "2 years ago",
+        "is_live": false,
+        "is_upcoming": false,
+        "scheduled_start_at": null,
+        "badges": [
+          "4K"
+        ],
+        "channel": {
+          "id": "UCl2qLIrrC5hc5LBf2oJYZpQ",
+          "name": "Art Is Sound",
+          "handle": "@artissound7",
+          "link": "https://www.youtube.com/@artissound7",
+          "thumbnail": "https://yt3.ggpht.com/cqklrqFxX0JmDfcCRAZwUh1xkNigGZ6AJbZ9npoCbRftkNogIeey0Gy7ZJBddd4NhPvdx7WxGg=s68-c-k-c0x00ffffff-no-rj",
+          "is_verified": null,
+          "is_artist": null
+        }
+      },
+      {
+        "type": "video",
+        "id": "PlgncUNp-80",
+        "title": "Be Still, God Is Here | Psalm 46 Lo-Fi Jazz | 1 Hour of Lofi with Jesus",
+        "link": "https://www.youtube.com/watch?v=PlgncUNp-80",
+        "thumbnail": "https://i.ytimg.com/vi/PlgncUNp-80/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAoAMzP_vAHoi4Gmnrz8lCn-IFs4g",
+        "description": "The comforting words of Psalm 46:10, this peaceful hour of Christian Lo-Fi Jazz is an invitation to quiet your thoughts, release your ...",
+        "duration_seconds": 3894,
+        "view_count": 590564,
+        "watching_count": null,
+        "published_time_text": "2 months ago",
+        "is_live": false,
+        "is_upcoming": false,
+        "scheduled_start_at": null,
+        "badges": [],
+        "channel": {
+          "id": "UCl52xuvXVJNCAXAMbGohqJA",
+          "name": "Zion Jazz",
+          "handle": null,
+          "link": "https://www.youtube.com/channel/UCl52xuvXVJNCAXAMbGohqJA",
+          "thumbnail": "https://yt3.ggpht.com/D29zD92FS7uW0HUHPalpMHhTYIKR-YdV58mkFz2wCyLKz_Lr2ldZz3h-ngK3dRE0u81hupRN=s88-c-k-c0x00ffffff-no-rj",
+          "is_verified": true,
+          "is_artist": true
+        },
+        "chapters": [
+          {
+            "title": "Let It Rain",
+            "start_seconds": 0,
+            "thumbnail": "https://i.ytimg.com/vi/PlgncUNp-80/hqdefault_29966.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLC65FDqf7jvLJH5Uzxu3MYoMCWXJg"
+          },
+          {
+            "title": "More Than Anything",
+            "start_seconds": 248,
+            "thumbnail": "https://i.ytimg.com/vi/PlgncUNp-80/hqdefault_251866.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBdAeClJhhNTSUKErFEXxI97ARNMw"
+          },
+          {
+            "title": "Excellent Is Your Name",
+            "start_seconds": 452,
+            "thumbnail": "https://i.ytimg.com/vi/PlgncUNp-80/hqdefault_453800.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCnJtDMZT6qDP4QO7hflZc_QunQxA"
+          },
+          {
+            "title": "Enough (Christian Lofi)",
+            "start_seconds": 624,
+            "thumbnail": "https://i.ytimg.com/vi/PlgncUNp-80/hqdefault_628766.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLD8AcOuFOBmqe3rnrBuIrVW9cfhQg"
+          },
+          {
+            "title": "Vinyl Crackles & Nylon Strings",
+            "start_seconds": 863,
+            "thumbnail": "https://i.ytimg.com/vi/PlgncUNp-80/hqdefault_879833.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLA4D1PEeBVv2DxTHEVDYG24SA_WHA"
+          },
+          {
+            "title": "I Still Believe (Christian Jazz)",
+            "start_seconds": 1036,
+            "thumbnail": "https://i.ytimg.com/vi/PlgncUNp-80/hqdefault_1041200.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBNObF_AbnZ5G9TYV4rnKF0T2ySSA"
+          },
+          {
+            "title": "I Will Come For You",
+            "start_seconds": 1208,
+            "thumbnail": "https://i.ytimg.com/vi/PlgncUNp-80/hqdefault_1216200.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCgm3ezGV6UyzZ5DZXS4VHmL2OlMg"
+          },
+          {
+            "title": "Cozy Reading Corner",
+            "start_seconds": 1432,
+            "thumbnail": "https://i.ytimg.com/vi/PlgncUNp-80/hqdefault_1440200.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLA9fopNuKNxcUdqUntpZuxCL8HSpQ"
+          },
+          {
+            "title": "I Lay It Down",
+            "start_seconds": 1612,
+            "thumbnail": "https://i.ytimg.com/vi/PlgncUNp-80/hqdefault_1634100.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDQM5h5KU_t8WshK2-vzO5Bspbq2w"
+          },
+          {
+            "title": "Speak to Me, Lord",
+            "start_seconds": 1834,
+            "thumbnail": "https://i.ytimg.com/vi/PlgncUNp-80/hqdefault_1853200.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCZ489Z8U6UqfGzOTs1a7RGVULpdA"
+          },
+          {
+            "title": "I Smile (Christian Lofi)",
+            "start_seconds": 2062,
+            "thumbnail": "https://i.ytimg.com/vi/PlgncUNp-80/hqdefault_2074033.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCI01_QYaTfmbJ13K4QdAvCA9BzkQ"
+          },
+          {
+            "title": "Thank God I Do",
+            "start_seconds": 2296,
+            "thumbnail": "https://i.ytimg.com/vi/PlgncUNp-80/hqdefault_2323133.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLA9CKtb5AUwIUfwNaU3CAx-_Y__jg"
+          },
+          {
+            "title": "King of Kings Lord of All",
+            "start_seconds": 2503,
+            "thumbnail": "https://i.ytimg.com/vi/PlgncUNp-80/hqdefault_2518033.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCtkg8jBiRyjfAzsPvlJDydZ44Rvw"
+          },
+          {
+            "title": "The Ancient of Days",
+            "start_seconds": 2751,
+            "thumbnail": "https://i.ytimg.com/vi/PlgncUNp-80/hqdefault_2768066.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBTvIgdYIgu_65m-xMu46TG5Q7fAQ"
+          },
+          {
+            "title": "The Light Has Come",
+            "start_seconds": 2973,
+            "thumbnail": "https://i.ytimg.com/vi/PlgncUNp-80/hqdefault_2985933.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDWE_r3GjFBC2TCg6JlHqzxJWfR7g"
+          },
+          {
+            "title": "Brighter Than Before (Christian Lofi)",
+            "start_seconds": 3253,
+            "thumbnail": "https://i.ytimg.com/vi/PlgncUNp-80/hqdefault_3278866.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBjpVuexA41PGOR9_q8Q_U6A7gy3A"
+          },
+          {
+            "title": "A Beautiful Sunday Morning",
+            "start_seconds": 3487,
+            "thumbnail": "https://i.ytimg.com/vi/PlgncUNp-80/hqdefault_3487866.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCUDQxRrFSM3760iyW-Bl82a0SiGw"
+          },
+          {
+            "title": "I Am Held",
+            "start_seconds": 3667,
+            "thumbnail": "https://i.ytimg.com/vi/PlgncUNp-80/hqdefault_3685800.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCh2KmNpuMlzXLfKzpzUCnY7B0Yhg"
+          }
+        ]
+      },
+      {
+        "type": "video",
+        "id": "zsg3JuX6aBc",
+        "title": "Rainy Lofi Ambience 🌧️ (No Ads) Quiet Night Music for Insomnia 7",
+        "link": "https://www.youtube.com/watch?v=zsg3JuX6aBc",
+        "thumbnail": "https://i.ytimg.com/vi/zsg3JuX6aBc/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLChIrwC-RWkeGkitL6ldby64ROdiA",
+        "description": "Rainy Lofi Ambience 🌧️ (No Ads) Quiet Night Music for Insomnia 7 #LofiRain #StudyMusic #RainSounds Enjoy the soft rain and ...",
+        "duration_seconds": 42898,
+        "view_count": 54951,
+        "watching_count": null,
+        "published_time_text": "Streamed 3 months ago",
+        "is_live": false,
+        "is_upcoming": false,
+        "scheduled_start_at": null,
+        "badges": [],
+        "channel": {
+          "id": "UCtZokmMsh4HEJdqEgMfuHRA",
+          "name": "Rain Lofi Ambience",
+          "handle": null,
+          "link": "https://www.youtube.com/channel/UCtZokmMsh4HEJdqEgMfuHRA",
+          "thumbnail": "https://yt3.ggpht.com/ChNOK22us7osBi8fHWu3e74YRGznv8ekhf-inrwd432goSAzHSWJpq3iLMUAXuGFbz2aMiSpHg=s88-c-k-c0x00ffffff-no-rj",
+          "is_verified": true,
+          "is_artist": true
+        }
+      },
+      {
+        "type": "video",
+        "id": "bhLfxROL-k4",
+        "title": "4 HOURS Rainy Lofi Music 📚 Midnight Focus Beats for Work & Study",
+        "link": "https://www.youtube.com/watch?v=bhLfxROL-k4",
+        "thumbnail": "https://i.ytimg.com/vi/bhLfxROL-k4/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDfMx8mU7XzCVwreEOgZlkBOgSphA",
+        "description": "Four hours is long enough that you can start it and stop thinking about it. Press play once and it'll still be going when you next look ...",
+        "duration_seconds": 14400,
+        "view_count": 358892,
+        "watching_count": null,
+        "published_time_text": "2 months ago",
+        "is_live": false,
+        "is_upcoming": false,
+        "scheduled_start_at": null,
+        "badges": [],
+        "channel": {
+          "id": "UCvdK6SMXFU90d1k4JsOvUDg",
+          "name": "Rainy Lofi Desk",
+          "handle": "@RainyLofiDesk",
+          "link": "https://www.youtube.com/@RainyLofiDesk",
+          "thumbnail": "https://yt3.ggpht.com/0E9tNfcWzqbYRmRzfWq-6NcDzVE7suxStbOUx_Ot9Z5Iex9VjHtMuUdNrZHR4sGoeeexDxUk=s68-c-k-c0x00ffffff-no-rj",
+          "is_verified": null,
+          "is_artist": null
+        }
+      },
+      {
+        "type": "video",
+        "id": "44zl0BIi9A0",
+        "title": "You can rest now... Just relax 🌙 Relaxing Lo-fi Guitar to Wind Down 🎸 [2.5 Hours]",
+        "link": "https://www.youtube.com/watch?v=44zl0BIi9A0",
+        "thumbnail": "https://i.ytimg.com/vi/44zl0BIi9A0/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDGzYLmCO0YW6JAuC4uxf2vp80yMw",
+        "description": "Spotify : https://bit.ly/4vyz1hc Apple Music : https://bit.ly/4uiGxvq ‍⬛ Amazon Music : https://bit.ly/4unXPYq YouTube Music ...",
+        "duration_seconds": 9829,
+        "view_count": 850695,
+        "watching_count": null,
+        "published_time_text": "3 months ago",
+        "is_live": false,
+        "is_upcoming": false,
+        "scheduled_start_at": null,
+        "badges": [],
+        "channel": {
+          "id": "UCC3YYu9uiZHWIq0dx2NFLDw",
+          "name": "Unwind Lofi",
+          "handle": null,
+          "link": "https://www.youtube.com/channel/UCC3YYu9uiZHWIq0dx2NFLDw",
+          "thumbnail": "https://yt3.ggpht.com/1BI7A01fjiRd593HvAAcnfKhPEfDix3ISbFgTsBdsmZTHL2OqcsdPV3F6-FXZooix6f0O30tJw=s88-c-k-c0x00ffffff-no-rj",
+          "is_verified": true,
+          "is_artist": true
+        },
+        "chapters": [
+          {
+            "title": "Time of My Own",
+            "start_seconds": 0,
+            "thumbnail": "https://i.ytimg.com/vi/44zl0BIi9A0/hqdefault_24000.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAPCu9k6aK53ONhKSGoj1AIA3iJ2g"
+          },
+          {
+            "title": "Phone Face Down",
+            "start_seconds": 123,
+            "thumbnail": "https://i.ytimg.com/vi/44zl0BIi9A0/hqdefault_139933.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAtE5liysB2tr7Mbd7o2rHZR2f6KQ"
+          },
+          {
+            "title": "A Night In",
+            "start_seconds": 268,
+            "thumbnail": "https://i.ytimg.com/vi/44zl0BIi9A0/hqdefault_297900.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLB9dgUA8aqhC8YDMVQd0YVLzv2ENQ"
+          },
+          {
+            "title": "Candles, No Hurry",
+            "start_seconds": 407,
+            "thumbnail": "https://i.ytimg.com/vi/44zl0BIi9A0/hqdefault_422866.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAfdigK52ApVSfKf7d5-S0s6s22SQ"
+          },
+          {
+            "title": "First Chill of Fall",
+            "start_seconds": 541,
+            "thumbnail": "https://i.ytimg.com/vi/44zl0BIi9A0/hqdefault_541266.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCW6OSQo3uAUIG-_Yj4tyTVibe0OQ"
+          },
+          {
+            "title": "Amber and Oak",
+            "start_seconds": 664,
+            "thumbnail": "https://i.ytimg.com/vi/44zl0BIi9A0/hqdefault_679833.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLB-Kr5kzIKEAKlM-ZAiuZfbH_tDLA"
+          },
+          {
+            "title": "Full Moon Through the Glass",
+            "start_seconds": 794,
+            "thumbnail": "https://i.ytimg.com/vi/44zl0BIi9A0/hqdefault_819800.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBLeFt15CTFDEtvaWg3RpX-HPDv5A"
+          },
+          {
+            "title": "Long-Sleeve Weather",
+            "start_seconds": 923,
+            "thumbnail": "https://i.ytimg.com/vi/44zl0BIi9A0/hqdefault_931233.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAG8IPlyJd8ux_3n5jTBpIwi5A7kg"
+          },
+          {
+            "title": "Warm Hands Around a Mug",
+            "start_seconds": 1045,
+            "thumbnail": "https://i.ytimg.com/vi/44zl0BIi9A0/hqdefault_1070133.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDXdO0sIlg7qHYi6B37IZoAvXufCw"
+          },
+          {
+            "title": "The Cat Keeps Me Company",
+            "start_seconds": 1188,
+            "thumbnail": "https://i.ytimg.com/vi/44zl0BIi9A0/hqdefault_1211133.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAO1knhLa1LhQVhwsHgWNJs4Tqp0w"
+          },
+          {
+            "title": "No Plans, No Problem",
+            "start_seconds": 1323,
+            "thumbnail": "https://i.ytimg.com/vi/44zl0BIi9A0/hqdefault_1324066.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDBeFsEUiEAfSh8ckEq-SoJlbXt8A"
+          },
+          {
+            "title": "Saying Goodnight to Myself",
+            "start_seconds": 1478,
+            "thumbnail": "https://i.ytimg.com/vi/44zl0BIi9A0/hqdefault_1486133.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCI6hUK0lqvBRW4xOjS7sB3cQtnRw"
+          },
+          {
+            "title": "Repeat",
+            "start_seconds": 1637,
+            "thumbnail": "https://i.ytimg.com/vi/44zl0BIi9A0/hqdefault_1663100.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCdvNVSg9YQwbMeF9WNwrH2UguodQ"
+          }
+        ]
+      },
+      {
+        "type": "video",
+        "id": "gWp8xxB2PxM",
+        "title": "lofi sleep, lo-fi rain 💤 8 hours mix 😴  beats to sleep/chill/relax to - music for insomnia & anxiety",
+        "link": "https://www.youtube.com/watch?v=gWp8xxB2PxM",
+        "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAubuxM1Y8zVfBwakiZU0Zi1EBKxQ",
+        "description": "Listen to this playlist on your favorite platform: Apple Music: https://sleeptales.lnk.to/lofisleeplofirainYM/applemusic Spotify: ...",
+        "duration_seconds": 29613,
+        "view_count": 6950545,
+        "watching_count": null,
+        "published_time_text": "4 years ago",
+        "is_live": false,
+        "is_upcoming": false,
+        "scheduled_start_at": null,
+        "badges": [],
+        "channel": {
+          "id": "UCBIe28uoEnt_LEdNFbWankA",
+          "name": "Sleep Tales",
+          "handle": null,
+          "link": "https://www.youtube.com/channel/UCBIe28uoEnt_LEdNFbWankA",
+          "thumbnail": "https://yt3.ggpht.com/B5UxwMDABxW-4Zpj4YYWwH4rtWL-HjDXTKWZ2yYq_JSLGIi30tJpjlvY0wmDPznvRC2W9sDmsaA=s88-c-k-c0x00ffffff-no-rj",
+          "is_verified": true,
+          "is_artist": true
+        },
+        "chapters": [
+          {
+            "title": "Lenny Loops, Paper Ocean - Full Circle",
+            "start_seconds": 0,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "Tibeauthetraveler - Tranquil",
+            "start_seconds": 150,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "Socrab - Morning beam",
+            "start_seconds": 295,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "Gerardo Millán, Mondo Loops - Away",
+            "start_seconds": 438,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "colours in the dark - two years have passed (you'll be forever in my heart)",
+            "start_seconds": 619,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "fnonose, steezy prime, Devon Rea - nebula",
+            "start_seconds": 782,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "Gerardo Millán - Lonely Fox",
+            "start_seconds": 914,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "7ove - See you later",
+            "start_seconds": 1066,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "Corey J. Beats - Fast Asleep",
+            "start_seconds": 1205,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "Gabriel Cavalcanti, colours in the dark - cerulean",
+            "start_seconds": 1350,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "analogwave - Fall Magic",
+            "start_seconds": 1472,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "Neele Harder - Deep Thoughts",
+            "start_seconds": 1582,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "Arya & Tibeauthetraveler - celestial space",
+            "start_seconds": 1736,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "Gerardo Millán, Jisatsu - I´ll remember you",
+            "start_seconds": 1881,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "colours in the dark - one year has passed (look at all we've been through)",
+            "start_seconds": 2057,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "Antonius B - Endless",
+            "start_seconds": 2200,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "tr!stan. - Chestnuts",
+            "start_seconds": 2312,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "Prithvi - Dwelling",
+            "start_seconds": 2474,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "colours in the dark, IzaBeats, Linearwave - Mantra",
+            "start_seconds": 2640,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "phonedown - What Can I Say",
+            "start_seconds": 2819,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "Gerardo Millán - Together",
+            "start_seconds": 2986,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "Beatmund Noise - Melaton",
+            "start_seconds": 3130,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "Gerardo Millán - Campfire Tales",
+            "start_seconds": 3243,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "jisatsu, Osaki - Dreamstate",
+            "start_seconds": 3416,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "Arya, Gerardo Millán - abudunt universe",
+            "start_seconds": 3547,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "Corey J. Beats - Under the Canopy",
+            "start_seconds": 3719,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "fnonose, steezy prime - pieces",
+            "start_seconds": 3869,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "fnonose, steezy prime, 96 Zeus - stardust",
+            "start_seconds": 4000,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "Gerardo Millán - My life is a mess, you still love me",
+            "start_seconds": 4111,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "Lenny Loops, Paper Ocean - Nocturnal",
+            "start_seconds": 4291,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "v i v, Visio - Reminiscence",
+            "start_seconds": 4419,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "Gerardo Millán - Fixed Heart",
+            "start_seconds": 4560,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "Essentialx - quality time.",
+            "start_seconds": 4701,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "Krynoze, Sheath - Conscious Sleep",
+            "start_seconds": 4828,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "Atlis - Lunar Phase",
+            "start_seconds": 4951,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "Corey J. Beats - Childhood Memories",
+            "start_seconds": 5064,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "Socrab - Ride and glide",
+            "start_seconds": 5242,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "Dyrean - Concrete raindrops",
+            "start_seconds": 5402,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "Blue Wednesday - Digital Terrain",
+            "start_seconds": 5576,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "Lenny Loops, Ricardo Schneider - Cradled by the Sea",
+            "start_seconds": 5768,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          },
+          {
+            "title": "Repeat :)",
+            "start_seconds": 5924,
+            "thumbnail": "https://i.ytimg.com/vi/gWp8xxB2PxM/hqdefault.jpg"
+          }
+        ]
+      },
+      {
+        "type": "video",
+        "id": "9kzE8isXlQY",
+        "title": "Less talk....  more action. / Lo-fi for study, work ( with Rain sounds)",
+        "link": "https://www.youtube.com/watch?v=9kzE8isXlQY",
+        "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAZOEGjBzMTHOD10iyfxgYTHVpn4w",
+        "description": "jazzhop #chillhop #citypop #rainlofi #lofirain #studymusic #studywithme #lofi #lofihiphop #lofibeats #beatstostudy #chillmusic ...",
+        "duration_seconds": 12333,
+        "view_count": 14867008,
+        "watching_count": null,
+        "published_time_text": "1 year ago",
+        "is_live": false,
+        "is_upcoming": false,
+        "scheduled_start_at": null,
+        "badges": [],
+        "channel": {
+          "id": "UCiC2wfbkgr8DU5uOQFz9OrQ",
+          "name": "chill chill journal",
+          "handle": null,
+          "link": "https://www.youtube.com/channel/UCiC2wfbkgr8DU5uOQFz9OrQ",
+          "thumbnail": "https://yt3.ggpht.com/xHar-3rbJCrOhAqI1kv4EqMxhDhLILHpn84yeUnVQSy76t2NClORvSaiC1ClK6KWYRJzaOgfIg=s88-c-k-c0x00ffffff-no-rj",
+          "is_verified": true,
+          "is_artist": true
+        },
+        "chapters": [
+          {
+            "title": "Do More Say Less",
+            "start_seconds": 0,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_28966.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDM9FX4K4y716TPNkUuplWhG4ey2g"
+          },
+          {
+            "title": "Action Speaks The Beat",
+            "start_seconds": 137,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_154966.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDtw-YzDTFnGWtyI6ssP6VXHi0QqQ"
+          },
+          {
+            "title": "Quiet Moves Build Momentum",
+            "start_seconds": 377,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_384866.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLA5m83mmMlMJV8m2cX0kV3SQzgwhw"
+          },
+          {
+            "title": "Talking Doesn’t Build Tracks",
+            "start_seconds": 617,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_637833.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBqj3tUNw5uZu6xBHAn5L7IAUQpTw"
+          },
+          {
+            "title": "Your Steps Say Enough",
+            "start_seconds": 810,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_834733.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCL7jdiUNx1VheIBGs9N3L0aucIFA"
+          },
+          {
+            "title": "Movement Creates The Rhythm",
+            "start_seconds": 881,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_903200.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDpyWoTYfHUJtsPRBzsO2ivbbvCoQ"
+          },
+          {
+            "title": "Lo-fi Doesn’t Talk Much",
+            "start_seconds": 1050,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_1061166.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLC4Sltp9X6OE-0IqrCbpnnT22d7gw"
+          },
+          {
+            "title": "Progress Lives In Silence",
+            "start_seconds": 1274,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_1299166.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDXtM_UMYjDqpx2RLzXVypW3d2rOQ"
+          },
+          {
+            "title": "Let Action Set The Tone",
+            "start_seconds": 1495,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_1510233.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCKTcqfi1ISdzaPhFWghhYd8GYbLA"
+          },
+          {
+            "title": "One Move Beats Ten Words",
+            "start_seconds": 1654,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_1656200.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLB7rzV_302inSlMA6eH7UAwBN5Cgw"
+          },
+          {
+            "title": "Focus Beats Noise",
+            "start_seconds": 1894,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_1896166.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLABknMQhNm0I3XUxqLh1cI2-Yhvkw"
+          },
+          {
+            "title": "Still Work Builds Legacy",
+            "start_seconds": 2134,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_2146133.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAWMDWcz28B3RRsD-7PKz-3tiz98g"
+          },
+          {
+            "title": "Work In Silence Always",
+            "start_seconds": 2280,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_2281066.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBUfCNvM6qQ6z3j4OzdzKnVYLmZfg"
+          },
+          {
+            "title": "No Need To Explain",
+            "start_seconds": 2520,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_2529066.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLChw9wS4t73GxccKKoKLSAphU7H2g"
+          },
+          {
+            "title": "Results Don’t Need Talking",
+            "start_seconds": 2738,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_2760000.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLC9ZX2RFPh3ygzXb5KoT-UjH6VXWQ"
+          },
+          {
+            "title": "Less Noise More Motion",
+            "start_seconds": 2978,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_2991000.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAlLmcM9oVWsYeta1UfJwOjkI_ZmQ"
+          },
+          {
+            "title": "Real Ones Just Move",
+            "start_seconds": 3218,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_3245833.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCJ8dO5tQe1dAOSe3xfJGorjY32sQ"
+          },
+          {
+            "title": "Say Nothing Show Everything",
+            "start_seconds": 3458,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_3470933.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDy3IOVVR50bJkvU-qE-uF4KlLkyw"
+          },
+          {
+            "title": "Effort Over Echoes",
+            "start_seconds": 3698,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_3716800.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDFGh7kRizOCx3D9VCwEkH6B7Qkhg"
+          },
+          {
+            "title": "Work Speaks Louder Here",
+            "start_seconds": 3938,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_3959733.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCKNpySv6bjkDHUJ2gHPTbzjD1W8Q"
+          },
+          {
+            "title": "Let Beats Do The Talking",
+            "start_seconds": 4178,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_4180733.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBwbYqAnCLe6T7e4vEy1kT2xwLgKw"
+          },
+          {
+            "title": "Keep Building Don’t Brag",
+            "start_seconds": 4418,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_4425266.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBVfa8-vghtn2l9tjKaBQxYcI7L8g"
+          },
+          {
+            "title": "Create Before You Speak",
+            "start_seconds": 4658,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_4687266.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAcTMjm59ULVz3BarKX1QfF0jIwOQ"
+          },
+          {
+            "title": "Motion Over Mouth",
+            "start_seconds": 4898,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_4908233.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLA7LYvJ0J8uuWhZhLEpGTF095PlpA"
+          },
+          {
+            "title": "Your Grind Is The Message",
+            "start_seconds": 5138,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_5140133.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBY0Rs-CjFNYCpbV9k2FODd9xv4bw"
+          },
+          {
+            "title": "Speak Through The Loops",
+            "start_seconds": 5358,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_5379133.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBnk9uE3cgTMR2xIY2fnQiueryc3A"
+          },
+          {
+            "title": "Results Come Without Words",
+            "start_seconds": 5579,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_5594066.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBOfgOipwE9bF-q6PkOrXOAcnN3iQ"
+          },
+          {
+            "title": "Let The Rhythm Answer",
+            "start_seconds": 5816,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_5817066.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCfPkTLthlZyA9JOJ8DItGLCp84Gg"
+          },
+          {
+            "title": "Proof Lives In The Repetition",
+            "start_seconds": 5994,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_6017966.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAsNLOzEb8dPWXAkhDM7L_q1d9K4g"
+          },
+          {
+            "title": "Work Hard Stay Quiet",
+            "start_seconds": 6182,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_6195000.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDZxtGGSERdf0rcCAO-M8BnOUaChA"
+          },
+          {
+            "title": "Progress Talks For You",
+            "start_seconds": 6422,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_6429933.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLD1u-JK0GpK6AzM4wiDUzIjNHNHoA"
+          },
+          {
+            "title": "Consistency Over Conversation",
+            "start_seconds": 6577,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_6603866.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLA-E_2EAHKJXCjtqdyFJ7H7C1hAZA"
+          },
+          {
+            "title": "Silence Is Your Power",
+            "start_seconds": 6817,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_6843833.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAo5vG2Fz4imHSkZunKzN-7AqjXFw"
+          },
+          {
+            "title": "Still Beats Win More",
+            "start_seconds": 7038,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_7039766.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAbAuFYxd1DsKZ3C70pYs2ycxKIvg"
+          },
+          {
+            "title": "Lo-fi Moves In Shadows",
+            "start_seconds": 7254,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_7258233.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCVlGPEUNp3WRcfgkbxpuLvGV2JuQ"
+          },
+          {
+            "title": "Build In Quiet Patterns",
+            "start_seconds": 7383,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_7392200.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBq2z9tHQggtANcU5z1ZDCp5Ye_IQ"
+          },
+          {
+            "title": "Keep Going Without Announcements",
+            "start_seconds": 7585,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_7596166.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCdsxH2bpCCHrd7ybr9pKXNLzrHiQ"
+          },
+          {
+            "title": "No Need To Announce Effort",
+            "start_seconds": 7767,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_7794233.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAFjopXEzNxggj6wPMJTW_yBUcZeg"
+          },
+          {
+            "title": "Make It Before You Mention It",
+            "start_seconds": 7987,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_8016600.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCaHYZvCeBKoocE6o5ObMAqXrRPKw"
+          },
+          {
+            "title": "Step Forward Say Less",
+            "start_seconds": 8218,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_8235066.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLChVyVn9lXJ2VuHoha1VE3Ik9ymhQ"
+          },
+          {
+            "title": "Peace Found In Progress",
+            "start_seconds": 8434,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_8444033.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDhf-4cDyMAV78jrAJMVxOMJlyWsw"
+          },
+          {
+            "title": "Hands Move While Words Rest",
+            "start_seconds": 8649,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_8674033.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAg3od5Kj3jvr8o7sAV0uiZVclvhQ"
+          },
+          {
+            "title": "Sound Comes From Still Effort",
+            "start_seconds": 8889,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_8899000.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAJlQZJpNxGl6_sSgC7nX93v2emDg"
+          },
+          {
+            "title": "Work More Speak Softer",
+            "start_seconds": 9129,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_9150933.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLC60gsghXfXpTAPogkR1UmV-xYExA"
+          },
+          {
+            "title": "Discipline Doesn’t Shout",
+            "start_seconds": 9332,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_9343933.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBvoKLnU9e-dvZgwAHKUmtDoUxlag"
+          },
+          {
+            "title": "Echoes Follow Action",
+            "start_seconds": 9521,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_9532866.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAxmzF9gHdi0ZEHLcnrzv361QTSfA"
+          },
+          {
+            "title": "Talk Less Build More",
+            "start_seconds": 9738,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_9740966.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDIPOY4q3nKLMHd2NXE8kamxCojfQ"
+          },
+          {
+            "title": "Results Live In Motion",
+            "start_seconds": 9967,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_9985866.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBXHQwOR_ct_v2strZFMq0yBPm6QQ"
+          },
+          {
+            "title": "Silent Work Feels Stronger",
+            "start_seconds": 10174,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_10174400.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLA82nsa1QzOREVRNX35nXwPujJMIA"
+          },
+          {
+            "title": "Keep The Talk On Mute",
+            "start_seconds": 10390,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_10404800.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDe-MfCUzzeSkZR_xPVvnqQAirdYQ"
+          },
+          {
+            "title": "Effort Echoes Without Words",
+            "start_seconds": 10590,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_10609266.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDwGrLzReMCcsrX7XP9RbngD_8KDg"
+          },
+          {
+            "title": "Grind Without The Hype",
+            "start_seconds": 10811,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_10837166.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAknL9UO7gfPWcrjIOmzIUPQBKU6A"
+          },
+          {
+            "title": "Start Before You Say It",
+            "start_seconds": 11039,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_11044266.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLD2W2Qtn5KK5H_vCIebaJpvnSV_2Q"
+          },
+          {
+            "title": "Do It Then Reflect",
+            "start_seconds": 11279,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_11287200.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLB2Oxb6QOt61rUk1QSud7dCfqZxJg"
+          },
+          {
+            "title": "Let Motion Lead You",
+            "start_seconds": 11510,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_11526200.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAwC295Lb9UHtrKgJrEPhfPWEILjA"
+          },
+          {
+            "title": "Waves Don’t Talk Back",
+            "start_seconds": 11645,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_11663133.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBj6ZB_TClJfXbbfoJJ_OoolD3PAg"
+          },
+          {
+            "title": "Track Progress Not Words",
+            "start_seconds": 11859,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_11860000.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDDgTnN7bFjEaF391GJoHdn97R-lQ"
+          },
+          {
+            "title": "Still Lo-fi Does More",
+            "start_seconds": 12092,
+            "thumbnail": "https://i.ytimg.com/vi/9kzE8isXlQY/hqdefault_12109000.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCPFxyc_D4hZWVcFzr6EiAc8xLDcQ"
+          }
+        ]
+      },
+      {
+        "type": "video",
+        "id": "3PFJ9SETS4M",
+        "title": "lofi house radio 🌅  lounge music to vibe/chill to",
+        "link": "https://www.youtube.com/watch?v=3PFJ9SETS4M",
+        "thumbnail": "https://i.ytimg.com/vi/3PFJ9SETS4M/hq720.jpg?v=6ace2c85&sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDkXfFkwL3BxQKnAlUMefPMYcHkMg",
+        "description": "The bell has rung, work hours are officially over, and it's time to ease into your afterwork energy! Welcome Lofi Teacher, from the ...",
+        "duration_seconds": null,
+        "view_count": null,
+        "watching_count": 498,
+        "published_time_text": null,
+        "is_live": true,
+        "is_upcoming": false,
+        "scheduled_start_at": null,
+        "badges": [
+          "21 products"
+        ],
+        "channel": {
+          "id": "UCSJ4gkVC6NrvII8umztf0Ow",
+          "name": "Lofi Girl",
+          "handle": null,
+          "link": "https://www.youtube.com/channel/UCSJ4gkVC6NrvII8umztf0Ow",
+          "thumbnail": "https://yt3.ggpht.com/REcZL_LGu0DaDaC-G7VIbN0uE_5l-i_dw6ZvOETRnY3pRhUmfkOq6C1MLephPZkV4VSzQAhEi_4=s88-c-k-c0x00ffffff-no-rj",
+          "is_verified": true,
+          "is_artist": true
+        }
+      },
+      {
+        "type": "video",
+        "id": "suoo5_h3KWU",
+        "title": "christmas lofi 🎄 8 hours of cozy holiday music",
+        "link": "https://www.youtube.com/watch?v=suoo5_h3KWU",
+        "thumbnail": "https://i.ytimg.com/vi/suoo5_h3KWU/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAGZQbGtbkoL1K7SW6XFYD85Xk3Mw",
+        "description": "Get ready to settle into the most peaceful Christmas of the year. This 8-hour Christmas lofi mix gathers Lofi Girl's coziest tracks, ...",
+        "duration_seconds": 28800,
+        "view_count": 831992,
+        "watching_count": null,
+        "published_time_text": "12 days ago",
+        "is_live": false,
+        "is_upcoming": false,
+        "scheduled_start_at": null,
+        "badges": [],
+        "channel": {
+          "id": "UCSJ4gkVC6NrvII8umztf0Ow",
+          "name": "Lofi Girl",
+          "handle": null,
+          "link": "https://www.youtube.com/channel/UCSJ4gkVC6NrvII8umztf0Ow",
+          "thumbnail": "https://yt3.ggpht.com/REcZL_LGu0DaDaC-G7VIbN0uE_5l-i_dw6ZvOETRnY3pRhUmfkOq6C1MLephPZkV4VSzQAhEi_4=s88-c-k-c0x00ffffff-no-rj",
+          "is_verified": true,
+          "is_artist": true
+        }
+      }
+    ],
+    "next_cursor": "EpkDEgRsb2ZpGpADRWdJUUFVZ1VnZ0VMVUMxWWJsbHVNMFpWY1RTQ0FRdFZTbk0yWDE5TE4yZFRXWUlCQzNKR1draFBTR3d0VERoQmdnRUxjMFk0TUVrdFZGRnBWekNDQVF0S1JDMXJUVWx3UkdadVdZSUJDMnhVVW1sMVJrbFhWalUwZ2dFTGNtcFpiVGRNT1VJM1VqQ0NBUXRXUVd4TlJHd3dNRzFaV1lJQkMyNDJNVlZNUlZVM1EwOHdnZ0VMYTFkdWVGaHBSbFZyWVdlQ0FRdFhWMnBFU0ZndGN5MTJZNElCQzBKRGVGUlJjVEJWYVVaemdnRUxVR3huYm1OVlRuQXRPRENDQVF0NmMyY3pTblZZTm1GQ1k0SUJDMkpvVEdaNFVrOU1MV3MwZ2dFTE5EUjZiREJDU1drNVFUQ0NBUXRuVjNBNGVIaENNbEI0VFlJQkN6bHJla1U0YVhOWWJGRlpnZ0VMTTFCR1NqbFRSVlJUTkUyQ0FRdHpkVzl2TlY5b00wdFhWYklCQmdvRUNCUVFBZyUzRCUzRBiB4OgYIgtzZWFyY2gtZmVlZA%3D%3D"
+  }
+}

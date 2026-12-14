@@ -1,0 +1,53 @@
+{
+  "request": "/tweets/details?tweet=1585841080431321088",
+  "response": {
+    "tweet": {
+      "id": "1585841080431321088",
+      "link": "https://x.com/elonmusk/status/1585841080431321088",
+      "text": "the bird is freed",
+      "language": "en",
+      "created_at": "2022-10-28T03:49:11Z",
+      "author": {
+        "id": "44196397",
+        "username": "elonmusk",
+        "name": "Elon Musk",
+        "link": "https://x.com/elonmusk",
+        "profile_image": "https://pbs.twimg.com/profile_images/2122506092437504001/NSS4RHyZ_400x400.jpg",
+        "is_blue_verified": true,
+        "is_verified": false,
+        "followers_count": 239229884
+      },
+      "is_pinned": false,
+      "is_reply": false,
+      "reply_to": null,
+      "is_quote": false,
+      "quoted_tweet": null,
+      "is_retweet": false,
+      "retweeted_tweet": null,
+      "conversation_id": "1585841080431321088",
+      "media": [],
+      "links": [],
+      "hashtags": [],
+      "mentions": [],
+      "cashtags": [],
+      "card": null,
+      "poll": null,
+      "community": null,
+      "community_note": null,
+      "place": null,
+      "stats": {
+        "replies": 120687,
+        "retweets": 291334,
+        "likes": 2154463,
+        "quotes": 51899,
+        "bookmarks": 8539,
+        "views": null
+      },
+      "is_long_form": false,
+      "is_possibly_sensitive": null,
+      "is_edited": false,
+      "edit_tweet_ids": [],
+      "source": null
+    }
+  }
+}

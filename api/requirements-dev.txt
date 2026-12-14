@@ -1,0 +1,7 @@
+# Union of the five scrapers' requirements, for running them locally from one venv.
+bottle
+cheroot
+curl_cffi
+marshmallow
+pytest
+yt-dlp[default]==2026.12.12

@@ -1,0 +1,70 @@
+{
+  "request": "/posts/details?post=Dgps-VkkfXs",
+  "response": {
+    "id": "4046963537985271276",
+    "code": "Dgps-VkkfXs",
+    "link": "https://www.threads.com/@zuck/post/Dgps-VkkfXs",
+    "type": "video",
+    "text": "Shipped 🚀",
+    "language": "en",
+    "published_at": "2026-12-07T15:04:30Z",
+    "topic": {
+      "id": "18401158168048192",
+      "name": "muse",
+      "link": "https://www.threads.com/search?q=muse&serp_type=tags&tag_id=18401158168048192",
+      "is_community": false,
+      "emoji": "✨"
+    },
+    "stats": {
+      "like_count": 7165,
+      "reply_count": 721,
+      "repost_count": 273,
+      "quote_count": 57,
+      "share_count": 153
+    },
+    "is_reply": false,
+    "is_edited": false,
+    "is_pinned_to_profile": false,
+    "is_pinned_to_parent": false,
+    "is_spoiler": false,
+    "is_liked_by_thread_author": false,
+    "is_like_count_hidden": false,
+    "is_unavailable": false,
+    "unavailable_reason": null,
+    "reply_control": "everyone",
+    "self_thread_count": 0,
+    "author": {
+      "id": "63055343223",
+      "username": "zuck",
+      "full_name": "Mark Zuckerberg",
+      "link": "https://www.threads.com/@zuck",
+      "profile_picture": "https://instagram.fabb1-2.fna.fbcdn.net/v/t51.82787-19/825322135_17989325280103224_1252773933700107438_n.jpg?stp=dst-jpg_s150x150_tt6&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLmRqYW5nby4xMDgwLmMyIn0&_nc_ht=instagram.fabb1-2.fna.fbcdn.net&_nc_cat=100&_nc_oc=Q6cZ2gFjTEH7XZBfm_0kvmRvfuzcA_07n-FUwwgtO9CRVFUt6KeTTlZOnppJVajG2_F-pas&_nc_ohc=RlEO-LdUrUwQ7kNvwFAfYCv&_nc_gid=E9PKqNnjXKRNyUZv9QMuzg&edm=AMNnE2YBAAAA&ccb=7-5&_nc_ct=FQolABUALDwVAhUCAAAA&oh=00_AQVqX9XX8h6aGJCm5tqkdIMrMgB4QGHwz9X-QO7dIB53JA&oe=6B252AAB&_nc_sid=9bc633",
+      "is_verified": true,
+      "is_private": false
+    },
+    "media": {
+      "type": "video",
+      "width": 1080,
+      "height": 1920,
+      "image": "https://instagram.fabb1-3.fna.fbcdn.net/v/t51.71878-15/946721316_1435740518308834_1337811916020174378_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ig_cache_key=NDA0Njk2MzUzNzk4NTI3MTI3Ng%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuTiJ9&_nc_ohc=_5vKYk0eH_kQ7kNvwEVwKyv&_nc_oc=Adq7sC6sNdph67cVz_7RLYIk9mXcRBYmsyzYGAZFtd-qjuMkltpi-l0ie0_Za6VMx-o&_nc_ad=z-m&_nc_cid=1080&_nc_zt=23&_nc_ht=instagram.fabb1-3.fna&_nc_gid=E9PKqNnjXKRNyUZv9QMuzg&_nc_ss=7a30f&_nc_ct=FQQlAhUKLDwVCBUKJQQAAAA&oh=00_AQXUTdhwqTXDTMRJ-eeBiVrXcLJfyHnAu7qDwazBIFcPXw&oe=6B253660",
+      "video": "https://instagram.fabb1-2.fna.fbcdn.net/o1/v/t16/f2/m84/AQP4Hl03MHl4BlXcOGgXMj9jm_hcCRplGQkCgghvB42I2eMf3hFkVSTP81o7GTLFMWqSkxMJzcn_MekqHwQlfcqccmaVgLRpWCAQ4Hg.mp4?_nc_cat=109&_nc_oc=Adoi06iWI7lCD9o3PNkEecaFUcY-imni7v2G7KEKYHMN1Mgokfj3_RQukPbBzUROcp8&_nc_sid=5e9851&_nc_ht=instagram.fabb1-2.fna.fbcdn.net&_nc_ohc=g-M8GYw20zYQ7kNvwEjzJmA&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5JTlNUQUdSQU0uRkVFRC5DMy43MjAuZGFzaF9iYXNlbGluZV8xX3YxIiwieHB2X2Fzc2V0X2lkIjoxODAwMDM3Mjk3NTEwMzIyNCwiYXNzZXRfYWdlX2RheXMiOjYsInZpX3VzZWNhc2VfaWQiOjEwMTY0LCJkdXJhdGlvbl9zIjo0LCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=66f59081301629d3&_nc_vs=HBksFQIYTGlnX2JhY2tmaWxsX3RpbWVsaW5lX3ZvZC83MjFGMjg0RkYyREE0NEMyQUZBNzBFNUY2NDgzNEY4Ml92aWRlb19kYXNoaW5pdC5tcDQVAALIARIAFQIYUWlnX3hwdl9wbGFjZW1lbnRfcGVybWFuZW50X3YyL0RDRTY1NDhEQTczNzRCNENBMkIxNjI2RTAwNjIwRDA3X2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwOIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRJjb3B5X3NhbXBsZV9ncm91cHMBMRUAACbws4vQzc_5PxUCKAJDMywXQBIp--dsi0QYEmRhc2hfYmFzZWxpbmVfMV92MREAdeoHZeieAQA&_nc_gid=E9PKqNnjXKRNyUZv9QMuzg&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=UyxUzOIBxsZjrEPomaszI79F8OJ4z1MuzDRHAh6xV2hY1jHR47UYd4vRGLXfBr4xhDNEirjiTby2wx4Xt3G-TzwCVcbF-xo20Q5wVz_M00BIcRCGkTWAkL94-Lo&oh=00_AQVlrijTp9KNMRmHwzN952TD_7SDpr1pc5BpDMqgYTh6XQ&oe=6B2126D3",
+      "has_audio": true,
+      "accessibility_caption": null,
+      "items": []
+    },
+    "link_preview": null,
+    "gif": null,
+    "music": null,
+    "quoted_post": null,
+    "reposted_post": null,
+    "embedded_post": null,
+    "is_quoted_post_unavailable": false,
+    "mentions": [],
+    "links": [],
+    "stickers": [],
+    "replied_to_user": null,
+    "thread_author": null,
+    "content_overlay": null,
+    "ai_detection_method": null
+  }
+}

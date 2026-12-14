@@ -1,0 +1,43 @@
+{
+  "request": "/users/profile?user=tiktok",
+  "response": {
+    "id": "107955",
+    "sec_uid": "MS4wLjABAAAAv7iSuuXDJGDvJkmH_vz1qkDZYo1apxgzaxdBSeIuPiM",
+    "username": "tiktok",
+    "nickname": "TikTok",
+    "link": "https://www.tiktok.com/@tiktok",
+    "profile_picture": "https://p16-common-sign.tiktokcdn.com/tos-maliva-avt-0068/ba67b11de451691939223e9d978e613a~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=14579&refresh_token=da9d889b&x-expires=1797382800&x-signature=C5FkUxPlNNjPijciblDiTO32ybA%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=my3",
+    "is_verified": true,
+    "is_private": false,
+    "biography": "Your next discovery is waiting on TikTok.",
+    "bio_link": null,
+    "language": null,
+    "region": null,
+    "created_at": null,
+    "username_changed_at": null,
+    "nickname_changed_at": "2021-12-03T19:26:40Z",
+    "is_organization": null,
+    "is_seller": false,
+    "is_business_account": true,
+    "business_category": "Others",
+    "is_virtual_ad_account": false,
+    "is_under_ftc_restriction": false,
+    "is_embed_banned": false,
+    "are_liked_videos_public": false,
+    "is_live": false,
+    "live_room_id": null,
+    "stats": {
+      "follower_count": 97872533,
+      "following_count": 2,
+      "like_count": 472367365,
+      "video_count": 1526,
+      "friend_count": 2,
+      "liked_video_count": 0
+    },
+    "tabs": {
+      "has_playlists": true,
+      "has_music": null,
+      "has_questions": true
+    }
+  }
+}

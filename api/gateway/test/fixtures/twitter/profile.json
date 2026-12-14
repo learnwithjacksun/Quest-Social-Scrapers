@@ -1,0 +1,34 @@
+{
+  "request": "/users/profile?user=nasa",
+  "response": {
+    "user": {
+      "id": "11348282",
+      "username": "NASA",
+      "name": "NASA",
+      "link": "https://x.com/NASA",
+      "bio": "Making the seemingly impossible, possible. ✨",
+      "location": "Pale Blue Dot",
+      "website": "http://www.nasa.gov/",
+      "profile_image": "https://pbs.twimg.com/profile_images/1321163587679784960/0ZxKlEKB_400x400.jpg",
+      "banner": "https://pbs.twimg.com/profile_banners/11348282/1796679836",
+      "is_blue_verified": true,
+      "is_verified": false,
+      "verified_type": "Government",
+      "is_protected": false,
+      "affiliate": null,
+      "professional": null,
+      "followers_count": 92016240,
+      "following_count": 115,
+      "tweets_count": 74650,
+      "media_count": 28288,
+      "likes_count": 17146,
+      "listed_count": null,
+      "subscriptions_count": 0,
+      "pinned_tweet_ids": [
+        "2130037478379663637"
+      ],
+      "is_possibly_sensitive": false,
+      "created_at": "2007-12-19T20:20:32Z"
+    }
+  }
+}

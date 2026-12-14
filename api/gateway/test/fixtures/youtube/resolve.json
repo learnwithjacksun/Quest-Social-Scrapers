@@ -1,0 +1,9 @@
+{
+  "request": "/resolve?link=https%3A%2F%2Fwww.youtube.com%2F%40NASA",
+  "response": {
+    "type": "channel",
+    "id": "UCLA_DiR1FfKNvjuUpBHmylQ",
+    "handle": "@NASA",
+    "link": "https://www.youtube.com/@NASA"
+  }
+}

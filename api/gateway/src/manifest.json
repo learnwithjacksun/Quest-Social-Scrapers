@@ -1,0 +1,2663 @@
+{
+  "tiktok": [
+    {
+      "path": "/videos/details",
+      "params": [
+        {
+          "name": "video",
+          "required": true,
+          "type": "string",
+          "description": "video id, or a tiktok.com video / photo link, or a share link (vm.tiktok.com/…, tiktok.com/t/…)"
+        },
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code"
+        }
+      ],
+      "title": "Video Details",
+      "description": "Everything about one video or photo post in a single call"
+    },
+    {
+      "path": "/videos/media",
+      "params": [
+        {
+          "name": "video",
+          "required": true,
+          "type": "string",
+          "description": "video id, or a tiktok.com video / photo link, or a share link (vm.tiktok.com/…, tiktok.com/t/…)"
+        },
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code"
+        }
+      ],
+      "title": "Video Media",
+      "description": "Every MP4 quality, photos, covers, subtitles & the sound"
+    },
+    {
+      "path": "/videos/comments",
+      "params": [
+        {
+          "name": "video",
+          "required": true,
+          "type": "string",
+          "description": "video id, or a tiktok.com video / photo link, or a share link (vm.tiktok.com/…, tiktok.com/t/…)"
+        },
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "Video Comments",
+      "description": "Comments with likes, reply counts & authors, 50 per page"
+    },
+    {
+      "path": "/videos/comment-replies",
+      "params": [
+        {
+          "name": "video",
+          "required": true,
+          "type": "string",
+          "description": "video id, or a tiktok.com video / photo link, or a share link (vm.tiktok.com/…, tiktok.com/t/…)"
+        },
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "name": "comment_id",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Video Replies",
+      "description": "Comments with likes, reply counts & authors, 50 per page"
+    },
+    {
+      "path": "/videos/transcript",
+      "params": [
+        {
+          "name": "video",
+          "required": true,
+          "type": "string",
+          "description": "video id, or a tiktok.com video / photo link, or a share link (vm.tiktok.com/…, tiktok.com/t/…)"
+        },
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code"
+        },
+        {
+          "name": "language",
+          "required": false,
+          "type": "string",
+          "format": "ISO 639-1 language code",
+          "description": "caption language, e.g. en or es-ES (default: the original)"
+        }
+      ],
+      "title": "Video Transcript",
+      "description": "Captions as timed segments plus the full text"
+    },
+    {
+      "path": "/videos/related",
+      "params": [
+        {
+          "name": "video",
+          "required": true,
+          "type": "string",
+          "description": "video id, or a tiktok.com video / photo link, or a share link (vm.tiktok.com/…, tiktok.com/t/…)"
+        },
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code"
+        }
+      ],
+      "title": "Related Videos",
+      "description": "What TikTok recommends next to a video"
+    },
+    {
+      "path": "/videos/resolve",
+      "params": [
+        {
+          "name": "video",
+          "required": true,
+          "type": "string",
+          "description": "video id, or a tiktok.com video / photo link, or a share link (vm.tiktok.com/…, tiktok.com/t/…)"
+        },
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code"
+        }
+      ],
+      "title": "Resolve Video",
+      "description": "Any link or share link → video ID, canonical link & author"
+    },
+    {
+      "path": "/users/profile",
+      "params": [
+        {
+          "name": "user",
+          "required": true,
+          "type": "string",
+          "description": "username, @username, secUid or tiktok.com profile link"
+        }
+      ],
+      "title": "User Profile",
+      "description": "Bio, bio link, follower / like / video counts, verification, live status"
+    },
+    {
+      "path": "/users/videos",
+      "params": [
+        {
+          "name": "user",
+          "required": true,
+          "type": "string",
+          "description": "username, @username, secUid or tiktok.com profile link"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code"
+        },
+        {
+          "name": "sort",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "latest",
+            "popular",
+            "oldest"
+          ],
+          "default": "latest"
+        }
+      ],
+      "title": "User Videos",
+      "description": "Latest, popular or oldest videos, 35 per page"
+    },
+    {
+      "path": "/users/reposts",
+      "params": [
+        {
+          "name": "user",
+          "required": true,
+          "type": "string",
+          "description": "username, @username, secUid or tiktok.com profile link"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code"
+        }
+      ],
+      "title": "User Reposts",
+      "description": "Latest, popular or oldest videos, 35 per page"
+    },
+    {
+      "path": "/users/followers",
+      "params": [
+        {
+          "name": "user",
+          "required": true,
+          "type": "string",
+          "description": "username, @username, secUid or tiktok.com profile link"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "User Followers",
+      "description": "30 accounts per page, each with counters"
+    },
+    {
+      "path": "/users/following",
+      "params": [
+        {
+          "name": "user",
+          "required": true,
+          "type": "string",
+          "description": "username, @username, secUid or tiktok.com profile link"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "User Following",
+      "description": "30 accounts per page, each with counters"
+    },
+    {
+      "path": "/users/playlists",
+      "params": [
+        {
+          "name": "user",
+          "required": true,
+          "type": "string",
+          "description": "username, @username, secUid or tiktok.com profile link"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "User Playlists",
+      "description": "Playlists and public collections with covers & counts"
+    },
+    {
+      "path": "/users/collections",
+      "params": [
+        {
+          "name": "user",
+          "required": true,
+          "type": "string",
+          "description": "username, @username, secUid or tiktok.com profile link"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "User Collections",
+      "description": "Playlists and public collections with covers & counts"
+    },
+    {
+      "path": "/users/resolve",
+      "params": [
+        {
+          "name": "user",
+          "required": true,
+          "type": "string",
+          "description": "username, @username, secUid or tiktok.com profile link"
+        }
+      ],
+      "title": "Resolve User",
+      "description": "Username ↔ ID ↔ secUid with follower count"
+    },
+    {
+      "path": "/search/suggestions",
+      "params": [
+        {
+          "name": "query",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code"
+        }
+      ],
+      "title": "Search Suggestions",
+      "description": "What the search box suggests while typing"
+    },
+    {
+      "path": "/search/videos",
+      "params": [
+        {
+          "name": "query",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "name": "sort",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "relevance",
+            "likes"
+          ],
+          "default": "relevance"
+        },
+        {
+          "name": "published",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "day",
+            "week",
+            "month",
+            "3months",
+            "6months"
+          ]
+        }
+      ],
+      "title": "Search Videos",
+      "description": "20 per page; sort by relevance or likes, filter by date"
+    },
+    {
+      "path": "/search/users",
+      "params": [
+        {
+          "name": "query",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "Search Users",
+      "description": "Accounts, TikTok's Top tab, live streams with viewer counts"
+    },
+    {
+      "path": "/search/top",
+      "params": [
+        {
+          "name": "query",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "Search Top",
+      "description": "Accounts, TikTok's Top tab, live streams with viewer counts"
+    },
+    {
+      "path": "/search/live",
+      "params": [
+        {
+          "name": "query",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "Search Live",
+      "description": "Accounts, TikTok's Top tab, live streams with viewer counts"
+    },
+    {
+      "path": "/hashtags/details",
+      "params": [
+        {
+          "name": "hashtag",
+          "required": true,
+          "type": "string",
+          "description": "hashtag (with or without #) or tiktok.com/tag/ link"
+        }
+      ],
+      "title": "Hashtag Details",
+      "description": "Video count, total views; videos in ranked order"
+    },
+    {
+      "path": "/hashtags/videos",
+      "params": [
+        {
+          "name": "hashtag",
+          "required": true,
+          "type": "string",
+          "description": "hashtag (with or without #) or tiktok.com/tag/ link"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code"
+        }
+      ],
+      "title": "Hashtag Videos",
+      "description": "Video count, total views; videos in ranked order"
+    },
+    {
+      "path": "/music/details",
+      "params": [
+        {
+          "name": "music",
+          "required": true,
+          "type": "string",
+          "description": "sound id or tiktok.com/music/ link"
+        }
+      ],
+      "title": "Music Details",
+      "description": "Sound info with Apple Music / Spotify ids; videos using it"
+    },
+    {
+      "path": "/music/videos",
+      "params": [
+        {
+          "name": "music",
+          "required": true,
+          "type": "string",
+          "description": "sound id or tiktok.com/music/ link"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code"
+        }
+      ],
+      "title": "Music Videos",
+      "description": "Sound info with Apple Music / Spotify ids; videos using it"
+    },
+    {
+      "path": "/playlists/details",
+      "params": [
+        {
+          "name": "playlist",
+          "required": true,
+          "type": "string",
+          "description": "playlist id or tiktok.com/@user/playlist/ link"
+        }
+      ],
+      "title": "Playlists Details",
+      "description": "Playlists and collections, 30 videos per page"
+    },
+    {
+      "path": "/playlists/videos",
+      "params": [
+        {
+          "name": "playlist",
+          "required": true,
+          "type": "string",
+          "description": "playlist id or tiktok.com/@user/playlist/ link"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code"
+        }
+      ],
+      "title": "Playlists Videos",
+      "description": "Playlists and collections, 30 videos per page"
+    },
+    {
+      "path": "/collections/videos",
+      "params": [
+        {
+          "name": "collection",
+          "required": true,
+          "type": "string",
+          "description": "collection id or tiktok.com/@user/collection/ link"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code"
+        }
+      ],
+      "title": "Collections Videos",
+      "description": "Playlists and collections, 30 videos per page"
+    },
+    {
+      "path": "/places/details",
+      "params": [
+        {
+          "name": "place",
+          "required": true,
+          "type": "string",
+          "description": "place id or tiktok.com/place/ link"
+        }
+      ],
+      "title": "Place Details",
+      "description": "Address, category, photos; videos tagged there"
+    },
+    {
+      "path": "/places/videos",
+      "params": [
+        {
+          "name": "place",
+          "required": true,
+          "type": "string",
+          "description": "place id or tiktok.com/place/ link"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code"
+        }
+      ],
+      "title": "Place Videos",
+      "description": "Address, category, photos; videos tagged there"
+    },
+    {
+      "path": "/effects/details",
+      "params": [
+        {
+          "name": "effect",
+          "required": true,
+          "type": "string",
+          "description": "effect id or tiktok.com/sticker/ link"
+        }
+      ],
+      "title": "Effect Details",
+      "description": "Effect name, icon & creator"
+    },
+    {
+      "path": "/feed/trending",
+      "params": [
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code"
+        }
+      ],
+      "title": "Feed Trending",
+      "description": "For You and Explore feeds for any country, 30 videos per call"
+    },
+    {
+      "path": "/feed/explore",
+      "params": [
+        {
+          "name": "category",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "all",
+            "singing-dancing",
+            "comedy",
+            "sports",
+            "anime-comics",
+            "relationship",
+            "shows",
+            "lipsync",
+            "daily-life",
+            "beauty-care",
+            "games",
+            "society",
+            "outfit",
+            "cars",
+            "food",
+            "animals",
+            "family",
+            "drama",
+            "fitness-health",
+            "education",
+            "technology"
+          ],
+          "default": "all"
+        },
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code"
+        }
+      ],
+      "title": "Feed Explore",
+      "description": "For You and Explore feeds for any country, 30 videos per call"
+    },
+    {
+      "path": "/feed/explore/categories",
+      "params": [],
+      "title": "Feed Explore Categories",
+      "description": "For You and Explore feeds for any country, 30 videos per call"
+    },
+    {
+      "path": "/live/details",
+      "params": [
+        {
+          "name": "user",
+          "required": true,
+          "type": "string",
+          "description": "username, @username, secUid or tiktok.com profile link"
+        }
+      ],
+      "title": "Live Room",
+      "description": "Is the account live now: title, viewers, category, stream links"
+    },
+    {
+      "path": "/ads/search",
+      "params": [
+        {
+          "name": "query",
+          "required": false,
+          "type": "string",
+          "description": "keyword in the ad (pass this, advertiser, or neither for the newest ads)"
+        },
+        {
+          "name": "advertiser",
+          "required": false,
+          "type": "string",
+          "description": "advertiser name exactly as /tiktok/ads/advertisers returns it"
+        },
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code",
+          "description": "a country from /tiktok/ads/countries (default: all of them)"
+        },
+        {
+          "name": "start_date",
+          "required": false,
+          "type": "string",
+          "format": "date (YYYY-MM-DD)"
+        },
+        {
+          "name": "end_date",
+          "required": false,
+          "type": "string",
+          "format": "date (YYYY-MM-DD)"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "Ads Search",
+      "description": "EU/UK ads with advertiser, targeting & reach by age and gender"
+    },
+    {
+      "path": "/ads/details",
+      "params": [
+        {
+          "name": "ad",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Ads Details",
+      "description": "EU/UK ads with advertiser, targeting & reach by age and gender"
+    },
+    {
+      "path": "/ads/advertisers",
+      "params": [
+        {
+          "name": "query",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Ads Advertisers",
+      "description": "EU/UK ads with advertiser, targeting & reach by age and gender"
+    },
+    {
+      "path": "/ads/countries",
+      "params": [],
+      "title": "Ads Countries",
+      "description": "EU/UK ads with advertiser, targeting & reach by age and gender"
+    },
+    {
+      "path": "/ads/top",
+      "params": [
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code",
+          "default": "US"
+        },
+        {
+          "name": "period",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "7",
+            "30",
+            "180"
+          ],
+          "default": 30
+        },
+        {
+          "name": "sort",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "for_you",
+            "likes",
+            "ctr",
+            "impressions",
+            "watch_2s_rate",
+            "watch_6s_rate",
+            "conversion_rate"
+          ],
+          "default": "for_you"
+        },
+        {
+          "name": "industry",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "name": "objective",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "traffic",
+            "app_installs",
+            "conversions",
+            "video_views",
+            "reach",
+            "lead_generation",
+            "product_sales"
+          ]
+        },
+        {
+          "name": "language",
+          "required": false,
+          "type": "string",
+          "format": "ISO 639-1 language code"
+        },
+        {
+          "name": "query",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "Ads Top",
+      "description": "Creative Center's best-performing ads by country, period & metric"
+    },
+    {
+      "path": "/ads/top/details",
+      "params": [
+        {
+          "name": "ad",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Ads Top Details",
+      "description": "Creative Center's best-performing ads by country, period & metric"
+    },
+    {
+      "path": "/ads/top/filters",
+      "params": [],
+      "title": "Ads Top Filters",
+      "description": "Creative Center's best-performing ads by country, period & metric"
+    }
+  ],
+  "youtube": [
+    {
+      "path": "/videos/details",
+      "params": [
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code",
+          "default": "US",
+          "description": "ISO country code (results region), default US"
+        },
+        {
+          "name": "language",
+          "required": false,
+          "type": "string",
+          "format": "ISO 639-1 language code",
+          "default": "en",
+          "description": "ISO 639-1 language of the interface text, default en"
+        },
+        {
+          "name": "video",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Video Details",
+      "description": "Everything about one video: exact views, likes, chapters, heatmap, music"
+    },
+    {
+      "path": "/search/suggestions",
+      "params": [
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code",
+          "default": "US",
+          "description": "ISO country code (results region), default US"
+        },
+        {
+          "name": "language",
+          "required": false,
+          "type": "string",
+          "format": "ISO 639-1 language code",
+          "default": "en",
+          "description": "ISO 639-1 language of the interface text, default en"
+        },
+        {
+          "name": "query",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Search Suggestions",
+      "description": "YouTube's own autocomplete for any partial query"
+    },
+    {
+      "path": "/search",
+      "params": [
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code",
+          "default": "US",
+          "description": "ISO country code (results region), default US"
+        },
+        {
+          "name": "language",
+          "required": false,
+          "type": "string",
+          "format": "ISO 639-1 language code",
+          "default": "en",
+          "description": "ISO 639-1 language of the interface text, default en"
+        },
+        {
+          "name": "query",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "type",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "all",
+            "video",
+            "short",
+            "channel",
+            "playlist",
+            "movie"
+          ],
+          "default": "all"
+        },
+        {
+          "name": "upload_date",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "hour",
+            "today",
+            "week",
+            "month",
+            "year"
+          ]
+        },
+        {
+          "name": "duration",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "under_4_minutes",
+            "4_to_20_minutes",
+            "over_20_minutes"
+          ]
+        },
+        {
+          "name": "sort",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "relevance",
+            "popularity"
+          ],
+          "default": "relevance"
+        },
+        {
+          "name": "features",
+          "required": false,
+          "type": "string",
+          "format": "comma-separated list"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "Search",
+      "description": "Videos, Shorts, channels, playlists and movies with YouTube's filters"
+    },
+    {
+      "path": "/videos/details/batch",
+      "params": [
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code",
+          "default": "US",
+          "description": "ISO country code (results region), default US"
+        },
+        {
+          "name": "language",
+          "required": false,
+          "type": "string",
+          "format": "ISO 639-1 language code",
+          "default": "en",
+          "description": "ISO 639-1 language of the interface text, default en"
+        },
+        {
+          "name": "videos",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Video Details (Batch)",
+      "description": "Views, likes and publish time for 20 videos per call"
+    },
+    {
+      "path": "/videos/comments",
+      "params": [
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code",
+          "default": "US",
+          "description": "ISO country code (results region), default US"
+        },
+        {
+          "name": "language",
+          "required": false,
+          "type": "string",
+          "format": "ISO 639-1 language code",
+          "default": "en",
+          "description": "ISO 639-1 language of the interface text, default en"
+        },
+        {
+          "name": "video",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "sort",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "top",
+            "newest"
+          ],
+          "default": "top"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "Video Comments",
+      "description": "Top or newest comments with likes, replies and pinned flags"
+    },
+    {
+      "path": "/comments/replies",
+      "params": [
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code",
+          "default": "US",
+          "description": "ISO country code (results region), default US"
+        },
+        {
+          "name": "language",
+          "required": false,
+          "type": "string",
+          "format": "ISO 639-1 language code",
+          "default": "en",
+          "description": "ISO 639-1 language of the interface text, default en"
+        },
+        {
+          "name": "cursor",
+          "required": true,
+          "type": "string",
+          "description": "replies_cursor of a comment from /comments"
+        }
+      ],
+      "title": "Comment Replies",
+      "description": "Every reply under any comment"
+    },
+    {
+      "path": "/videos/transcript",
+      "params": [
+        {
+          "name": "video",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "language",
+          "required": false,
+          "type": "string",
+          "description": "subtitle track language code (en, es, pt-BR, ...); default: the spoken language (the manual track in the auto-caption language, else the auto-captions)"
+        },
+        {
+          "name": "format",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "json",
+            "text",
+            "srt",
+            "vtt"
+          ],
+          "default": "json"
+        }
+      ],
+      "title": "Video Transcript",
+      "description": "Timed transcript as JSON, text, SRT or WebVTT"
+    },
+    {
+      "path": "/videos/subtitles",
+      "params": [
+        {
+          "name": "video",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Video Subtitles",
+      "description": "Every subtitle track with a ready WebVTT link"
+    },
+    {
+      "path": "/videos/related",
+      "params": [
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code",
+          "default": "US",
+          "description": "ISO country code (results region), default US"
+        },
+        {
+          "name": "language",
+          "required": false,
+          "type": "string",
+          "format": "ISO 639-1 language code",
+          "default": "en",
+          "description": "ISO 639-1 language of the interface text, default en"
+        },
+        {
+          "name": "video",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "Related Videos",
+      "description": "The watch-next column: videos, mixes and playlists"
+    },
+    {
+      "path": "/videos/streams",
+      "params": [
+        {
+          "name": "video",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code",
+          "default": "US",
+          "description": "ISO country code (results region), default US"
+        }
+      ],
+      "title": "Video Streams",
+      "description": "Direct video and audio links, HLS for live, storyboards"
+    },
+    {
+      "path": "/videos/live-chat",
+      "params": [
+        {
+          "name": "video",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "type",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "top",
+            "all"
+          ],
+          "default": "top"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "Live Chat",
+      "description": "Live messages, Super Chats and memberships, or chat replay"
+    },
+    {
+      "path": "/channels/details",
+      "params": [
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code",
+          "default": "US",
+          "description": "ISO country code (results region), default US"
+        },
+        {
+          "name": "language",
+          "required": false,
+          "type": "string",
+          "format": "ISO 639-1 language code",
+          "default": "en",
+          "description": "ISO 639-1 language of the interface text, default en"
+        },
+        {
+          "name": "channel",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Channel Details",
+      "description": "Exact subscribers, views, videos, joined date and links"
+    },
+    {
+      "path": "/channels/videos",
+      "params": [
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code",
+          "default": "US",
+          "description": "ISO country code (results region), default US"
+        },
+        {
+          "name": "language",
+          "required": false,
+          "type": "string",
+          "format": "ISO 639-1 language code",
+          "default": "en",
+          "description": "ISO 639-1 language of the interface text, default en"
+        },
+        {
+          "name": "channel",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "name": "sort",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "latest",
+            "popular",
+            "oldest"
+          ],
+          "default": "latest"
+        }
+      ],
+      "title": "Channel Videos",
+      "description": "Uploads, Shorts or streams — latest, popular or oldest first"
+    },
+    {
+      "path": "/channels/shorts",
+      "params": [
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code",
+          "default": "US",
+          "description": "ISO country code (results region), default US"
+        },
+        {
+          "name": "language",
+          "required": false,
+          "type": "string",
+          "format": "ISO 639-1 language code",
+          "default": "en",
+          "description": "ISO 639-1 language of the interface text, default en"
+        },
+        {
+          "name": "channel",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "name": "sort",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "latest",
+            "popular",
+            "oldest"
+          ],
+          "default": "latest"
+        }
+      ],
+      "title": "Channel Shorts",
+      "description": "Uploads, Shorts or streams — latest, popular or oldest first"
+    },
+    {
+      "path": "/channels/live",
+      "params": [
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code",
+          "default": "US",
+          "description": "ISO country code (results region), default US"
+        },
+        {
+          "name": "language",
+          "required": false,
+          "type": "string",
+          "format": "ISO 639-1 language code",
+          "default": "en",
+          "description": "ISO 639-1 language of the interface text, default en"
+        },
+        {
+          "name": "channel",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "name": "sort",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "latest",
+            "popular",
+            "oldest"
+          ],
+          "default": "latest"
+        }
+      ],
+      "title": "Channel Live",
+      "description": "Uploads, Shorts or streams — latest, popular or oldest first"
+    },
+    {
+      "path": "/channels/playlists",
+      "params": [
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code",
+          "default": "US",
+          "description": "ISO country code (results region), default US"
+        },
+        {
+          "name": "language",
+          "required": false,
+          "type": "string",
+          "format": "ISO 639-1 language code",
+          "default": "en",
+          "description": "ISO 639-1 language of the interface text, default en"
+        },
+        {
+          "name": "channel",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "name": "type",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "playlists",
+            "releases",
+            "podcasts",
+            "courses"
+          ],
+          "default": "playlists"
+        }
+      ],
+      "title": "Channel Playlists",
+      "description": "Playlists, albums and singles, podcasts or courses"
+    },
+    {
+      "path": "/channels/posts",
+      "params": [
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code",
+          "default": "US",
+          "description": "ISO country code (results region), default US"
+        },
+        {
+          "name": "language",
+          "required": false,
+          "type": "string",
+          "format": "ISO 639-1 language code",
+          "default": "en",
+          "description": "ISO 639-1 language of the interface text, default en"
+        },
+        {
+          "name": "channel",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "Channel Posts",
+      "description": "Community posts with images, polls, likes and comments"
+    },
+    {
+      "path": "/channels/home",
+      "params": [
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code",
+          "default": "US",
+          "description": "ISO country code (results region), default US"
+        },
+        {
+          "name": "language",
+          "required": false,
+          "type": "string",
+          "format": "ISO 639-1 language code",
+          "default": "en",
+          "description": "ISO 639-1 language of the interface text, default en"
+        },
+        {
+          "name": "channel",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Channel Home",
+      "description": "Featured video and every shelf on the Home tab"
+    },
+    {
+      "path": "/channels/search",
+      "params": [
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code",
+          "default": "US",
+          "description": "ISO country code (results region), default US"
+        },
+        {
+          "name": "language",
+          "required": false,
+          "type": "string",
+          "format": "ISO 639-1 language code",
+          "default": "en",
+          "description": "ISO 639-1 language of the interface text, default en"
+        },
+        {
+          "name": "channel",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "name": "query",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Channel Search",
+      "description": "Search inside one channel's videos and playlists"
+    },
+    {
+      "path": "/playlists/details",
+      "params": [
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code",
+          "default": "US",
+          "description": "ISO country code (results region), default US"
+        },
+        {
+          "name": "language",
+          "required": false,
+          "type": "string",
+          "format": "ISO 639-1 language code",
+          "default": "en",
+          "description": "ISO 639-1 language of the interface text, default en"
+        },
+        {
+          "name": "playlist",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Playlist Details",
+      "description": "Owner, views, update date; 100 videos per page"
+    },
+    {
+      "path": "/playlists/videos",
+      "params": [
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code",
+          "default": "US",
+          "description": "ISO country code (results region), default US"
+        },
+        {
+          "name": "language",
+          "required": false,
+          "type": "string",
+          "format": "ISO 639-1 language code",
+          "default": "en",
+          "description": "ISO 639-1 language of the interface text, default en"
+        },
+        {
+          "name": "playlist",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "Playlist Videos",
+      "description": "Owner, views, update date; 100 videos per page"
+    },
+    {
+      "path": "/posts/details",
+      "params": [
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code",
+          "default": "US",
+          "description": "ISO country code (results region), default US"
+        },
+        {
+          "name": "language",
+          "required": false,
+          "type": "string",
+          "format": "ISO 639-1 language code",
+          "default": "en",
+          "description": "ISO 639-1 language of the interface text, default en"
+        },
+        {
+          "name": "post",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Post Details",
+      "description": "One community post with its images or poll"
+    },
+    {
+      "path": "/posts/comments",
+      "params": [
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code",
+          "default": "US",
+          "description": "ISO country code (results region), default US"
+        },
+        {
+          "name": "language",
+          "required": false,
+          "type": "string",
+          "format": "ISO 639-1 language code",
+          "default": "en",
+          "description": "ISO 639-1 language of the interface text, default en"
+        },
+        {
+          "name": "post",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "sort",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "top",
+            "newest"
+          ],
+          "default": "top"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "Post Comments",
+      "description": "Top or newest comments with likes, replies and pinned flags"
+    },
+    {
+      "path": "/hashtags/videos",
+      "params": [
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code",
+          "default": "US",
+          "description": "ISO country code (results region), default US"
+        },
+        {
+          "name": "language",
+          "required": false,
+          "type": "string",
+          "format": "ISO 639-1 language code",
+          "default": "en",
+          "description": "ISO 639-1 language of the interface text, default en"
+        },
+        {
+          "name": "hashtag",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "type",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "all",
+            "shorts"
+          ],
+          "default": "all"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "Hashtag Videos",
+      "description": "Videos or Shorts for any hashtag, with usage counts"
+    },
+    {
+      "path": "/shorts/sound",
+      "params": [
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code",
+          "default": "US",
+          "description": "ISO country code (results region), default US"
+        },
+        {
+          "name": "language",
+          "required": false,
+          "type": "string",
+          "format": "ISO 639-1 language code",
+          "default": "en",
+          "description": "ISO 639-1 language of the interface text, default en"
+        },
+        {
+          "name": "video",
+          "required": true,
+          "type": "string",
+          "description": "a Short (id or link) that uses the sound"
+        }
+      ],
+      "title": "Shorts Sound",
+      "description": "A Short's sound and the Shorts made with it"
+    },
+    {
+      "path": "/charts",
+      "params": [
+        {
+          "name": "chart",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "top_videos",
+            "trending_videos",
+            "top_songs",
+            "top_artists",
+            "top_shorts_songs",
+            "top_podcasts"
+          ],
+          "default": "top_videos"
+        },
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "default": "US",
+          "description": "ISO country code or 'global'"
+        },
+        {
+          "name": "period",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "weekly",
+            "daily"
+          ]
+        }
+      ],
+      "title": "YouTube Charts",
+      "description": "Top and trending videos, songs, artists and podcasts by country"
+    },
+    {
+      "path": "/explore",
+      "params": [
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code",
+          "default": "US",
+          "description": "ISO country code (results region), default US"
+        },
+        {
+          "name": "language",
+          "required": false,
+          "type": "string",
+          "format": "ISO 639-1 language code",
+          "default": "en",
+          "description": "ISO 639-1 language of the interface text, default en"
+        },
+        {
+          "name": "feed",
+          "required": true,
+          "type": "string",
+          "enum": [
+            "news",
+            "live",
+            "sports",
+            "learning",
+            "courses",
+            "gaming",
+            "movies",
+            "shopping"
+          ]
+        }
+      ],
+      "title": "Explore Feed",
+      "description": "News, live, sports, gaming, movies and more, as titled sections"
+    },
+    {
+      "path": "/resolve",
+      "params": [
+        {
+          "name": "link",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Resolve Link",
+      "description": "Any YouTube link turned into its type and ID"
+    }
+  ],
+  "twitter": [
+    {
+      "path": "/tweets/details",
+      "params": [
+        {
+          "name": "tweet",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Tweet Details",
+      "description": "Everything about one tweet: text, media, video links, stats"
+    },
+    {
+      "path": "/tweets/details/batch",
+      "params": [
+        {
+          "name": "tweets",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Tweet Details (Batch)",
+      "description": "Up to 20 full tweets in one call"
+    },
+    {
+      "path": "/tweets/replies",
+      "params": [
+        {
+          "name": "tweet",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        }
+      ],
+      "title": "Tweet Replies",
+      "description": "Top reply threads plus the total reply count"
+    },
+    {
+      "path": "/tweets/thread",
+      "params": [
+        {
+          "name": "tweet",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Tweet Thread",
+      "description": "Parent chain and the author's own continuation"
+    },
+    {
+      "path": "/tweets/embed",
+      "params": [
+        {
+          "name": "tweet",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Tweet Embed",
+      "description": "Official embed HTML, ready to paste"
+    },
+    {
+      "path": "/users/profile",
+      "params": [
+        {
+          "name": "user",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "User Profile",
+      "description": "Bio, website, followers, following, counts and join date"
+    },
+    {
+      "path": "/users/profiles",
+      "params": [
+        {
+          "name": "users",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "User Profiles (Batch)",
+      "description": "Up to 20 full profiles in one call"
+    },
+    {
+      "path": "/users/tweets",
+      "params": [
+        {
+          "name": "user",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        }
+      ],
+      "title": "User Tweets",
+      "description": "Pinned tweet plus the latest original tweets"
+    },
+    {
+      "path": "/users/top-tweets",
+      "params": [
+        {
+          "name": "user",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        }
+      ],
+      "title": "User Top Tweets",
+      "description": "Up to ~100 most-liked tweets, best first"
+    },
+    {
+      "path": "/users/highlights",
+      "params": [
+        {
+          "name": "user",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "User Highlights",
+      "description": "Highlighted tweets with cursor pagination"
+    },
+    {
+      "path": "/users/recommendations",
+      "params": [
+        {
+          "name": "user",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 20
+        }
+      ],
+      "title": "Similar Accounts",
+      "description": "Accounts X suggests next to a profile, full profiles"
+    },
+    {
+      "path": "/users/check-follow",
+      "params": [
+        {
+          "name": "source",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "target",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Check Follow",
+      "description": "Does A follow B, and does B follow back"
+    },
+    {
+      "path": "/trends",
+      "params": [
+        {
+          "name": "location",
+          "required": false,
+          "type": "string",
+          "default": "1"
+        },
+        {
+          "name": "exclude_hashtags",
+          "required": false,
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "title": "Trending Topics",
+      "description": "Top 50 trends for any country or city"
+    },
+    {
+      "path": "/trends/locations",
+      "params": [
+        {
+          "name": "query",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "Trend Locations",
+      "description": "All 467 trend places with WOEIDs"
+    },
+    {
+      "path": "/places/search",
+      "params": [
+        {
+          "name": "query",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Search Places",
+      "description": "Places with coordinates and bounding boxes"
+    },
+    {
+      "path": "/hashflags",
+      "params": [],
+      "title": "Hashflags",
+      "description": "Active hashtag emoji campaigns with dates"
+    },
+    {
+      "path": "/lists/details",
+      "params": [
+        {
+          "name": "list",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "List Details",
+      "description": "Name, members, subscribers, owner and creation date"
+    },
+    {
+      "path": "/lists/tweets",
+      "params": [
+        {
+          "name": "list",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 50
+        }
+      ],
+      "title": "List Tweets",
+      "description": "Latest tweets from a list's members"
+    },
+    {
+      "path": "/communities/details",
+      "params": [
+        {
+          "name": "community",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Community Details",
+      "description": "Members, topic, join policy, creator and banner"
+    },
+    {
+      "path": "/communities/tweets",
+      "params": [
+        {
+          "name": "community",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        }
+      ],
+      "title": "Community Tweets",
+      "description": "A community's top tweets, ranked by likes"
+    }
+  ],
+  "instagram": [
+    {
+      "path": "/users/profile",
+      "params": [
+        {
+          "name": "user",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "User Profile",
+      "description": "Bio, links, followers, post count, category and highlights"
+    },
+    {
+      "path": "/users/posts",
+      "params": [
+        {
+          "name": "user",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "User Posts",
+      "description": "A user's posts with likes, comments, captions and media, 12 per page"
+    },
+    {
+      "path": "/users/reels",
+      "params": [
+        {
+          "name": "user",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "User Reels",
+      "description": "A user's reels with play counts, video links and audio, 12 per page"
+    },
+    {
+      "path": "/posts/details",
+      "params": [
+        {
+          "name": "post",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Post Details",
+      "description": "Everything about one post or reel in a single call"
+    },
+    {
+      "path": "/posts/comments",
+      "params": [
+        {
+          "name": "post",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "Post Comments",
+      "description": "Comments with text, likes and commenter, page by page"
+    },
+    {
+      "path": "/posts/media",
+      "params": [
+        {
+          "name": "post",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Post Media",
+      "description": "Every image size and video rendition, ready to download"
+    },
+    {
+      "path": "/users/highlights",
+      "params": [
+        {
+          "name": "user",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "User Highlights",
+      "description": "Story highlights with titles and covers"
+    },
+    {
+      "path": "/highlights/items",
+      "params": [
+        {
+          "name": "highlight",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Highlight Stories",
+      "description": "Every story in a highlight with media links"
+    },
+    {
+      "path": "/users/similar",
+      "params": [
+        {
+          "name": "user",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Similar Users",
+      "description": "Up to 50 accounts Instagram suggests next to a user"
+    },
+    {
+      "path": "/hashtags/posts",
+      "params": [
+        {
+          "name": "tag",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "Hashtag Posts",
+      "description": "Top reels for any hashtag, plus related keywords"
+    },
+    {
+      "path": "/search/keywords",
+      "params": [
+        {
+          "name": "query",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "Search Keywords",
+      "description": "Top reels for any keyword, plus a topic summary"
+    },
+    {
+      "path": "/locations/details",
+      "params": [
+        {
+          "name": "location",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Location Details",
+      "description": "Name, address, coordinates, post count and top posts"
+    },
+    {
+      "path": "/locations/posts",
+      "params": [
+        {
+          "name": "location",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "tab",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "ranked",
+            "recent"
+          ],
+          "default": "ranked"
+        }
+      ],
+      "title": "Location Posts",
+      "description": "Top or most recent posts tagged at a place"
+    },
+    {
+      "path": "/audio/details",
+      "params": [
+        {
+          "name": "audio",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Audio Details",
+      "description": "A song's title, artist, cover and reel count"
+    },
+    {
+      "path": "/audio/reels",
+      "params": [
+        {
+          "name": "audio",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "Audio Reels",
+      "description": "Reels that use a song, 12 per page"
+    },
+    {
+      "path": "/explore/trending",
+      "params": [],
+      "title": "Trending",
+      "description": "What's trending now: keywords, moments and rising profiles"
+    },
+    {
+      "path": "/explore/section",
+      "params": [
+        {
+          "name": "section",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "trending_now",
+            "entertainment",
+            "celebrities",
+            "browse_categories",
+            "get_inspired",
+            "learn_something_new",
+            "shop_the_trends",
+            "trending_month"
+          ],
+          "default": "trending_now"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "Trending Section",
+      "description": "More entries from any trending section"
+    },
+    {
+      "path": "/users/resolve",
+      "params": [
+        {
+          "name": "user",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Resolve User",
+      "description": "Username to numeric user ID, and back"
+    },
+    {
+      "path": "/posts/resolve",
+      "params": [
+        {
+          "name": "post",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "title": "Resolve Post",
+      "description": "Post shortcode or link to media ID, and back"
+    }
+  ],
+  "threads": [
+    {
+      "path": "/users/threads",
+      "params": [
+        {
+          "name": "user",
+          "required": true,
+          "type": "string",
+          "description": "username, @username, numeric user id or threads.com profile link"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "User Threads",
+      "description": "A user's posts with full stats and media, 25 per page"
+    },
+    {
+      "path": "/search/users",
+      "params": [
+        {
+          "name": "query",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "limit",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 20
+        }
+      ],
+      "title": "Search Users",
+      "description": "Up to 50 matching accounts with bio and verified badge"
+    },
+    {
+      "path": "/users/profile",
+      "params": [
+        {
+          "name": "user",
+          "required": true,
+          "type": "string",
+          "description": "username, @username, numeric user id or threads.com profile link"
+        }
+      ],
+      "title": "User Profile",
+      "description": "Bio, bio links, follower count, topics and avatar"
+    },
+    {
+      "path": "/users/replies",
+      "params": [
+        {
+          "name": "user",
+          "required": true,
+          "type": "string",
+          "description": "username, @username, numeric user id or threads.com profile link"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "User Replies",
+      "description": "Every profile tab, paginated, with the original posts inside"
+    },
+    {
+      "path": "/users/media",
+      "params": [
+        {
+          "name": "user",
+          "required": true,
+          "type": "string",
+          "description": "username, @username, numeric user id or threads.com profile link"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "User Media",
+      "description": "Every profile tab, paginated, with the original posts inside"
+    },
+    {
+      "path": "/users/reposts",
+      "params": [
+        {
+          "name": "user",
+          "required": true,
+          "type": "string",
+          "description": "username, @username, numeric user id or threads.com profile link"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "User Reposts",
+      "description": "Every profile tab, paginated, with the original posts inside"
+    },
+    {
+      "path": "/search/posts",
+      "params": [
+        {
+          "name": "query",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "sort",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "top",
+            "recent"
+          ],
+          "default": "top"
+        }
+      ],
+      "title": "Search Posts",
+      "description": "Top or most recent posts for any keyword"
+    },
+    {
+      "path": "/search/tags",
+      "params": [
+        {
+          "name": "tag",
+          "required": true,
+          "type": "string",
+          "description": "hashtag (with or without #), a threads.com/tag/ link or a topic link"
+        }
+      ],
+      "title": "Search Tags",
+      "description": "Threads under a hashtag or topic, with thread counts"
+    },
+    {
+      "path": "/posts/details",
+      "params": [
+        {
+          "name": "post",
+          "required": true,
+          "type": "string",
+          "description": "post code, numeric post id or threads.com post link"
+        }
+      ],
+      "title": "Post Details",
+      "description": "Everything about one post in a single call"
+    },
+    {
+      "path": "/posts/replies",
+      "params": [
+        {
+          "name": "post",
+          "required": true,
+          "type": "string",
+          "description": "post code, numeric post id or threads.com post link"
+        }
+      ],
+      "title": "Post Replies",
+      "description": "Top replies with their chains, pinned replies, author follow-ups"
+    },
+    {
+      "path": "/posts/parent-posts",
+      "params": [
+        {
+          "name": "post",
+          "required": true,
+          "type": "string",
+          "description": "post code, numeric post id or threads.com post link"
+        }
+      ],
+      "title": "Parent Posts",
+      "description": "The whole conversation above any reply"
+    },
+    {
+      "path": "/posts/related",
+      "params": [
+        {
+          "name": "post",
+          "required": true,
+          "type": "string",
+          "description": "post code, numeric post id or threads.com post link"
+        }
+      ],
+      "title": "Related Threads",
+      "description": "Recommended threads plus more from the same author"
+    },
+    {
+      "path": "/posts/media",
+      "params": [
+        {
+          "name": "post",
+          "required": true,
+          "type": "string",
+          "description": "post code, numeric post id or threads.com post link"
+        }
+      ],
+      "title": "Post Media",
+      "description": "Every image size and video version, ready to download"
+    },
+    {
+      "path": "/feed",
+      "params": [
+        {
+          "name": "country",
+          "required": false,
+          "type": "string",
+          "format": "ISO 3166-1 alpha-2 country code",
+          "default": "US"
+        },
+        {
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "title": "Home Feed",
+      "description": "The public For You feed for any country"
+    },
+    {
+      "path": "/users/resolve",
+      "params": [
+        {
+          "name": "user",
+          "required": true,
+          "type": "string",
+          "description": "username, @username, numeric user id or threads.com profile link"
+        }
+      ],
+      "title": "Resolve User",
+      "description": "Usernames and post codes to numeric IDs, and back"
+    },
+    {
+      "path": "/posts/resolve",
+      "params": [
+        {
+          "name": "post",
+          "required": true,
+          "type": "string",
+          "description": "post code, numeric post id or threads.com post link"
+        }
+      ],
+      "title": "Resolve Post",
+      "description": "Usernames and post codes to numeric IDs, and back"
+    }
+  ]
+}

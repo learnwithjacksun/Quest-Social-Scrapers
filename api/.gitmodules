@@ -1,0 +1,15 @@
+[submodule "scrapers/tiktok"]
+	path = scrapers/tiktok
+	url = https://github.com/omkarcloud/tiktok-scraper.git
+[submodule "scrapers/youtube"]
+	path = scrapers/youtube
+	url = https://github.com/omkarcloud/youtube-scraper.git
+[submodule "scrapers/twitter"]
+	path = scrapers/twitter
+	url = https://github.com/omkarcloud/twitter-scraper.git
+[submodule "scrapers/instagram"]
+	path = scrapers/instagram
+	url = https://github.com/omkarcloud/instagram-scraper.git
+[submodule "scrapers/threads"]
+	path = scrapers/threads
+	url = https://github.com/omkarcloud/threads-scraper.git

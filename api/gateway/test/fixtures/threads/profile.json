@@ -1,0 +1,89 @@
+{
+  "request": "/users/profile?user=zuck",
+  "response": {
+    "id": "63055343223",
+    "username": "zuck",
+    "full_name": "Mark Zuckerberg",
+    "link": "https://www.threads.com/@zuck",
+    "biography": "Mostly superintelligence and MMA takes",
+    "follower_count": 5795838,
+    "is_verified": true,
+    "is_private": false,
+    "profile_picture": "https://instagram.fabb1-2.fna.fbcdn.net/v/t51.82787-19/825322135_17989325280103224_1252773933700107438_n.jpg?stp=dst-jpg_s640x640_tt6&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLmRqYW5nby4xMDgwLmMyIn0&_nc_ht=instagram.fabb1-2.fna.fbcdn.net&_nc_cat=100&_nc_oc=Q6cZ2gF-wyZVnmgt1k53uuwlUFWzNcyRohTvBxAuDiZqRokxhh1O2mDN_TwzdK9eTZuvQFQ&_nc_ohc=RlEO-LdUrUwQ7kNvwFAfYCv&_nc_gid=ezoOyNaEjl_Tyw7PA0cLTw&edm=AAZTMJEBAAAA&ccb=7-5&_nc_ct=FQolABUALDwVAhUCAAAA&oh=00_AQV2acGFRlNrHOViHpeBUi46G408lDZQXJ4TUKEKo0Al5Q&oe=6B252AAB&_nc_sid=49cb7f",
+    "bio_links": [],
+    "bio_mentions": [],
+    "topics": [
+      {
+        "id": "18399895213044171",
+        "name": "aithreads",
+        "link": "https://www.threads.com/search?q=aithreads&serp_type=tags&tag_id=18399895213044171",
+        "is_community": false,
+        "emoji": null
+      },
+      {
+        "id": "18398478472015746",
+        "name": "UFCThreads",
+        "link": "https://www.threads.com/search?q=UFCThreads&serp_type=tags&tag_id=18398478472015746",
+        "is_community": false,
+        "emoji": null
+      },
+      {
+        "id": "18392111818029156",
+        "name": "AI",
+        "link": "https://www.threads.com/search?q=AI&serp_type=tags&tag_id=18392111818029156",
+        "is_community": false,
+        "emoji": null
+      },
+      {
+        "id": "18400625521011745",
+        "name": "MMA",
+        "link": "https://www.threads.com/search?q=MMA&serp_type=tags&tag_id=18400625521011745",
+        "is_community": false,
+        "emoji": null
+      },
+      {
+        "id": "18402364270062744",
+        "name": "memes",
+        "link": "https://www.threads.com/search?q=memes&serp_type=tags&tag_id=18402364270062744",
+        "is_community": false,
+        "emoji": null
+      },
+      {
+        "id": "18401158168048192",
+        "name": "muse",
+        "link": "https://www.threads.com/search?q=muse&serp_type=tags&tag_id=18401158168048192",
+        "is_community": false,
+        "emoji": null
+      },
+      {
+        "id": "18385410463067787",
+        "name": "TechThreads",
+        "link": "https://www.threads.com/search?q=TechThreads&serp_type=tags&tag_id=18385410463067787",
+        "is_community": false,
+        "emoji": null
+      },
+      {
+        "id": "18317136106118601",
+        "name": "bakingthreads",
+        "link": "https://www.threads.com/search?q=bakingthreads&serp_type=tags&tag_id=18317136106118601",
+        "is_community": false,
+        "emoji": null
+      },
+      {
+        "id": "18398838898065109",
+        "name": "GTA 6",
+        "link": "https://www.threads.com/search?q=GTA+6&serp_type=tags&tag_id=18398838898065109",
+        "is_community": false,
+        "emoji": null
+      },
+      {
+        "id": "18397349950038864",
+        "name": "bjj",
+        "link": "https://www.threads.com/search?q=bjj&serp_type=tags&tag_id=18397349950038864",
+        "is_community": false,
+        "emoji": null
+      }
+    ],
+    "transparency_label": null
+  }
+}

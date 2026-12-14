@@ -1,0 +1,35 @@
+# Render Blueprint: New > Blueprint > pick this repository. Fill in the values marked
+# "sync: false" in the dashboard. One service runs the gateway and all scrapers.
+services:
+  - type: web
+    name: social-scraper-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /ping
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB
+        value: social_scraper
+      - key: KEY_ENCRYPTION_SECRET
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_SENDER_EMAIL
+        sync: false
+      - key: BREVO_SENDER_NAME
+        sync: false
+      - key: CORS_ORIGIN # your Vercel address, e.g. https://your-app.vercel.app
+        sync: false
+      - key: PUBLIC_URL # this service's address, e.g. https://social-scraper-api.onrender.com
+        sync: false
+      - key: TRUST_PROXY
+        value: "true"
+      # small instance (512 MB): one heavy thing at a time
+      - key: JOB_CONCURRENCY
+        value: "1"
+      - key: DOWNLOAD_MAX_YTDLP
+        value: "1"
+      - key: DOWNLOAD_MAX_CONCURRENT
+        value: "2"

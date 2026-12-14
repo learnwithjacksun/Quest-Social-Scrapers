@@ -1,0 +1,79 @@
+# docker compose up -d --build
+#
+# Only the gateway publishes a port (3000). The scrapers and Redis have no
+# published ports, so clients can never bypass API keys or rate limits.
+
+x-scraper: &scraper
+  restart: unless-stopped
+  environment: &scraper-env
+    PORT: "8000"
+
+services:
+  gateway:
+    build: ./gateway
+    restart: unless-stopped
+    ports:
+      - "${GATEWAY_PORT:-3000}:3000"
+    env_file: .env
+    environment:
+      PORT: "3000"
+      REDIS_URL: redis://redis:6379
+      TIKTOK_URL: http://tiktok:8000
+      YOUTUBE_URL: http://youtube:8000
+      TWITTER_URL: http://twitter:8000
+      INSTAGRAM_URL: http://instagram:8000
+      THREADS_URL: http://threads:8000
+    depends_on: [redis, tiktok, youtube, twitter, instagram, threads]
+
+  # Optional web app: docker compose --profile web up -d --build
+  # (or host client/ on any static host: Vercel, Netlify, Cloudflare Pages)
+  web:
+    profiles: ["web"]
+    restart: unless-stopped
+    build:
+      context: ../client
+      args:
+        VITE_API_URL: ${WEB_API_URL:-http://localhost:3000}
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "512mb", "--maxmemory-policy", "allkeys-lru"]
+
+  tiktok:
+    <<: *scraper
+    build: ./scrapers/tiktok
+    environment:
+      <<: *scraper-env
+      TIKTOK_PROXY: ${TIKTOK_PROXY:-}
+
+  youtube:
+    <<: *scraper
+    build: ./scrapers/youtube
+    environment:
+      <<: *scraper-env
+      YOUTUBE_PROXY: ${YOUTUBE_PROXY:-}
+
+  twitter:
+    <<: *scraper
+    build: ./scrapers/twitter
+    environment:
+      <<: *scraper-env
+      TWITTER_PROXY: ${TWITTER_PROXY:-}
+
+  instagram:
+    <<: *scraper
+    build: ./scrapers/instagram
+    environment:
+      <<: *scraper-env
+      INSTAGRAM_PROXY: ${INSTAGRAM_PROXY:-}
+
+  threads:
+    <<: *scraper
+    build: ./scrapers/threads
+    environment:
+      <<: *scraper-env
+      THREADS_PROXY: ${THREADS_PROXY:-}
+
