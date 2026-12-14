@@ -1,6 +1,8 @@
 FROM node:22-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
+# mongodb-memory-server is only for tests: don't download a database while building
+ENV MONGOMS_DISABLE_POSTINSTALL=1
 RUN npm ci --no-fund --no-audit
 COPY tsconfig.json tsconfig.build.json ./
 COPY src ./src
