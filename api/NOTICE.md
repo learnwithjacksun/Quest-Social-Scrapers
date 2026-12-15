@@ -1,7 +1,7 @@
 # Third-party software
 
-This project includes, as git submodules under `scrapers/`, the following
-software. Each one is used unmodified and keeps its own LICENSE file.
+This project includes, copied unmodified into `scrapers/`, the following software.
+Each one keeps its own LICENSE file; `scrapers/VERSIONS.json` records the commit it came from.
 
 | Component | Source | License |
 |---|---|---|

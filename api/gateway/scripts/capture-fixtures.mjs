@@ -4,7 +4,7 @@
 //   npm run dev:all              (in another terminal: scrapers on :8001-8005)
 //   node scripts/capture-fixtures.mjs [platform ...]
 //
-// Re-run after `git submodule update --remote`, then `npm test`: a failing
+// Re-run after `node tools/update-scrapers.mjs`, then `npm test`: a failing
 // normalizer test means a scraper changed its output shape.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";

@@ -31,7 +31,7 @@ No accounts or cookies are used anywhere: every scraper reads public data only.
 ### With Docker (deploy)
 
 ```bash
-git clone --recurse-submodules <this repo> && cd api
+git clone <this repo> && cd api
 cp .env.example .env
 # put a key in API_KEYS:  cd gateway && npm run keygen -- me
 docker compose up -d --build
@@ -360,16 +360,22 @@ search only from Europe; put `{country}` in the proxy URL if your provider suppo
 
 ## Updating the scrapers
 
-The scrapers are git submodules pinned to a commit, and their code is never edited here.
+The five scrapers are copied into `scrapers/` as ordinary files, and their code is never edited
+here. `scrapers/VERSIONS.json` records the upstream commit each came from.
 
 ```bash
-git submodule update --remote          # pull the latest of all five
+node tools/update-scrapers.mjs --check   # which ones have something new (changes nothing)
+node tools/update-scrapers.mjs           # update the ones that do (or name one: ... youtube)
 cd gateway
-npm run manifest                       # regenerate platform routes + docs from their code
-npm run dev:all                        # in another terminal, then:
-node scripts/capture-fixtures.mjs      # save fresh real answers to test/fixtures
-npm test                               # a failing converter test = a scraper changed its output
+npm run manifest                         # regenerate platform routes + docs from their code
+npm run dev:all                          # in another terminal, then:
+node scripts/capture-fixtures.mjs        # save fresh real answers to test/fixtures
+npm test                                 # a failing converter test = a scraper changed its output
 ```
+
+An update replaces a scraper's files with upstream's latest, so commit first if you want an easy
+way back (`git diff scrapers/` shows exactly what changed). The YouTube downloader works the
+same way: `yt-dlp` is pinned in `requirements-dev.txt` and the Dockerfile; bump both together.
 
 `npm run manifest` reads each scraper's route table and parameter schemas
 ([tools/dump_endpoints.py](tools/dump_endpoints.py)), so new endpoints and params show
@@ -403,7 +409,7 @@ api/
 │   │   └── manifest.json    generated: every endpoint and its params
 │   ├── test/                vitest: fake scrapers + real captured answers (fixtures/)
 │   └── scripts/             dev-all, keygen, manifest, capture-fixtures
-├── scrapers/                git submodules (unmodified)
+├── scrapers/                the five scrapers, unmodified (VERSIONS.json: where from)
 ├── tools/                   manifest generator (Python)
 └── docker-compose.yml
 ```

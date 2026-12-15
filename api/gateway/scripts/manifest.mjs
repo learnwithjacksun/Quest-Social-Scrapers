@@ -1,4 +1,4 @@
-// Regenerates src/manifest.json from the scraper submodules (wraps tools/gen_manifest.py).
+// Regenerates src/manifest.json from the vendored scrapers (wraps tools/gen_manifest.py).
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";

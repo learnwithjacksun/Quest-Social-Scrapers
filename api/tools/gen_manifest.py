@@ -1,8 +1,8 @@
-"""Regenerate gateway/src/manifest.json from the scraper submodules.
+"""Regenerate gateway/src/manifest.json from the vendored scrapers (scrapers/*).
 
     python tools/gen_manifest.py          (or: npm run manifest, from gateway/)
 
-Run it after `git submodule update --remote` so the gateway's routes and
+Run it after `node tools/update-scrapers.mjs` so the gateway's routes and
 OpenAPI docs match the scrapers' current endpoints.
 """
 import json

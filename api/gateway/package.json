@@ -15,7 +15,9 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "keygen": "node scripts/keygen.mjs",
-    "manifest": "node scripts/manifest.mjs"
+    "manifest": "node scripts/manifest.mjs",
+    "scrapers:check": "node ../tools/update-scrapers.mjs --check",
+    "scrapers:update": "node ../tools/update-scrapers.mjs"
   },
   "dependencies": {
     "@fastify/cors": "^11.4.3",
