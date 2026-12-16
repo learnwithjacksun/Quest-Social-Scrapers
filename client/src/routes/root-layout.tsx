@@ -21,9 +21,14 @@ export function RootLayout() {
       <footer>
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-sm text-muted sm:px-6">
           <span>Public data only. Use it responsibly.</span>
-          <Link to="/docs/limits" className="hover:text-ink">
-            Limits
-          </Link>
+          <span className="flex gap-4">
+            <Link to="/pricing" className="hover:text-ink">
+              Pricing
+            </Link>
+            <Link to="/docs/limits" className="hover:text-ink">
+              Limits
+            </Link>
+          </span>
         </div>
       </footer>
     </div>

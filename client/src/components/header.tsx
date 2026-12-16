@@ -12,10 +12,14 @@ const SIGNED_IN = [
   ['/play', 'Playground'],
   ['/download', 'Downloads'],
   ['/docs', 'Docs'],
+  ['/pricing', 'Pricing'],
   ['/developers', 'API & Developers'],
 ] as const
 
-const SIGNED_OUT = [['/docs', 'Docs']] as const
+const SIGNED_OUT = [
+  ['/docs', 'Docs'],
+  ['/pricing', 'Pricing'],
+] as const
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   `rounded-lg px-3 py-2 text-sm font-semibold ${isActive ? 'bg-surface text-ink' : 'text-muted hover:bg-surface hover:text-ink'}`

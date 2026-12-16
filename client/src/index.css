@@ -49,6 +49,20 @@
   --color-brand-soft: var(--brand-soft);
 }
 
+.loader-bar {
+  transform-origin: 12px 12px;
+  animation: loader-fade 1.2s linear infinite;
+}
+
+@keyframes loader-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.12;
+  }
+}
+
 body {
   background: var(--canvas);
   color: var(--ink);

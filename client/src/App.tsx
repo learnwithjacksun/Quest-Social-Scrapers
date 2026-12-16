@@ -12,6 +12,7 @@ const Developers = lazy(() => import('@/pages/developers/developers-page'))
 const Playground = lazy(() => import('@/pages/playground/playground-page'))
 const Download = lazy(() => import('@/pages/download/download-page'))
 const Docs = lazy(() => import('@/pages/docs/docs-page'))
+const Pricing = lazy(() => import('@/pages/pricing/pricing-page'))
 
 export default function App() {
   return (
@@ -20,6 +21,7 @@ export default function App() {
         <Route index element={<Landing />} />
         <Route path="signin" element={<SignIn />} />
         <Route path="docs/:section?" element={<Docs />} />
+        <Route path="pricing" element={<Pricing />} />
         <Route element={<RequireAuth />}>
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="developers" element={<Developers />} />

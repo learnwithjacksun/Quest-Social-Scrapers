@@ -1,6 +1,7 @@
-import { Download04Icon, Link01Icon } from '@hugeicons/core-free-icons'
-import { useState } from 'react'
+import { Cancel01Icon, ClipboardIcon, Download04Icon, Link01Icon } from '@hugeicons/core-free-icons'
+import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { toast } from 'sonner'
 import { PlatformBadge } from '@/components/platform-badge'
 import { Button } from '@/components/ui/button'
 import { buttonClass, type ButtonVariant } from '@/components/ui/button-styles'
@@ -15,12 +16,34 @@ import { type MediaList, useMedia } from '@/lib/gateway'
 import { useTitle } from '@/lib/use-title'
 import { Select } from '@/components/ui/select'
 
+const fieldButton =
+  'flex min-h-9 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-muted hover:bg-strong hover:text-ink'
+
 export default function DownloadPage() {
   useTitle('Downloads')
   const [params, setParams] = useSearchParams()
   const url = params.get('url')
   const [text, setText] = useState(url ?? '')
   const media = useMedia(url)
+  const field = useRef<HTMLInputElement>(null)
+
+  const clear = () => {
+    setText('')
+    setParams({})
+    field.current?.focus()
+  }
+
+  const paste = async () => {
+    try {
+      const clip = (await navigator.clipboard.readText()).trim()
+      if (!clip) return toast.info('Your clipboard is empty.')
+      setText(clip)
+      field.current?.focus()
+    } catch {
+      // blocked by the browser or the person: pasting by hand still works
+      toast.error('Could not read the clipboard. Paste the link into the box instead.')
+    }
+  }
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -34,17 +57,33 @@ export default function DownloadPage() {
           else setParams(value ? { url: value } : {})
         }}
       >
-        <input
-          className={`${inputClass} !min-h-12`}
-          aria-label="Post link"
-          placeholder="https://www.youtube.com/watch?v=…"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          inputMode="url"
-          required
-        />
+        <div className="relative flex-1">
+          <input
+            ref={field}
+            className={`${inputClass} !min-h-12 ${text ? 'pr-36' : 'pr-24'}`}
+            aria-label="Post link"
+            placeholder="https://www.youtube.com/watch?v=…"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            inputMode="url"
+            autoComplete="off"
+            required
+          />
+          <div className="absolute inset-y-0 right-1 flex items-center gap-0.5">
+            {text && (
+              <button type="button" onClick={clear} className={fieldButton} aria-label="Clear link">
+                <Icon icon={Cancel01Icon} size={16} />
+                Clear
+              </button>
+            )}
+            <button type="button" onClick={() => void paste()} className={fieldButton} aria-label="Paste link from clipboard">
+              <Icon icon={ClipboardIcon} size={16} />
+              Paste
+            </button>
+          </div>
+        </div>
         <Button type="submit" size="lg" busy={media.isFetching}>
-          <Icon icon={Link01Icon} />
+          {!media.isFetching && <Icon icon={Link01Icon} />}
           Find media
         </Button>
       </form>
