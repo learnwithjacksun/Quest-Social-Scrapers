@@ -46,6 +46,11 @@ function check(c: Command, versionArg: string): Promise<boolean> {
   });
 }
 
+/** The last line a program wrote to stderr. It is logged and shown to callers, so credentials in URLs (a proxy's) are masked. */
+function lastLine(stderr: string): string {
+  return (stderr.trim().split("\n").pop() ?? "").replace(/:\/\/[^\s/]*@/g, "://***@");
+}
+
 /**
  * Runs a program whose stdout is the file. Resolves once the first bytes
  * arrive (so a program that fails at once can still fall back to another
@@ -79,7 +84,7 @@ export function runToStream(c: Command, args: string[], name: string, timeoutMs:
     });
     proc.on("close", (code) => {
       clearTimeout(killTimer);
-      const reason = stderr.trim().split("\n").pop() ?? "";
+      const reason = lastLine(stderr);
       if (!started) {
         reject(new ApiError("upstream_error", `${name} failed${reason ? `: ${reason.slice(0, 300)}` : ` (exit ${code})`}`));
       } else if (code !== 0) {
@@ -119,7 +124,7 @@ export function run(c: Command, args: string[], name: string, timeoutMs: number,
       signal?.removeEventListener("abort", onAbort);
       if (failure) return reject(failure);
       if (code === 0) return resolve();
-      const reason = stderr.trim().split("\n").pop() ?? "";
+      const reason = lastLine(stderr);
       reject(new ApiError("upstream_error", `${name} failed${reason ? `: ${reason.slice(0, 300)}` : ` (exit ${code})`}`));
     });
   });

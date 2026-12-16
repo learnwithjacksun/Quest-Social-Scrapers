@@ -58,7 +58,7 @@ export class DownloadService {
   ) {
     this.ready = Promise.resolve(tools).then((t) => ({
       tools: { ffmpeg: !!t.ffmpeg, ytdlp: !!t.ytdlp },
-      fetcher: new Fetcher({ maxBytes: cfg.maxBytes, timeoutMs: cfg.timeoutMs, ffmpeg: t.ffmpeg, ytdlp: t.ytdlp, maxYtdlp: cfg.maxYtdlp }),
+      fetcher: new Fetcher({ maxBytes: cfg.maxBytes, timeoutMs: cfg.timeoutMs, ffmpeg: t.ffmpeg, ytdlp: t.ytdlp, maxYtdlp: cfg.maxYtdlp, proxies: { youtube: cfg.youtubeProxy } }),
     }));
   }
 

@@ -348,6 +348,7 @@ See [.env.example](.env.example). The ones you'll touch:
 | `RATE_LIMIT_MAX` / `RATE_LIMIT_WINDOW` | `120` / `1 minute` | per key |
 | `REDIS_URL` | — | set by Compose |
 | `{PLATFORM}_PROXY` | — | e.g. `TIKTOK_PROXY`: only if a platform is blocked where you run |
+| `YOUTUBE_PROXY` | — | used by the YouTube scraper and by YouTube downloads (yt-dlp) |
 | `UPSTREAM_TIMEOUT_MS` | `90000` | |
 | `TRUST_PROXY` | `false` | set behind nginx / Cloudflare |
 | `CORS_ORIGIN` | — | web apps allowed to call the API (comma-separated), e.g. `http://localhost:5173` |

@@ -271,7 +271,7 @@ function youtube(data: unknown, tools: Tools): Resolved {
     throw new ApiError("not_supported", "YouTube downloads need yt-dlp and ffmpeg, which aren't both installed on this server", "youtube");
   }
   const page = str(v.link) ?? `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
-  const run = (args: string[], ext: string): Source => ({ kind: "ytdlp", page, args, ext, mode: "file" });
+  const run = (args: string[], ext: string): Source => ({ kind: "ytdlp", page, args, ext, mode: "file", proxy: "youtube" });
 
   const audios = arr(d.audio_only).map(ytFormat).sort((a, b) => (b.bitrate ?? 0) - (a.bitrate ?? 0));
   const audioSize = audios[0]?.size ?? null;

@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp } from "../src/app.js";
 import { MemoryCache } from "../src/cache.js";
 import { loadConfig } from "../src/config.js";
-import { command } from "../src/downloads/tools.js";
+import { command, run } from "../src/downloads/tools.js";
 
 const tmp = mkdtempSync(join(tmpdir(), "dl-test-"));
 /** Download work directories left behind in the temp folder. */
@@ -122,6 +122,7 @@ const a = process.argv.slice(2);
 const text = "FAKE-MP4 " + a.join(" ");
 const out = a[a.indexOf("-o") + 1];
 const page = a[a.length - 1];
+if (page.includes("broken") && a.includes("--proxy")) { console.error("ERROR: Unable to connect to proxy " + a[a.indexOf("--proxy") + 1]); process.exit(1); }
 if (page.includes("broken")) { console.error("ERROR: Video unavailable"); process.exit(1); }
 if (out === "-") process.stdout.write(text);
 else {
@@ -340,6 +341,27 @@ describe("downloads", () => {
     expect(res.statusCode).toBe(413);
     await expect.poll(workDirs).toBeLessThanOrEqual(before);
     await small.close();
+  });
+
+  it("YouTube: YOUTUBE_PROXY is passed to yt-dlp, and only for YouTube", async () => {
+    const proxied = await makeApp({ YOUTUBE_PROXY: "http://user:hunter2@proxy.example:8080" });
+    const get = (url: string) => proxied.inject({ url: `/v1/download?url=${encodeURIComponent(url)}`, headers: KEY });
+    const yt = await get("https://www.youtube.com/watch?v=yt1");
+    expect(yt.statusCode).toBe(200);
+    expect(yt.rawPayload.toString()).toContain("--proxy http://user:hunter2@proxy.example:8080");
+
+    const plain = await app.inject({ url: `/v1/download?url=${encodeURIComponent("https://www.youtube.com/watch?v=yt1")}`, headers: KEY });
+    expect(plain.rawPayload.toString()).not.toContain("--proxy");
+    await proxied.close();
+  });
+
+  it("a proxy password in yt-dlp's error message is masked", async () => {
+    const proxy = "http://user:hunter2@proxy.example:8080";
+    const err: Error = await run(command(process.execPath, [ytdlpScript]), ["--proxy", proxy, "-o", "x", "broken"], "yt-dlp", 30_000).then(
+      () => new Error("did not fail"),
+      (e) => e,
+    );
+    expect(err.message).toBe("yt-dlp failed: ERROR: Unable to connect to proxy http://***@proxy.example:8080");
   });
 
   it("reports the helper programs in /health", async () => {

@@ -54,6 +54,8 @@ export interface DownloadsConfig {
   /** Command names or full paths; detected at startup. */
   ffmpegPath: string;
   ytdlpPath: string;
+  /** Proxy for yt-dlp's YouTube downloads (YOUTUBE_PROXY, the same variable the YouTube scraper reads). */
+  youtubeProxy: string | undefined;
   /** Signs download links. Derived from KEY_ENCRYPTION_SECRET when unset; random per start as a last resort. */
   tokenSecret: string | undefined;
   /** Extra hosts downloads may fetch from (tests). */
@@ -217,6 +219,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       ffmpegPath: env.FFMPEG_PATH?.trim() || "ffmpeg",
       ytdlpPath: env.YTDLP_PATH?.trim() || venvTool("yt-dlp") || "yt-dlp",
       maxYtdlp: int(env.DOWNLOAD_MAX_YTDLP, 4),
+      youtubeProxy: env.YOUTUBE_PROXY?.trim() || undefined,
       tokenSecret:
         env.DOWNLOAD_TOKEN_SECRET?.trim() ||
         (encryptionSecret ? createHash("sha256").update(`download-links:${encryptionSecret}`).digest("hex") : undefined),

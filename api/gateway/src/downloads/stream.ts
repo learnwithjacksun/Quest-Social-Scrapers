@@ -65,6 +65,7 @@ export interface FetcherOptions {
   ytdlp: Command | null;
   /** yt-dlp processes allowed at the same time, over all callers. */
   maxYtdlp: number;
+  proxies?: { youtube?: string };
 }
 
 const CONTENT_TYPE: Record<string, string> = { mp4: "video/mp4", webm: "video/webm", m4a: "audio/mp4", mp3: "audio/mpeg" };
@@ -97,7 +98,9 @@ export class Fetcher {
         this.ytdlpRunning--;
       }
     };
+    const proxy = source.proxy ? this.opts.proxies?.[source.proxy] : undefined;
     const args = [
+      ...(proxy ? ["--proxy", proxy] : []),
       "--ignore-config", "--no-playlist", "--no-progress", "--quiet", "--no-warnings",
       "--js-runtimes", `node:${process.execPath}`, // YouTube needs a JavaScript runtime
       ...(this.opts.ffmpeg && this.opts.ffmpeg.cmd !== "ffmpeg" ? ["--ffmpeg-location", this.opts.ffmpeg.cmd] : []),

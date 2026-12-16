@@ -11,7 +11,15 @@ export type Source =
    * yt-dlp downloads the post page itself (keeps its own cookies and tokens).
    * "stdout" streams as it goes; "file" downloads and merges first (YouTube).
    */
-  | { kind: "ytdlp"; page: string; args: string[]; ext: string; mode: "stdout" | "file" };
+  | {
+      kind: "ytdlp";
+      page: string;
+      args: string[];
+      ext: string;
+      mode: "stdout" | "file";
+      /** Use this platform's proxy, if the server has one configured. */
+      proxy?: "youtube";
+    };
 
 export interface Quality {
   /** "720p", "1080p-h265", "original" */

@@ -58,7 +58,8 @@ one service running all the time, not two.
 - **Memory (512 MB).** Six processes fit, but a large download can run out of memory and restart
   the service. A paid instance fixes that.
 - **Blocked platforms.** YouTube and Instagram often challenge data-center addresses. If they
-  do, set `YOUTUBE_PROXY` / `INSTAGRAM_PROXY`.
+  do, set `YOUTUBE_PROXY` / `INSTAGRAM_PROXY`. `YOUTUBE_PROXY` is used for YouTube data and for
+  YouTube downloads, so video traffic counts against your proxy's bandwidth.
 - **Sign-in emails fail on Render but work at home.** Check Brevo > Security > Authorized IPs.
 - **Restarts and deploys** clear the cache and background jobs (there is no Redis here). To keep
   jobs, add a Redis (Render Key Value) and set `REDIS_URL`.
