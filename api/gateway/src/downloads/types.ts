@@ -17,9 +17,12 @@ export type Source =
       args: string[];
       ext: string;
       mode: "stdout" | "file";
-      /** Use this platform's proxy, if the server has one configured. */
-      proxy?: "youtube";
+      /** Use this platform's proxy and cookies, if the server has them configured (needs mode "file"). */
+      via?: Via;
     };
+
+/** Platforms whose yt-dlp runs go through the server's proxy and cookies for that platform. */
+export type Via = "youtube";
 
 export interface Quality {
   /** "720p", "1080p-h265", "original" */

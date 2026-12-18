@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -9,11 +9,26 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp } from "../src/app.js";
 import { MemoryCache } from "../src/cache.js";
 import { loadConfig } from "../src/config.js";
+import { youtubeError } from "../src/downloads/platforms.js";
 import { command, run } from "../src/downloads/tools.js";
+import { ApiError } from "../src/errors.js";
 
 const tmp = mkdtempSync(join(tmpdir(), "dl-test-"));
 /** Download work directories left behind in the temp folder. */
 const workDirs = () => readdirSync(tmpdir()).filter((f) => f.startsWith("scraper-dl-")).length;
+
+// The fake yt-dlp appends what it was started with (arguments, and the cookie file's text) here.
+const ytdlpLog = join(tmp, "ytdlp-calls.jsonl");
+process.env.FAKE_YTDLP_LOG = ytdlpLog;
+const ytdlpCalls = (): { args: string[]; cookies: string | null }[] =>
+  existsSync(ytdlpLog) ? readFileSync(ytdlpLog, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : [];
+/** Paths the fake scrapers were asked for. */
+const scraperPaths: string[] = [];
+
+const COOKIE_TEXT =
+  "# Netscape HTTP Cookie File\n" +
+  ".youtube.com\tTRUE\t/\tTRUE\t1832158225\t__Secure-3PSID\tSECRET-VALUE-1\n" +
+  "#HttpOnly_.youtube.com\tTRUE\t/\tFALSE\t1832158225\tSID\tSECRET-VALUE-2\n";
 
 // ---- fake CDN ---------------------------------------------------------------------------------
 const FILE = Buffer.from(Array.from({ length: 5000 }, (_, i) => i % 251));
@@ -106,6 +121,7 @@ beforeAll(async () => {
 
   scraper = createServer((req, res) => {
     const url = new URL(req.url!, "http://x");
+    scraperPaths.push(url.pathname);
     const body = media(url.pathname, url.searchParams);
     if (!body) return res.writeHead(404, { "content-type": "application/json" }).end('{"error":"not found"}');
     res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(body));
@@ -113,18 +129,32 @@ beforeAll(async () => {
   await new Promise<void>((r) => scraper.listen(0, "127.0.0.1", r));
   SCRAPER = `http://127.0.0.1:${(scraper.address() as AddressInfo).port}`;
 
-  // stands in for yt-dlp: "-o -" writes to stdout, "-o <dir>/out.%(ext)s" writes the file
+  // stands in for yt-dlp: "-J" prints a video's formats, "-o -" writes to stdout, "-o <dir>/out.%(ext)s" writes the file
   ytdlpScript = join(tmp, "fake-ytdlp.mjs");
   writeFileSync(
     ytdlpScript,
-    `import { writeFileSync } from "node:fs";
+    `import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 const a = process.argv.slice(2);
+const ci = a.indexOf("--cookies");
+const cookies = ci >= 0 ? readFileSync(a[ci + 1], "utf8") : null;
+if (process.env.FAKE_YTDLP_LOG) appendFileSync(process.env.FAKE_YTDLP_LOG, JSON.stringify({ args: a, cookies }) + "\\n");
 const text = "FAKE-MP4 " + a.join(" ");
 const out = a[a.indexOf("-o") + 1];
 const page = a[a.length - 1];
 if (page.includes("broken") && a.includes("--proxy")) { console.error("ERROR: Unable to connect to proxy " + a[a.indexOf("--proxy") + 1]); process.exit(1); }
-if (page.includes("broken")) { console.error("ERROR: Video unavailable"); process.exit(1); }
-if (out === "-") process.stdout.write(text);
+if (page.includes("broken")) { console.error("ERROR: [youtube] " + page.slice(-11) + ": Video unavailable. This video is private"); process.exit(1); }
+if (page.includes("nothere")) { console.error("ERROR: [youtube] " + page.slice(-11) + ": This video is unavailable"); process.exit(1); }
+if (page.includes("botcheck")) { console.error("ERROR: [youtube] botcheck: Sign in to confirm you\u2019re not a bot. Use --cookies-from-browser or --cookies for the authentication."); process.exit(1); }
+if (a.includes("-J")) {
+  console.log(JSON.stringify({ id: new URL(page).searchParams.get("v"), title: "From yt-dlp", duration: 61, is_live: false, formats: [
+    { format_id: "sb0", ext: "mhtml", protocol: "mhtml", vcodec: "none", acodec: "none", width: 160, height: 90 },
+    { format_id: "251", vcodec: "none", acodec: "opus", abr: 130, filesize: 500 },
+    { format_id: "137", vcodec: "avc1.640028", acodec: "none", width: 1920, height: 1080, filesize: 5000, tbr: 3000 },
+    { format_id: "248", vcodec: "vp9", acodec: "none", width: 1920, height: 1080, filesize: 4000 },
+    { format_id: "136", vcodec: "avc1.4d401f", acodec: "none", width: 1280, height: 720, filesize_approx: 2500 },
+    { format_id: "18", vcodec: "avc1.42001E", acodec: "mp4a.40.2", width: 640, height: 360, filesize: 1000 },
+  ] }));
+} else if (out === "-") process.stdout.write(text);
 else {
   const ext = a.includes("--audio-format") ? a[a.indexOf("--audio-format") + 1] : "mp4";
   if (Number(a[a.indexOf("--max-filesize") + 1]) >= text.length) writeFileSync(out.replace("%(ext)s", ext), text);
@@ -319,6 +349,7 @@ describe("downloads", () => {
     expect(sent).toContain("res:1080,vcodec:h264,acodec:aac");
     expect(sent).toContain("--js-runtimes node:");
     expect(sent).toContain("-- https://www.youtube.com/watch?v=yt1");
+    expect(sent).not.toContain("--cookies"); // no YOUTUBE_COOKIES: nothing signed in, and the scraper listed the qualities
     await expect.poll(workDirs).toBeLessThanOrEqual(before);
   });
 
@@ -366,5 +397,140 @@ describe("downloads", () => {
 
   it("reports the helper programs in /health", async () => {
     expect((await app.inject("/health")).json().downloads).toEqual({ ffmpeg: true, ytdlp: true });
+  });
+});
+
+describe("YouTube signed in with YOUTUBE_COOKIES", () => {
+  const cookies = Buffer.from(COOKIE_TEXT).toString("base64");
+  const watch = (id: string) => `https://www.youtube.com/watch?v=${id}`;
+  let app: FastifyInstance;
+  beforeAll(async () => {
+    app = await makeApp({ YOUTUBE_COOKIES: cookies });
+  });
+  afterAll(() => app.close());
+
+  it("lists the qualities with yt-dlp instead of the scraper, using the cookies and the proxy", async () => {
+    const proxied = await makeApp({ YOUTUBE_COOKIES: cookies, YOUTUBE_PROXY: "http://user:hunter2@proxy.example:8080" });
+    const calls = ytdlpCalls().length;
+    const scraped = scraperPaths.length;
+    const m = await mediaOf(proxied, watch("listvideo01"));
+    expect(m.post).toMatchObject({ id: "listvideo01", title: "From yt-dlp", url: watch("listvideo01") });
+    // one quality per resolution (H.264 preferred), the storyboard ignored, audio added to the size
+    expect(m.items[0].qualities.map((q: any) => q.id)).toEqual(["1080p", "720p", "360p"]);
+    expect(m.items[0].qualities.map((q: any) => q.size_bytes)).toEqual([5500, 3000, 1500]);
+    expect(m.items[0].default_quality).toBe("1080p");
+    expect(m.audio.formats.map((f: any) => f.format)).toEqual(["m4a", "mp3"]);
+
+    const made = ytdlpCalls().slice(calls);
+    expect(made).toHaveLength(1);
+    expect(made[0]!.args).toContain("-J");
+    expect(made[0]!.args[made[0]!.args.indexOf("--proxy") + 1]).toBe("http://user:hunter2@proxy.example:8080");
+    expect(made[0]!.cookies).toBe(COOKIE_TEXT);
+    expect(scraperPaths.slice(scraped)).not.toContain("/videos/streams");
+    await proxied.close();
+  });
+
+  it("caches the list: a repeat look-up, by short link or bare id, does not start yt-dlp again", async () => {
+    const calls = ytdlpCalls().length;
+    await mediaOf(app, watch("cachedvid01"));
+    await mediaOf(app, "https://youtu.be/cachedvid01");
+    await app.inject({ url: `/v1/media?platform=youtube&id=cachedvid01`, headers: KEY });
+    expect(ytdlpCalls().length - calls).toBe(1);
+  });
+
+  it("downloads with the cookies, in a work directory that is removed afterwards", async () => {
+    const before = workDirs();
+    const m = await mediaOf(app, watch("dlvideo0001"));
+    const res = await app.inject({ url: m.items[0].download_url });
+    expect(res.statusCode).toBe(200);
+    expect(res.headers["content-disposition"]).toContain("youtube-dlvideo0001-1080p.mp4");
+    const run = ytdlpCalls().at(-1)!;
+    expect(run.args).not.toContain("-J");
+    expect(run.args).toContain("--merge-output-format");
+    expect(run.cookies).toBe(COOKIE_TEXT);
+    await expect.poll(workDirs).toBeLessThanOrEqual(before);
+  });
+
+  it("gives each run its own copy of the cookie file", async () => {
+    const m = await mediaOf(app, watch("copyvideo01"));
+    await app.inject({ url: m.items[0].download_url });
+    await app.inject({ url: m.audio.formats[0].download_url });
+    const files = ytdlpCalls()
+      .slice(-3)
+      .map((c) => c.args[c.args.indexOf("--cookies") + 1]);
+    expect(new Set(files).size).toBe(3); // the list, the video, the audio
+  });
+
+  it("sends the cookies to YouTube runs only", async () => {
+    const m = await mediaOf(app, "https://www.tiktok.com/@a/video/77");
+    const res = await app.inject({ url: m.items[0].download_url });
+    expect(res.statusCode).toBe(200);
+    expect(res.rawPayload.toString()).not.toContain("--cookies");
+  });
+
+  it("refuses an id that isn't a video id, before yt-dlp starts (it would fetch any address)", async () => {
+    const calls = ytdlpCalls().length;
+    for (const id of ["http://169.254.169.254/latest", "ytsearch:anything", "../../etc/passwd", "short"]) {
+      const res = await app.inject({ url: `/v1/media?platform=youtube&id=${encodeURIComponent(id)}`, headers: KEY });
+      expect(res.statusCode, id).toBe(400);
+      expect(res.json().error.code).toBe("bad_request");
+    }
+    expect(ytdlpCalls().length).toBe(calls);
+  });
+
+  it("a video YouTube won't play is a 400 with the reason, however yt-dlp words it", async () => {
+    const wording: Record<string, string> = { brokenvid01: "Video unavailable. This video is private", nothere0001: "This video is unavailable" };
+    for (const [id, reason] of Object.entries(wording)) {
+      const res = await app.inject({ url: `/v1/media?url=${encodeURIComponent(watch(id))}`, headers: KEY });
+      expect(res.statusCode, id).toBe(400);
+      expect(res.json().error).toMatchObject({ code: "not_supported", platform: "youtube" });
+      expect(res.json().error.message).toContain(reason);
+    }
+  });
+
+  it("only video wording counts as 'won't play': a network failure stays an upstream error", () => {
+    const failed = (m: string) => new ApiError("upstream_error", `yt-dlp failed: ${m}`);
+    for (const m of [
+      "ERROR: [youtube] abcdefghijk: Video unavailable",
+      "ERROR: [youtube] abcdefghijk: This video is not available",
+      "ERROR: [youtube] abcdefghijk: Private video. Sign in if you've been granted access to this video",
+      "ERROR: [youtube] abcdefghijk: This video has been removed by the uploader",
+      "ERROR: [youtube] abcdefghijk: The uploader has not made this video available in your country",
+      "ERROR: [youtube] abcdefghijk: Sign in to confirm your age. This video may be inappropriate for some users.",
+    ]) {
+      expect((youtubeError(failed(m)) as ApiError).code, m).toBe("not_supported");
+    }
+    for (const m of ["ERROR: Unable to download webpage: HTTP Error 503: Service Unavailable", "ERROR: Unable to connect to proxy http://***@p.example:80"]) {
+      expect((youtubeError(failed(m)) as ApiError).code, m).toBe("upstream_error");
+    }
+    const other = new ApiError("rate_limited", "busy");
+    expect(youtubeError(other)).toBe(other); // anything but a yt-dlp failure passes through
+  });
+
+  it("the bot check says what to do, and never repeats the cookies", async () => {
+    const res = await app.inject({ url: `/v1/media?url=${encodeURIComponent(watch("botcheck001"))}`, headers: KEY });
+    expect(res.statusCode).toBe(502);
+    expect(res.json().error.code).toBe("platform_blocked");
+    expect(res.json().error.message).toContain("YOUTUBE_COOKIES");
+    expect(res.body).not.toContain("SECRET-VALUE");
+  });
+
+  it("a failed look-up is not cached, and leaves no work directory behind", async () => {
+    const before = workDirs();
+    const url = `/v1/media?url=${encodeURIComponent(watch("botcheck002"))}`;
+    const calls = ytdlpCalls().length;
+    await app.inject({ url, headers: KEY });
+    await app.inject({ url, headers: KEY });
+    expect(ytdlpCalls().length - calls).toBe(2);
+    await expect.poll(workDirs).toBeLessThanOrEqual(before);
+  });
+
+  it("without cookies the scraper still lists the qualities", async () => {
+    const plain = await makeApp();
+    const scraped = scraperPaths.length;
+    const m = await mediaOf(plain, watch("yt1"));
+    expect(m.post.title).toBe("Test");
+    expect(scraperPaths.slice(scraped)).toContain("/videos/streams");
+    await plain.close();
   });
 });

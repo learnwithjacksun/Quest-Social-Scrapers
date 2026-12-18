@@ -59,7 +59,9 @@ one service running all the time, not two.
   the service. A paid instance fixes that.
 - **Blocked platforms.** YouTube and Instagram often challenge data-center addresses. If they
   do, set `YOUTUBE_PROXY` / `INSTAGRAM_PROXY`. `YOUTUBE_PROXY` is used for YouTube data and for
-  YouTube downloads, so video traffic counts against your proxy's bandwidth.
+  YouTube downloads, so video traffic counts against your proxy's bandwidth. If YouTube still
+  answers "Sign in to confirm you're not a bot", also set `YOUTUBE_COOKIES` (how to get them is in
+  [.env.example](.env.example)).
 - **Sign-in emails fail on Render but work at home.** Check Brevo > Security > Authorized IPs.
 - **Restarts and deploys** clear the cache and background jobs (there is no Redis here). To keep
   jobs, add a Redis (Render Key Value) and set `REDIS_URL`.

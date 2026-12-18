@@ -349,6 +349,7 @@ See [.env.example](.env.example). The ones you'll touch:
 | `REDIS_URL` | — | set by Compose |
 | `{PLATFORM}_PROXY` | — | e.g. `TIKTOK_PROXY`: only if a platform is blocked where you run |
 | `YOUTUBE_PROXY` | — | used by the YouTube scraper and by YouTube downloads (yt-dlp) |
+| `YOUTUBE_COOKIES` | — | a signed-in YouTube session (cookies.txt, as text or base64) for servers YouTube bot-checks; yt-dlp then lists the qualities and downloads signed in. See [.env.example](.env.example) |
 | `UPSTREAM_TIMEOUT_MS` | `90000` | |
 | `TRUST_PROXY` | `false` | set behind nginx / Cloudflare |
 | `CORS_ORIGIN` | — | web apps allowed to call the API (comma-separated), e.g. `http://localhost:5173` |

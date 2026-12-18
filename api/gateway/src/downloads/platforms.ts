@@ -1,4 +1,5 @@
 import { ApiError } from "../errors.js";
+import { detect } from "../unified/detect.js";
 import { arr, num, obj, str } from "../unified/util.js";
 import type { PlatformId } from "../unified/types.js";
 import type { MediaItem, Quality, Resolved, Source, Tools } from "./types.js";
@@ -235,6 +236,83 @@ function tiktok(data: unknown, tools: Tools): Resolved {
 
 // YouTube's own stream links serve only about the first minute without a proof-of-origin
 // token, so the scraper's answer is used for the list of qualities and yt-dlp downloads.
+// Where the scraper is bot-checked (data-center addresses) and YOUTUBE_COOKIES is set,
+// yt-dlp lists the qualities as well: ytdlpStreams() puts its answer in the scraper's shape.
+
+const VIDEO_ID = /^[\w-]{11}$/;
+
+/**
+ * The watch page of a video id or link. Anything else is refused: this address goes to
+ * yt-dlp, which would fetch any URL it is given (an `id=` is not checked by detect()).
+ */
+export function youtubePage(ref: string): string {
+  const found = VIDEO_ID.test(ref) ? ref : detect(ref);
+  const id = typeof found === "string" ? found : found?.platform === "youtube" && found.type === "post" ? found.id : null;
+  if (!id || !VIDEO_ID.test(id)) throw new ApiError("bad_request", "Give the link or the 11-character id of a YouTube video", "youtube");
+  return `https://www.youtube.com/watch?v=${id}`;
+}
+
+/** yt-dlp's wording for a video that can't be played (gone, private, blocked in a country, age-gated, members-only, not live yet). */
+// ("Service Unavailable", a network failure, is not one of them: it stays an upstream error)
+const WONT_PLAY =
+  /video (is )?(unavailable|not available|no longer available|private|has been removed)|private video|not made this video available|account.*terminated|confirm your age|members-only|join this channel|premieres in|live event will begin|requires payment/i;
+
+/** Turns yt-dlp's failure on a YouTube page into the error callers should see. */
+export function youtubeError(err: unknown): unknown {
+  if (!(err instanceof ApiError) || err.code !== "upstream_error") return err;
+  const reason = err.message.replace(/^yt-dlp failed: (ERROR: )?(\[youtube\] [\w-]+: )?/, "");
+  if (/not a bot/i.test(reason)) {
+    return new ApiError(
+      "platform_blocked",
+      "YouTube's bot check blocked this server. Put fresh cookies in YOUTUBE_COOKIES (a new cookies.txt export), or use another YOUTUBE_PROXY.",
+      "youtube",
+    );
+  }
+  if (WONT_PLAY.test(reason)) return new ApiError("not_supported", `YouTube won't play this video here (${reason})`, "youtube");
+  return err;
+}
+
+/** yt-dlp's `-J` answer for a video in the shape of the YouTube scraper's /videos/streams, which youtube() reads. */
+export function ytdlpStreams(info: unknown): unknown {
+  const j = obj(info);
+  const id = str(j.id) ?? "";
+  const codecOf = (c: unknown) => (typeof c === "string" && c !== "none" ? c : null);
+  const shape = (f: Record<string, any>, codec: string) => {
+    const kbps = num(f.tbr) ?? num(f.abr);
+    return {
+      codecs: [codec],
+      width: num(f.width),
+      height: num(f.height),
+      size_bytes: num(f.filesize) ?? num(f.filesize_approx),
+      bitrate: kbps === null ? null : Math.round(kbps * 1000),
+    };
+  };
+  const muxed: unknown[] = [];
+  const videoOnly: unknown[] = [];
+  const audioOnly: unknown[] = [];
+  for (const entry of arr(j.formats)) {
+    const f = obj(entry);
+    const video = codecOf(f.vcodec);
+    const audio = codecOf(f.acodec);
+    // storyboards (thumbnail sheets) have neither codec and fall through
+    if (video && audio) muxed.push(shape(f, video));
+    else if (video) videoOnly.push(shape(f, video));
+    else if (audio) audioOnly.push(shape(f, audio));
+  }
+  return {
+    video: {
+      id,
+      link: VIDEO_ID.test(id) ? `https://www.youtube.com/watch?v=${id}` : null,
+      title: str(j.title),
+      duration_seconds: num(j.duration),
+      is_live: j.is_live === true || j.live_status === "is_live",
+      playability: { status: "OK" },
+    },
+    muxed,
+    video_only: videoOnly,
+    audio_only: audioOnly,
+  };
+}
 
 interface YtFormat {
   codec: string;
@@ -271,7 +349,7 @@ function youtube(data: unknown, tools: Tools): Resolved {
     throw new ApiError("not_supported", "YouTube downloads need yt-dlp and ffmpeg, which aren't both installed on this server", "youtube");
   }
   const page = str(v.link) ?? `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
-  const run = (args: string[], ext: string): Source => ({ kind: "ytdlp", page, args, ext, mode: "file", proxy: "youtube" });
+  const run = (args: string[], ext: string): Source => ({ kind: "ytdlp", page, args, ext, mode: "file", via: "youtube" });
 
   const audios = arr(d.audio_only).map(ytFormat).sort((a, b) => (b.bitrate ?? 0) - (a.bitrate ?? 0));
   const audioSize = audios[0]?.size ?? null;

@@ -1,11 +1,11 @@
 import { createReadStream } from "node:fs";
-import { mkdtemp, readdir, rm, stat } from "node:fs/promises";
+import { mkdtemp, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable, Transform, type TransformCallback } from "node:stream";
 import { ApiError } from "../errors.js";
-import { type Command, run, runToStream } from "./tools.js";
-import type { Source } from "./types.js";
+import { type Command, run, runCapture, runToStream } from "./tools.js";
+import type { Source, Via } from "./types.js";
 
 export interface Opened {
   stream: Readable;
@@ -65,8 +65,13 @@ export interface FetcherOptions {
   ytdlp: Command | null;
   /** yt-dlp processes allowed at the same time, over all callers. */
   maxYtdlp: number;
-  proxies?: { youtube?: string };
+  proxies?: { [P in Via]?: string };
+  /** The text of a cookies.txt per platform, handed to yt-dlp (a signed-in session gets past YouTube's bot check). */
+  cookies?: { [P in Via]?: string };
 }
+
+/** Describing one page with yt-dlp (`-J`) takes a few seconds, not minutes. */
+const INFO_TIMEOUT_MS = 90_000;
 
 const CONTENT_TYPE: Record<string, string> = { mp4: "video/mp4", webm: "video/webm", m4a: "audio/mp4", mp3: "audio/mpeg" };
 
@@ -84,28 +89,73 @@ export class Fetcher {
     return opened;
   }
 
-  private async ytdlp(source: Extract<Source, { kind: "ytdlp" }>, signal?: AbortSignal): Promise<Opened> {
+  /**
+   * What yt-dlp can download from a page (`yt-dlp -J`), as parsed JSON. Runs through the
+   * platform's proxy and cookies, and counts against the same limit as downloads.
+   */
+  async info(page: string, via: Via): Promise<unknown> {
     const tool = this.opts.ytdlp;
-    if (!tool) throw new SourceFailed("yt-dlp is not installed on the server");
+    if (!tool) throw new ApiError("not_supported", "yt-dlp is not installed on the server");
+    const release = this.acquire();
+    let dir: string | undefined;
+    try {
+      dir = await mkdtemp(join(tmpdir(), "scraper-dl-"));
+      const stdout = await runCapture(tool, [...this.baseArgs(via), ...(await this.cookieArgs(dir, via)), "-J", "--", page], "yt-dlp", INFO_TIMEOUT_MS);
+      try {
+        return JSON.parse(stdout);
+      } catch {
+        throw new ApiError("upstream_error", "yt-dlp's answer couldn't be read");
+      }
+    } finally {
+      if (dir) await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }).catch(() => {});
+      release();
+    }
+  }
+
+  /** Takes one of the maxYtdlp places; the function it returns gives it back (once). */
+  private acquire(): () => void {
     if (this.ytdlpRunning >= this.opts.maxYtdlp) {
       throw new ApiError("rate_limited", "The server is busy preparing other downloads. Try again in a minute.");
     }
     this.ytdlpRunning++;
     let released = false;
-    const release = () => {
+    return () => {
       if (!released) {
         released = true;
         this.ytdlpRunning--;
       }
     };
-    const proxy = source.proxy ? this.opts.proxies?.[source.proxy] : undefined;
-    const args = [
+  }
+
+  /** What every yt-dlp run starts with. */
+  private baseArgs(via: Via | undefined): string[] {
+    const proxy = via ? this.opts.proxies?.[via] : undefined;
+    return [
       ...(proxy ? ["--proxy", proxy] : []),
       "--ignore-config", "--no-playlist", "--no-progress", "--quiet", "--no-warnings",
       "--js-runtimes", `node:${process.execPath}`, // YouTube needs a JavaScript runtime
       ...(this.opts.ffmpeg && this.opts.ffmpeg.cmd !== "ffmpeg" ? ["--ffmpeg-location", this.opts.ffmpeg.cmd] : []),
-      ...source.args,
     ];
+  }
+
+  /**
+   * `--cookies <file>` for a run: a private copy of the platform's cookies in `dir` (the run's
+   * own work directory, removed with it). yt-dlp rewrites the cookie file it is given, so
+   * runs at the same time must not share one.
+   */
+  private async cookieArgs(dir: string, via: Via | undefined): Promise<string[]> {
+    const text = via ? this.opts.cookies?.[via] : undefined;
+    if (!text) return [];
+    const file = join(dir, "cookies.txt");
+    await writeFile(file, text, { mode: 0o600 });
+    return ["--cookies", file];
+  }
+
+  private async ytdlp(source: Extract<Source, { kind: "ytdlp" }>, signal?: AbortSignal): Promise<Opened> {
+    const tool = this.opts.ytdlp;
+    if (!tool) throw new SourceFailed("yt-dlp is not installed on the server");
+    const release = this.acquire();
+    const args = [...this.baseArgs(source.via), ...source.args];
     const contentType = CONTENT_TYPE[source.ext] ?? "application/octet-stream";
     try {
       if (source.mode === "stdout") {
@@ -120,7 +170,7 @@ export class Fetcher {
       try {
         await run(
           tool,
-          [...args, "--max-filesize", String(this.opts.maxBytes), "-o", join(dir, "out.%(ext)s"), "--", source.page],
+          [...args, ...(await this.cookieArgs(dir, source.via)), "--max-filesize", String(this.opts.maxBytes), "-o", join(dir, "out.%(ext)s"), "--", source.page],
           "yt-dlp",
           this.opts.timeoutMs,
           signal,

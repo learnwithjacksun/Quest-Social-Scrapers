@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseEnv } from "node:util";
+import { parseCookies } from "./downloads/cookies.js";
 
 /**
  * Load gateway/.env when present. Variables already set in the real
@@ -56,6 +57,12 @@ export interface DownloadsConfig {
   ytdlpPath: string;
   /** Proxy for yt-dlp's YouTube downloads (YOUTUBE_PROXY, the same variable the YouTube scraper reads). */
   youtubeProxy: string | undefined;
+  /**
+   * The text of a cookies.txt from a signed-in YouTube session (YOUTUBE_COOKIES, as text or base64).
+   * YouTube refuses data-center addresses with "Sign in to confirm you're not a bot"; a signed-in
+   * session gets past it. When set, qualities are listed by yt-dlp instead of the YouTube scraper.
+   */
+  youtubeCookies: string | undefined;
   /** Signs download links. Derived from KEY_ENCRYPTION_SECRET when unset; random per start as a last resort. */
   tokenSecret: string | undefined;
   /** Extra hosts downloads may fetch from (tests). */
@@ -220,6 +227,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       ytdlpPath: env.YTDLP_PATH?.trim() || venvTool("yt-dlp") || "yt-dlp",
       maxYtdlp: int(env.DOWNLOAD_MAX_YTDLP, 4),
       youtubeProxy: env.YOUTUBE_PROXY?.trim() || undefined,
+      youtubeCookies: parseCookies(env.YOUTUBE_COOKIES, "YOUTUBE_COOKIES"),
       tokenSecret:
         env.DOWNLOAD_TOKEN_SECRET?.trim() ||
         (encryptionSecret ? createHash("sha256").update(`download-links:${encryptionSecret}`).digest("hex") : undefined),

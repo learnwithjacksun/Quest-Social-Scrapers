@@ -98,11 +98,22 @@ export function runToStream(c: Command, args: string[], name: string, timeoutMs:
 }
 
 /** Runs a program to the end (for downloads into a file). Aborting `signal` kills it. */
-export function run(c: Command, args: string[], name: string, timeoutMs: number, signal?: AbortSignal): Promise<void> {
+export async function run(c: Command, args: string[], name: string, timeoutMs: number, signal?: AbortSignal): Promise<void> {
+  await exec(c, args, name, timeoutMs, signal);
+}
+
+/** Runs a program to the end and returns what it printed (for yt-dlp's `-J`). Printing more than `maxBytes` stops it. */
+export function runCapture(c: Command, args: string[], name: string, timeoutMs: number, maxBytes = 16 * 1024 ** 2): Promise<string> {
+  return exec(c, args, name, timeoutMs, undefined, maxBytes);
+}
+
+function exec(c: Command, args: string[], name: string, timeoutMs: number, signal?: AbortSignal, captureMax?: number): Promise<string> {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) return reject(new ApiError("upstream_error", "The download was cancelled"));
-    const proc = spawn(c.cmd, [...c.prefix, ...args], { stdio: ["ignore", "ignore", "pipe"], windowsHide: true });
+    const proc = spawn(c.cmd, [...c.prefix, ...args], { stdio: ["ignore", captureMax ? "pipe" : "ignore", "pipe"], windowsHide: true });
     let stderr = "";
+    const printed: Buffer[] = [];
+    let printedBytes = 0;
     let failure: ApiError | undefined;
     const stop = (err: ApiError) => {
       failure = err;
@@ -112,7 +123,12 @@ export function run(c: Command, args: string[], name: string, timeoutMs: number,
     timer.unref();
     const onAbort = () => stop(new ApiError("upstream_error", "The download was cancelled"));
     signal?.addEventListener("abort", onAbort, { once: true });
-    proc.stderr.on("data", (d: Buffer) => {
+    proc.stdout?.on("data", (d: Buffer) => {
+      printedBytes += d.length;
+      if (printedBytes > captureMax!) return stop(new ApiError("upstream_error", `${name} printed more than ${Math.round(captureMax! / 1024 ** 2)} MB`));
+      printed.push(d);
+    });
+    proc.stderr?.on("data", (d: Buffer) => {
       stderr = (stderr + d.toString()).slice(-2000);
     });
     proc.on("error", (err) => {
@@ -123,7 +139,7 @@ export function run(c: Command, args: string[], name: string, timeoutMs: number,
       clearTimeout(timer);
       signal?.removeEventListener("abort", onAbort);
       if (failure) return reject(failure);
-      if (code === 0) return resolve();
+      if (code === 0) return resolve(Buffer.concat(printed).toString("utf8"));
       const reason = lastLine(stderr);
       reject(new ApiError("upstream_error", `${name} failed${reason ? `: ${reason.slice(0, 300)}` : ` (exit ${code})`}`));
     });

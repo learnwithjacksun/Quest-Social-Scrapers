@@ -52,7 +52,14 @@ export class ScrapeService {
           );
     query.sort();
     const key = `${platform}${path}?${query.toString()}`;
+    return this.cached(key, cacheTtlFor(path), () => upstream.get(path, query), opts);
+  }
 
+  /**
+   * What get() does around any producer of a string: cache lookup, then one shared in-flight
+   * `load` for identical concurrent calls, then cache write (for `ttlSeconds`).
+   */
+  async cached(key: string, ttlSeconds: number, load: () => Promise<string>, opts: ScrapeOptions = {}): Promise<ScrapeResult> {
     const useCache = opts.cache !== false;
     if (useCache && !opts.bypassCache) {
       const cached = await this.cache.get(key);
@@ -61,11 +68,11 @@ export class ScrapeService {
 
     let pending = this.inflight.get(key);
     if (!pending) {
-      pending = upstream.get(path, query).finally(() => this.inflight.delete(key));
+      pending = load().finally(() => this.inflight.delete(key));
       this.inflight.set(key, pending);
     }
     const body = await pending;
-    if (useCache) await this.cache.set(key, body, cacheTtlFor(path));
+    if (useCache) await this.cache.set(key, body, ttlSeconds);
     return { body, cache: opts.bypassCache ? "BYPASS" : "MISS" };
   }
 

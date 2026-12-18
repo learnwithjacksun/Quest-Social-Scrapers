@@ -8,7 +8,9 @@ import type { ScrapeService } from "../scrape.js";
 import { detect } from "../unified/detect.js";
 import { ALL_PLATFORMS, platformFromName } from "../unified/operations.js";
 import type { PlatformId } from "../unified/types.js";
-import { extract, MEDIA_CALLS, MEDIA_HOSTS } from "./platforms.js";
+import { cacheTtlFor } from "../platforms.js";
+import { extract, MEDIA_CALLS, MEDIA_HOSTS, youtubeError, youtubePage, ytdlpStreams } from "./platforms.js";
+import { countCookies } from "./cookies.js";
 import { ByteCounter, Fetcher, type Opened, SourceFailed } from "./stream.js";
 import type { DownloadTicket, DownloadTokens } from "./tokens.js";
 import type { Command } from "./tools.js";
@@ -58,8 +60,19 @@ export class DownloadService {
   ) {
     this.ready = Promise.resolve(tools).then((t) => ({
       tools: { ffmpeg: !!t.ffmpeg, ytdlp: !!t.ytdlp },
-      fetcher: new Fetcher({ maxBytes: cfg.maxBytes, timeoutMs: cfg.timeoutMs, ffmpeg: t.ffmpeg, ytdlp: t.ytdlp, maxYtdlp: cfg.maxYtdlp, proxies: { youtube: cfg.youtubeProxy } }),
+      fetcher: new Fetcher({
+        maxBytes: cfg.maxBytes,
+        timeoutMs: cfg.timeoutMs,
+        ffmpeg: t.ffmpeg,
+        ytdlp: t.ytdlp,
+        maxYtdlp: cfg.maxYtdlp,
+        proxies: { youtube: cfg.youtubeProxy },
+        cookies: { youtube: cfg.youtubeCookies },
+      }),
     }));
+    if (cfg.youtubeCookies) {
+      log.info({ cookies: countCookies(cfg.youtubeCookies) }, "YouTube: signing in with the cookies of YOUTUBE_COOKIES; yt-dlp lists the qualities");
+    }
   }
 
   /** Which helper programs this server has. */
@@ -68,11 +81,41 @@ export class DownloadService {
   }
 
   async resolve(platform: PlatformId, ref: string, fresh = false): Promise<Resolved> {
-    const call = MEDIA_CALLS[platform];
-    const { data } = await this.scrape.getJson(platform, call.path, { [call.param]: ref }, { bypassCache: fresh });
-    const resolved = extract(platform, data, await this.tools());
+    const resolved = extract(platform, await this.mediaData(platform, ref, fresh), await this.tools());
     if (!resolved.items.length && !resolved.audio) throw new ApiError("not_found", "This post has no downloadable media", platform);
     return resolved;
+  }
+
+  /** What the platform's extractor reads: the scraper's answer, or (YouTube with cookies set) yt-dlp's. */
+  private async mediaData(platform: PlatformId, ref: string, fresh: boolean): Promise<unknown> {
+    if (platform === "youtube" && this.cfg.youtubeCookies) return this.youtubeData(ref, fresh);
+    const call = MEDIA_CALLS[platform];
+    return (await this.scrape.getJson(platform, call.path, { [call.param]: ref }, { bypassCache: fresh })).data;
+  }
+
+  /**
+   * Lists a video's formats with yt-dlp, signed in with the configured cookies. The YouTube
+   * scraper can't: it has no cookies, so a bot-checked server gets nothing from it. The list is
+   * only qualities (yt-dlp looks the video up again to download), so it is cached at least as
+   * long as the signed links live: a link used late then doesn't repeat the look-up, which takes
+   * seconds through a proxy and is one more request made with the account.
+   */
+  private async youtubeData(ref: string, fresh: boolean): Promise<unknown> {
+    const page = youtubePage(ref);
+    const { fetcher } = await this.ready;
+    const { body } = await this.scrape.cached(
+      `youtube/ytdlp?video=${page}`,
+      Math.max(cacheTtlFor("/videos/streams"), this.cfg.linkTtlMin * 60),
+      async () => {
+        try {
+          return JSON.stringify(ytdlpStreams(await fetcher.info(page, "youtube")));
+        } catch (err) {
+          throw youtubeError(err);
+        }
+      },
+      { bypassCache: fresh },
+    );
+    return JSON.parse(body);
   }
 
   /** The public answer of /v1/media: every item and quality with a signed link. */

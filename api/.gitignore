@@ -7,5 +7,7 @@ __pycache__/
 gateway/.env
 .env.*
 !.env.example
+# cookies exported from a browser (YOUTUBE_COOKIES): as good as a password
+*cookies*.txt
 *.log
 output/
