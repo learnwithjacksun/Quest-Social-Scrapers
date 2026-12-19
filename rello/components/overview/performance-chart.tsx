@@ -55,7 +55,7 @@ export function PerformanceChart({ daily, days, className = '' }: { daily: Daily
               type="button"
               aria-pressed={m.key === key}
               onClick={() => setKey(m.key)}
-              className={`min-h-8 rounded-md px-2.5 text-sm font-medium transition-colors ${
+              className={`min-h-11 rounded-md px-2.5 sm:min-h-8 text-sm font-medium transition-colors ${
                 m.key === key ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink'
               }`}
             >

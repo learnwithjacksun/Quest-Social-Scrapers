@@ -1,4 +1,4 @@
-import { Compass01Icon, Search01Icon } from "@hugeicons/core-free-icons";
+import { Download02Icon, Search01Icon } from "@hugeicons/core-free-icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -21,11 +21,11 @@ export default function OverviewPage() {
           <p className="mt-1 text-sm text-muted">How your social accounts are doing, and what to do next.</p>
         </div>
         <div className="flex gap-2">
-          <Link href="/dashboard/discover" className={buttonClass("secondary", "md")}>
-            <Icon icon={Compass01Icon} />
-            Discover
+          <Link href="/dashboard/downloads" className={buttonClass("primary", "md")}>
+            <Icon icon={Download02Icon} />
+            Download Clip
           </Link>
-          <Link href="/dashboard/search" className={buttonClass("primary", "md")}>
+          <Link href="/dashboard/search" className={buttonClass("secondary", "md")}>
             <Icon icon={Search01Icon} />
             Search
           </Link>

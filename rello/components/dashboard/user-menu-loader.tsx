@@ -17,7 +17,7 @@ export async function UserMenuLoader() {
     const link = await getLinkStatus(session.email)
     zernio = link ? { linked: true, account: link.zernioEmail ?? link.zernioName } : { linked: false }
   } catch (error) {
-    // the menu is still useful (Sign out!) without its Zernio row
+    // the menu is still useful (Log out!) without its Zernio row
     console.error('[rello] could not read the Zernio link:', error instanceof Error ? error.message : error)
   }
 

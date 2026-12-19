@@ -1,6 +1,6 @@
 'use client'
 
-import { CheckmarkCircle02Icon, Logout01Icon, Settings02Icon } from '@hugeicons/core-free-icons'
+import { ArrowDown01Icon, CheckmarkCircle02Icon, Logout01Icon, Settings02Icon, UserGroupIcon } from '@hugeicons/core-free-icons'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from '@/components/ui/icon'
@@ -14,7 +14,7 @@ export type ZernioState = { linked: false } | { linked: true; account?: string }
 const item =
   'flex min-h-11 w-full items-center gap-2.5 rounded-md px-3 text-left text-sm font-medium text-ink transition-colors hover:bg-subtle sm:min-h-9'
 
-/** The round avatar at the top right, and the menu it opens: who is signed in, Zernio, Settings, Sign out. */
+/** The avatar and chevron at the top right, and the menu they open: who is signed in, Accounts, Settings, Zernio, Log out. */
 export function UserMenu({ email, zernio }: { email: string; zernio?: ZernioState }) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
@@ -48,14 +48,16 @@ export function UserMenu({ email, zernio }: { email: string; zernio?: ZernioStat
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
+        aria-haspopup="true"
         aria-controls="user-menu"
         aria-label="Account menu"
         title={email}
-        className="flex h-8 w-8 items-center justify-center rounded-md transition-colors hover:bg-strong"
+        className="flex h-8 items-center gap-1 rounded-md pr-1.5 pl-1 transition-colors hover:bg-strong"
       >
         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand text-xs font-bold text-white">
           {email.charAt(0).toUpperCase()}
         </span>
+        <Icon icon={ArrowDown01Icon} size={14} className={`text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {open && (
@@ -67,6 +69,17 @@ export function UserMenu({ email, zernio }: { email: string; zernio?: ZernioStat
 
           <div className="my-1 h-px bg-strong" />
 
+          <Link href="/dashboard/accounts" onClick={close} className={item}>
+            <Icon icon={UserGroupIcon} />
+            Accounts
+          </Link>
+          <Link href="/dashboard/settings" onClick={close} className={item}>
+            <Icon icon={Settings02Icon} />
+            Settings
+          </Link>
+
+          {/* the Zernio row is left out when it couldn't be read: no empty section, no double line */}
+          {zernio && <div className="my-1 h-px bg-strong" />}
           {zernio?.linked === false && (
             <Link href="/connect" onClick={close} className={item}>
               <ZernioMark size={18} className="text-zernio" />
@@ -91,14 +104,12 @@ export function UserMenu({ email, zernio }: { email: string; zernio?: ZernioStat
             </>
           )}
 
-          <Link href="/dashboard/settings" onClick={close} className={item}>
-            <Icon icon={Settings02Icon} />
-            Settings
-          </Link>
+          <div className="my-1 h-px bg-strong" />
+
           <form action={signOut}>
             <button type="submit" className={item}>
               <Icon icon={Logout01Icon} />
-              Sign out
+              Log out
             </button>
           </form>
         </div>

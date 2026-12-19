@@ -1,8 +1,10 @@
 'use server'
 
+import { updateTag } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { getSession } from '@/lib/auth/session'
 import { ConfigError } from '@/lib/errors'
+import { targetsTag } from '@/lib/publish/targets'
 import { beginLink, unlink } from '@/lib/zernio/link'
 import type { ZernioLinkError } from '@/lib/zernio/constants'
 
@@ -28,5 +30,6 @@ export async function unlinkZernio() {
   const session = await getSession()
   if (!session) redirect('/signup')
   await unlink(session.email)
+  updateTag(targetsTag(session.email))
   redirect('/dashboard')
 }

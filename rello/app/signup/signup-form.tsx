@@ -70,9 +70,9 @@ export function SignupForm() {
           }}
         >
           <div>
-            <h1 className="text-2xl font-bold">Sign up to Rello</h1>
+            <h1 className="text-2xl font-bold">Sign up or sign in</h1>
             <p className="mt-1 text-muted">
-              No password. We email you a {CODE_LENGTH}-digit code. Already have an account? The same email signs you back in.
+              New here or coming back, it works the same way: enter your email and we’ll send you a <span className="whitespace-nowrap">{CODE_LENGTH}-digit</span> code. No password, and no separate sign-in page.
             </p>
           </div>
           <label className="block space-y-1.5">

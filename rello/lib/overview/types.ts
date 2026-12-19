@@ -14,11 +14,9 @@ export type ScheduledPost = { id: string; text: string; /** ISO 8601 */ schedule
 export type Posts = { scheduled: number; published: number; upcoming: ScheduledPost[] }
 
 export type OverviewData = {
-  /** 'sample' is made-up example data, shown until the person links Zernio */
-  source: 'zernio' | 'sample'
-  /** why sample data is showing */
-  reason?: 'not-linked' | 'expired'
-  /** something the person should know (a link that expired, a section that failed) */
+  /** whether there is a working Zernio link behind these numbers; without one both sections are null and nothing is made up */
+  link: 'linked' | 'not-linked' | 'expired'
+  /** something the person should know (a section that failed) */
   notice?: string
   accounts: Account[] | null
   posts: Posts | null

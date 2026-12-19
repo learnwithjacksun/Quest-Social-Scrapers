@@ -1,5 +1,5 @@
 import { Calendar03Icon, CheckmarkCircle02Icon, UserAdd01Icon, UserGroupIcon } from '@hugeicons/core-free-icons'
-import { SampleBanner } from '@/components/overview/banners'
+import { LinkBanner } from '@/components/overview/banners'
 import { formatCompact, formatInt } from '@/components/overview/format'
 import { GetStarted, setupComplete } from '@/components/overview/get-started'
 import { ConnectedAccounts, UpcomingPosts } from '@/components/overview/lists'
@@ -23,41 +23,43 @@ function followersOf(accounts: Account[] | null): { value: string; hint?: string
   return { value: formatCompact(total), hint: known.length === accounts.length ? 'across all accounts' : `across ${known.length} of ${accounts.length} accounts` }
 }
 
-/** The Overview for this person: their numbers (or the labelled examples), loaded on the server. */
+/** The Overview for this person: their own numbers, loaded on the server (or an invitation to link Zernio when there are none). */
 export async function Overview({ email }: { email: string }) {
   return <OverviewView data={await getOverview(email)} />
 }
 
 /** Four numbers, what's coming up, and what to do next. Per-account and per-post figures live on their own pages. */
 export function OverviewView({ data }: { data: OverviewData }) {
-  const { source, reason, notice, accounts, posts } = data
-  const sample = source === 'sample'
+  const { link, notice, accounts, posts } = data
+  const linked = link === 'linked'
   const followers = followersOf(accounts)
   const platforms = accounts ? new Set(accounts.map((a) => a.platform)).size : 0
   const next = posts?.upcoming[0]
 
-  // the checklist reads real figures: before Zernio is linked nothing is set up, whatever the sample shows
-  const progress = sample ? { linked: false, accounts: 0, scheduled: 0 } : { linked: true, accounts: accounts?.length ?? 0, scheduled: posts?.scheduled ?? 0 }
+  // before Zernio is linked nothing is set up
+  const progress = linked ? { linked: true, accounts: accounts?.length ?? 0, scheduled: posts?.scheduled ?? 0 } : { linked: false, accounts: 0, scheduled: 0 }
   // when a section failed we don't know the answer, so say nothing rather than nag about something that may be done
-  const showChecklist = sample || (accounts !== null && posts !== null && !setupComplete(progress))
+  const showChecklist = !linked || (accounts !== null && posts !== null && !setupComplete(progress))
+  const later = linked ? undefined : 'After you link Zernio'
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      {sample ? <SampleBanner expired={reason === 'expired'} notice={notice} /> : notice && <ErrorNote message={notice} />}
+      {linked ? notice && <ErrorNote message={notice} /> : <LinkBanner expired={link === 'expired'} />}
 
       <section aria-label="Key numbers" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard
           label="Connected accounts"
           icon={UserGroupIcon}
           value={accounts ? formatInt(accounts.length) : NA}
-          hint={accounts ? (accounts.length ? `across ${plural(platforms, 'platform')}` : 'Connect your first account') : undefined}
+          hint={accounts ? (accounts.length ? `across ${plural(platforms, 'platform')}` : 'Connect your first account') : later}
         />
-        <StatCard label="Followers" icon={UserAdd01Icon} value={followers.value} hint={followers.hint} />
-        <StatCard label="Published posts" icon={CheckmarkCircle02Icon} value={posts ? formatInt(posts.published) : NA} hint={posts ? 'all time' : undefined} />
+        <StatCard label="Followers" icon={UserAdd01Icon} value={followers.value} hint={followers.hint ?? later} />
+        <StatCard label="Published posts" icon={CheckmarkCircle02Icon} value={posts ? formatInt(posts.published) : NA} hint={posts ? 'all time' : later} />
         <StatCard
           label="Scheduled posts"
           icon={Calendar03Icon}
           value={posts ? formatInt(posts.scheduled) : NA}
+          hint={posts ? undefined : later}
           footer={
             next && (
               <p className="mt-3 rounded-md bg-subtle px-2.5 py-2 text-xs text-muted">
@@ -71,15 +73,25 @@ export function OverviewView({ data }: { data: OverviewData }) {
         />
       </section>
 
-      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
-        <UpcomingPosts posts={posts} className="lg:col-span-2" />
-        <QuickActions className="max-lg:order-first" />
-      </div>
+      {linked ? (
+        <>
+          <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
+            <UpcomingPosts posts={posts} className="lg:col-span-2" />
+            <QuickActions className="max-lg:order-first" />
+          </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
-        <ConnectedAccounts accounts={accounts} className={showChecklist ? 'lg:col-span-2' : 'lg:col-span-3'} />
-        {showChecklist && <GetStarted {...progress} />}
-      </div>
+          <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
+            <ConnectedAccounts accounts={accounts} className={showChecklist ? 'lg:col-span-2' : 'lg:col-span-3'} />
+            {showChecklist && <GetStarted {...progress} />}
+          </div>
+        </>
+      ) : (
+        // nothing to list yet: the way forward, and the things that work without Zernio
+        <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
+          <GetStarted {...progress} className="lg:col-span-2" />
+          <QuickActions className="max-lg:order-first" />
+        </div>
+      )}
     </div>
   )
 }

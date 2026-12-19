@@ -49,6 +49,46 @@ export type ZernioAuthDoc = {
   expires_at: Date
 }
 
+/** A post the person bookmarked from Search or Discover. A small snapshot, so the Saved list shows without asking the platform again. */
+export type SavedItemDoc = {
+  email: string
+  url: string
+  platform: string
+  snapshot: {
+    title: string | null
+    text: string | null
+    thumbnail: string | null
+    author: string | null
+    username: string | null
+    avatar: string | null
+    type: string
+  }
+  created_at: Date
+}
+
+/** A search the person ran (most recent 50 kept; each distinct search once, its time refreshed). Deleted after 90 days. */
+export type SearchHistoryDoc = {
+  email: string
+  /** type + platforms + query: the same search twice is one row */
+  key: string
+  platforms: string[]
+  type: string
+  q: string
+  at: Date
+}
+
+/** A link the person looked up on Downloads. Deleted after 90 days. */
+export type DownloadHistoryDoc = {
+  email: string
+  url: string
+  platform: string
+  title: string | null
+  thumbnail: string | null
+  at: Date
+}
+
+const HISTORY_TTL_SECONDS = 90 * 24 * 3600
+
 // kept on globalThis so dev hot reloads reuse one connection instead of opening a new one each time
 const g = globalThis as typeof globalThis & {
   _relloMongo?: Promise<MongoClient>
@@ -61,6 +101,9 @@ export type Collections = {
   sessions: Collection<SessionDoc>
   zernioLinks: Collection<ZernioLinkDoc>
   zernioAuth: Collection<ZernioAuthDoc>
+  savedItems: Collection<SavedItemDoc>
+  searchHistory: Collection<SearchHistoryDoc>
+  downloadHistory: Collection<DownloadHistoryDoc>
 }
 
 /** Connected collections, with their indexes in place. A failed attempt is retried on the next call. */
@@ -79,6 +122,9 @@ export async function collections(): Promise<Collections> {
     sessions: db.collection<SessionDoc>('sessions'),
     zernioLinks: db.collection<ZernioLinkDoc>('zernio_links'),
     zernioAuth: db.collection<ZernioAuthDoc>('zernio_auth'),
+    savedItems: db.collection<SavedItemDoc>('saved_items'),
+    searchHistory: db.collection<SearchHistoryDoc>('search_history'),
+    downloadHistory: db.collection<DownloadHistoryDoc>('download_history'),
   }
 
   g._relloIndexes ??= Promise.all([
@@ -91,6 +137,14 @@ export async function collections(): Promise<Collections> {
     cols.zernioLinks.createIndex({ email: 1 }, { unique: true }),
     cols.zernioAuth.createIndex({ state_hash: 1 }, { unique: true }),
     cols.zernioAuth.createIndex({ expires_at: 1 }, { expireAfterSeconds: 0 }),
+    cols.savedItems.createIndex({ email: 1, url: 1 }, { unique: true }),
+    cols.savedItems.createIndex({ email: 1, created_at: -1 }),
+    cols.searchHistory.createIndex({ email: 1, key: 1 }, { unique: true }),
+    cols.searchHistory.createIndex({ email: 1, at: -1 }),
+    cols.searchHistory.createIndex({ at: 1 }, { expireAfterSeconds: HISTORY_TTL_SECONDS }),
+    cols.downloadHistory.createIndex({ email: 1, url: 1 }, { unique: true }),
+    cols.downloadHistory.createIndex({ email: 1, at: -1 }),
+    cols.downloadHistory.createIndex({ at: 1 }, { expireAfterSeconds: HISTORY_TTL_SECONDS }),
   ]).then(
     () => undefined,
     (error) => {

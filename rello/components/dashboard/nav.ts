@@ -6,6 +6,7 @@ import {
   Download02Icon,
   File02Icon,
   FlashIcon,
+  InboxIcon,
   PencilEdit02Icon,
   Search01Icon,
   Settings02Icon,
@@ -41,6 +42,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   {
     label: 'Manage',
     items: [
+      { href: '/dashboard/inbox', label: 'Inbox', icon: InboxIcon },
       { href: '/dashboard/accounts', label: 'Accounts', icon: UserGroupIcon },
       { href: '/dashboard/analytics', label: 'Analytics', icon: Analytics01Icon },
       { href: '/dashboard/automations', label: 'Automations', icon: FlashIcon },

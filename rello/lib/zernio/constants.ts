@@ -15,17 +15,32 @@ export const ZERNIO = {
 export const ZERNIO_CALLBACK_PATH = '/api/zernio/callback'
 
 /**
- * What Rello asks to do in the person's Zernio workspace: the least that publishing, scheduling and reporting need.
+ * What Rello asks to do in the person's Zernio workspace: publishing and scheduling, connecting accounts, reporting,
+ * the inbox (comments and DMs) and comment/DM automations.
  * The registered client can only ever ask for scopes it was registered with, so register-zernio.ts uses this list too.
- * Zernio can't widen a grant later, so adding a scope means registering again (a new client id) and relinking.
+ * Zernio can't widen a grant later, so adding a scope means registering again (a new client id) and relinking:
+ * decide the list before `bun run zernio:register --write`.
  */
-export const ZERNIO_SCOPES = ['posts:read', 'posts:write', 'accounts:read', 'analytics:read', 'email'] as const
+export const ZERNIO_SCOPES = [
+  'posts:read',
+  'posts:write',
+  'accounts:read',
+  'accounts:write',
+  'analytics:read',
+  'messaging:read',
+  'messaging:write',
+  'automations:read',
+  'automations:write',
+  'email',
+] as const
 
 /** What each scope means, in words for the person approving it (shown on /connect). */
 export const ZERNIO_SCOPE_LABELS = [
   'Create, schedule and manage your posts',
-  'See which social accounts you have connected',
-  'Read your post analytics',
+  'See your connected social accounts, and connect or disconnect them',
+  'Read your post and account analytics',
+  'Read and reply to your comments and messages',
+  'Set up comment and message automations',
   'Know your Zernio email address',
 ] as const
 

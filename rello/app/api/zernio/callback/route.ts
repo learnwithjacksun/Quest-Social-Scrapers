@@ -1,6 +1,8 @@
+import { revalidateTag } from 'next/cache'
 import { type NextRequest, NextResponse } from 'next/server'
 import { getSession } from '@/lib/auth/session'
 import { appUrl } from '@/lib/env'
+import { targetsTag } from '@/lib/publish/targets'
 import { ZERNIO } from '@/lib/zernio/constants'
 import { cancelAttempt, completeLink, LinkFailure } from '@/lib/zernio/link'
 import type { ZernioLinkError } from '@/lib/zernio/constants'
@@ -35,6 +37,8 @@ export async function GET(request: NextRequest) {
       return fail(error === 'access_denied' ? 'denied' : 'failed')
     }
     await completeLink(session.email, { code, state })
+    // the "Post" buttons were told "not linked" a moment ago: forget that now (Route Handlers can't updateTag)
+    revalidateTag(targetsTag(session.email), { expire: 0 })
     return go('/dashboard')
   } catch (e) {
     if (e instanceof LinkFailure) return fail(e.reason)

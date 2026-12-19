@@ -2,7 +2,7 @@
 
 import { Cancel01Icon, SidebarLeft01Icon } from '@hugeicons/core-free-icons'
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState, type RefObject } from 'react'
 import { SidebarContent } from '@/components/dashboard/sidebar-content'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Icon } from '@/components/ui/icon'
@@ -13,6 +13,15 @@ import { Icon } from '@/components/ui/icon'
  */
 const floating =
   'fixed top-3 z-30 rounded-lg bg-subtle supports-backdrop-filter:bg-subtle/80 supports-backdrop-filter:backdrop-blur-md'
+
+/** Closes the drawer when the address changes (read inside Suspense: see SidebarContent). Renders nothing. */
+function CloseOnNavigate({ drawer }: { drawer: RefObject<HTMLDialogElement | null> }) {
+  const pathname = usePathname()
+  useEffect(() => {
+    drawer.current?.close()
+  }, [pathname, drawer])
+  return null
+}
 
 /**
  * The frame around every dashboard page. No header: on desktop (lg and up) the sidebar is always there, and the
@@ -30,14 +39,8 @@ export function DashboardShell({
 }) {
   const drawer = useRef<HTMLDialogElement>(null)
   const [open, setOpen] = useState(false)
-  const pathname = usePathname()
 
   const closeDrawer = () => drawer.current?.close()
-
-  // going to another page closes the drawer
-  useEffect(() => {
-    drawer.current?.close()
-  }, [pathname])
 
   // widening the window to desktop size shows the real sidebar, so a still-open drawer would only be in the way
   useEffect(() => {
@@ -49,6 +52,9 @@ export function DashboardShell({
 
   return (
     <div className="flex flex-1">
+      <Suspense fallback={null}>
+        <CloseOnNavigate drawer={drawer} />
+      </Suspense>
       <aside className="sticky top-0 hidden h-svh w-64 shrink-0 bg-surface lg:block">
         <SidebarContent footer={sidebarFooter} />
       </aside>

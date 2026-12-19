@@ -1,11 +1,9 @@
-import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
-import Link from "next/link";
+import { Suspense } from "react";
 import { Brand } from "@/components/logo";
+import { HomeCta, HomeCtaPlaceholder } from "@/components/home-cta";
 import { PlatformBadge } from "@/components/platform-badge";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { buttonClass } from "@/components/ui/button-styles";
-import { Icon } from "@/components/ui/icon";
 
 // the platforms the scraper API covers: [id for the logo, name shown]
 const PLATFORMS = [
@@ -35,10 +33,9 @@ export default function Home() {
           actually post.
         </p>
         <div className="mt-8">
-          <Link href="/signup" className={buttonClass("primary", "lg")}>
-            Sign up with your email
-            <Icon icon={ArrowRight01Icon} />
-          </Link>
+          <Suspense fallback={<HomeCtaPlaceholder />}>
+            <HomeCta />
+          </Suspense>
         </div>
 
         <p className="mt-12 text-sm font-semibold text-muted">Works with</p>

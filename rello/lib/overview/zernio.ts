@@ -76,7 +76,7 @@ export async function loadZernioOverview(email: string, scopes: string[]): Promi
   ])
 
   return {
-    source: 'zernio',
+    link: 'linked',
     accounts,
     posts,
     notice: !accounts && !posts ? 'Zernio didn’t return your data just now. Try again in a minute.' : undefined,
