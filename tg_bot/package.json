@@ -1,0 +1,20 @@
+{
+  "name": "tg-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Telegram bot that downloads social media posts through the scraper API",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/index.js",
+    "dev": "node --env-file-if-exists=.env --watch src/index.js",
+    "check": "node -e \"for (const f of require('fs').readdirSync('src')) require('child_process').execFileSync(process.execPath, ['--check', 'src/' + f], { stdio: 'inherit' })\" && node --check scripts/profile.js",
+    "profile": "node --env-file-if-exists=.env scripts/profile.js"
+  },
+  "dependencies": {
+    "grammy": "^1.48.0"
+  }
+}
