@@ -1,3 +1,11 @@
+import { existsSync } from "node:fs";
+import ffmpegStatic from "ffmpeg-static";
+
+/** ffmpeg from the ffmpeg-static package (installed with the other packages), else the system one. */
+function bundledFfmpeg() {
+  return ffmpegStatic && existsSync(ffmpegStatic) ? ffmpegStatic : "ffmpeg";
+}
+
 /** Reads the environment once and stops with a clear message when something is missing. */
 
 function required(name, problems) {
@@ -59,7 +67,7 @@ function loadConfig() {
     rapidApiKey: process.env.RAPIDAPI_KEY?.trim() || "",
     rapidApiHost: process.env.RAPIDAPI_YOUTUBE_HOST?.trim() || "youtube-media-downloader.p.rapidapi.com",
     /** ffmpeg joins YouTube video and audio for the backup. */
-    ffmpegPath: process.env.FFMPEG_PATH?.trim() || "ffmpeg",
+    ffmpegPath: process.env.FFMPEG_PATH?.trim() || bundledFfmpeg(),
     /** Only for tests or a proxy; normally https://<host>. */
     rapidApiBaseUrl: process.env.RAPIDAPI_YOUTUBE_BASE_URL?.trim().replace(/\/+$/, "") || "",
     adminUserIds: new Set(ids("ADMIN_USER_IDS")),

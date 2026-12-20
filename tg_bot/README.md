@@ -54,8 +54,7 @@ YouTube links fall back to it in two cases:
 
 YouTube gives video and audio as separate streams, so the bot joins them with **ffmpeg**,
 without re-encoding, which is fast. It uses H.264 mp4 video (plays on every phone) and AAC
-audio, the largest that fits under 50 MB. Without ffmpeg the backup can't help: the Docker
-image includes it, and elsewhere set `FFMPEG_PATH` if ffmpeg isn't on the PATH.
+audio, the largest that fits under 50 MB. ffmpeg comes with the `ffmpeg-static` package.
 
 The free RapidAPI plan has 100 requests, and each backup use costs 1. If the backup fails
 too, the user sees the gateway's original error.
@@ -126,6 +125,13 @@ or any Docker host. On hosts that put a web service to sleep, the bot stops answ
    token fight over updates (Telegram answers 409 Conflict), and chat history, buttons and
    caches live in memory, per copy.
 4. A restart forgets open buttons, chats and caches. Old buttons then say they've expired.
+
+**Hosts that run everything as a web service** give the app a `PORT` and fail the deploy when
+nothing answers there. When `PORT` is set, the bot answers every HTTP request on it with
+`200 {"ok":true,"bot":"running"}`, so the health check passes. Without `PORT` it opens nothing.
+
+**ffmpeg** comes with the `ffmpeg-static` package, so the YouTube backup works whichever
+Dockerfile the host builds with. `FFMPEG_PATH` overrides it.
 
 ## Files
 
