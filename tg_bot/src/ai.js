@@ -3,21 +3,24 @@ import { config } from "./config.js";
 import { chatInstructions, rewriteInstructions, translateInstructions } from "./persona.js";
 
 /**
- * Google Gemini (REST generateContent). Optional: everything here is off without GEMINI_API_KEY.
+ * The AI behind Jackson: a chain of providers, tried in order until one answers.
+ *   1. Groq (fast, OpenAI-compatible): the preferred model your key can use, then a second one
+ *   2. Gemini, when GEMINI_API_KEY is set: last resort
+ * A provider that just failed (rate limit, outage, timeout) is skipped for a minute, so the
+ * next message goes straight to one that works instead of waiting on a broken one.
  *
- * Keeping usage down:
- * - one call per action; menus and buttons cost nothing, search rides on the chat call
- * - thinking is asked to stay low (thinking tokens are billed as output)
- * - rewrites and translations are cached, so the same request is answered for free
- * - a daily cap for the whole bot (AI_DAILY_LIMIT) on top of the per-person limit
+ * Keeping usage down: one call per action; menus, buttons and plain searches cost nothing;
+ * rewrites and translations are cached; per-person and daily limits (AI_DAILY_LIMIT).
  */
 
-const TIMEOUT_MS = 60_000;
+/** Groq models, best first. The first two your key can use make the chain (GROQ_MODEL goes first). */
+export const GROQ_PREFERENCE = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "openai/gpt-oss-20b", "llama-3.1-8b-instant"];
 
 export const aiState = {
-  enabled: Boolean(config.geminiKey) && config.aiDailyLimit > 0,
-  model: config.geminiModel,
-  /** Set when the model refuses thinkingConfig, so it isn't sent again. */
+  enabled: false,
+  /** The chain, e.g. ["groq:openai/gpt-oss-120b", "groq:llama-3.3-70b-versatile", "gemini:gemini-flash-latest"]. */
+  chain: [],
+  /** Set when a Gemini model refuses thinkingConfig, so it isn't sent again. */
   noThinkingConfig: false,
 };
 
@@ -32,90 +35,171 @@ export class AiError extends Error {
 // ---- usage ------------------------------------------------------------------------------------
 
 const today = () => new Date().toISOString().slice(0, 10);
-const usage = { day: today(), calls: 0, cached: 0, inputTokens: 0, outputTokens: 0 };
+const fresh = () => ({ day: today(), calls: 0, cached: 0, fallbacks: 0, inputTokens: 0, outputTokens: 0, byProvider: {} });
+let usage = fresh();
 
 function rollDay() {
-  const d = today();
-  if (usage.day !== d) Object.assign(usage, { day: d, calls: 0, cached: 0, inputTokens: 0, outputTokens: 0 });
+  if (usage.day !== today()) usage = fresh();
 }
 
-/** Today's Gemini use (UTC day), for /usage. */
+/** Today's AI use (UTC day), for /usage. */
 export function usageToday() {
   rollDay();
-  return { ...usage, limit: config.aiDailyLimit };
+  return { ...usage, byProvider: { ...usage.byProvider }, limit: config.aiDailyLimit, chain: [...aiState.chain] };
 }
 
 // ---- HTTP -------------------------------------------------------------------------------------
 
-async function call(path, init = {}) {
+async function post(url, headers, body, timeoutMs) {
   let res;
   try {
-    res = await fetch(`${config.geminiBaseUrl}${path}`, {
-      ...init,
-      headers: { "x-goog-api-key": config.geminiKey, "content-type": "application/json" },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+    res = await fetch(url, {
+      method: body === undefined ? "GET" : "POST",
+      headers: { "content-type": "application/json", ...headers },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (err) {
-    throw new AiError("network", err?.name === "TimeoutError" ? "Gemini took too long" : `Could not reach Gemini: ${err?.message ?? err}`);
+    throw new AiError("network", err?.name === "TimeoutError" ? "took too long" : `unreachable: ${err?.message ?? err}`);
   }
-  const body = await res.json().catch(() => null);
-  if (res.ok) return body;
-  const message = body?.error?.message ?? `Gemini answered ${res.status}`;
-  if (res.status === 429) throw new AiError("rate_limited", message);
-  if (res.status === 404) throw new AiError("model_not_found", message);
-  if (res.status === 403 || /api key/i.test(message)) throw new AiError("bad_key", message);
+  const json = await res.json().catch(() => null);
+  if (res.ok) return json;
+  const message = json?.error?.message ?? `answered ${res.status}`;
+  if (res.status === 429 || res.status === 503 || res.status === 498) throw new AiError("rate_limited", message);
+  if (res.status === 401 || res.status === 403 || /api key/i.test(message)) throw new AiError("bad_key", message);
+  if (res.status === 404 || /decommissioned|does not exist|not found/i.test(message)) throw new AiError("model_not_found", message);
   throw new AiError("failed", message);
 }
 
-/**
- * One generateContent call. turns: [{ role: "user" | "model", text }].
- * Returns { text, functionCall } (functionCall: { name, args } when the model called a tool).
- */
-export async function generate({ system, turns, temperature = 0.8, maxOutputTokens = 2048, tools = null }) {
-  rollDay();
-  if (usage.calls >= config.aiDailyLimit) throw new AiError("daily_limit", `Daily AI limit of ${config.aiDailyLimit} reached`);
+// ---- Groq (OpenAI-compatible chat completions) ------------------------------------------------
 
+const groqHeaders = () => ({ authorization: `Bearer ${config.groqKey}` });
+
+async function groqGenerate(model, { system, turns, temperature, maxOutputTokens, tools }) {
+  const body = {
+    model,
+    messages: [
+      { role: "system", content: system },
+      ...turns.map((t) => ({ role: t.role === "model" ? "assistant" : "user", content: t.text })),
+    ],
+    temperature,
+    max_completion_tokens: maxOutputTokens,
+    // gpt-oss models reason before answering: keep it short, it's billed and slows the reply
+    ...(/gpt-oss/.test(model) ? { reasoning_effort: "low" } : {}),
+    ...(tools ? { tools: tools.map((t) => ({ type: "function", function: t })), tool_choice: "auto" } : {}),
+  };
+  const json = await post(`${config.groqBaseUrl}/chat/completions`, groqHeaders(), body, 25_000);
+  const choice = json?.choices?.[0];
+  const call = choice?.message?.tool_calls?.[0]?.function;
+  let functionCall = null;
+  if (call?.name) {
+    try {
+      functionCall = { name: call.name, args: JSON.parse(call.arguments || "{}") };
+    } catch {
+      functionCall = null;
+    }
+  }
+  if (choice?.finish_reason === "content_filter") throw new AiError("blocked", "content_filter");
+  return {
+    text: (choice?.message?.content ?? "").trim(),
+    functionCall,
+    tokensIn: json?.usage?.prompt_tokens ?? 0,
+    tokensOut: json?.usage?.completion_tokens ?? 0,
+  };
+}
+
+/** The ids of the models this Groq key can use, or null when Groq can't be asked right now. */
+async function groqModels() {
+  const json = await post(`${config.groqBaseUrl}/models`, groqHeaders(), undefined, 15_000);
+  return new Set((json?.data ?? []).filter((m) => m.active !== false).map((m) => m.id));
+}
+
+// ---- Gemini (REST generateContent) ------------------------------------------------------------
+
+const geminiHeaders = () => ({ "x-goog-api-key": config.geminiKey });
+
+async function geminiGenerate(model, { system, turns, temperature, maxOutputTokens, tools }) {
   const request = (withThinking) => ({
     systemInstruction: { parts: [{ text: system }] },
     contents: turns.map((t) => ({ role: t.role, parts: [{ text: t.text }] })),
-    generationConfig: {
-      temperature,
-      maxOutputTokens,
-      ...(withThinking ? { thinkingConfig: { thinkingLevel: "low" } } : {}),
-    },
+    generationConfig: { temperature, maxOutputTokens, ...(withThinking ? { thinkingConfig: { thinkingLevel: "low" } } : {}) },
     ...(tools ? { tools: [{ functionDeclarations: tools }] } : {}),
   });
-  const path = `/models/${encodeURIComponent(aiState.model)}:generateContent`;
-
-  usage.calls += 1;
+  const url = `${config.geminiBaseUrl}/models/${encodeURIComponent(model)}:generateContent`;
   let body;
   try {
-    body = await call(path, { method: "POST", body: JSON.stringify(request(!aiState.noThinkingConfig)) });
+    body = await post(url, geminiHeaders(), request(!aiState.noThinkingConfig), 30_000);
   } catch (err) {
     // older models don't know thinkingLevel: remember, and ask again without it
     if (err.code !== "failed" || !/thinking/i.test(err.message) || aiState.noThinkingConfig) throw err;
     aiState.noThinkingConfig = true;
-    console.warn(`${aiState.model} doesn't take thinkingConfig; sending without it from now on.`);
-    body = await call(path, { method: "POST", body: JSON.stringify(request(false)) });
+    body = await post(url, geminiHeaders(), request(false), 30_000);
   }
-
-  usage.inputTokens += body?.usageMetadata?.promptTokenCount ?? 0;
-  usage.outputTokens += (body?.usageMetadata?.candidatesTokenCount ?? 0) + (body?.usageMetadata?.thoughtsTokenCount ?? 0);
-
   if (body?.promptFeedback?.blockReason) throw new AiError("blocked", body.promptFeedback.blockReason);
   const candidate = body?.candidates?.[0];
-  if (["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII"].includes(candidate?.finishReason)) {
-    throw new AiError("blocked", candidate.finishReason);
-  }
+  if (["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII"].includes(candidate?.finishReason)) throw new AiError("blocked", candidate.finishReason);
   const parts = (candidate?.content?.parts ?? []).filter((p) => !p.thought);
-  const functionCall = parts.find((p) => p.functionCall)?.functionCall ?? null;
-  const text = parts
-    .filter((p) => typeof p.text === "string")
-    .map((p) => p.text)
-    .join("")
-    .trim();
-  if (!text && !functionCall) throw new AiError("empty", `No text in the answer (${candidate?.finishReason ?? "no candidate"})`);
-  return { text, functionCall };
+  return {
+    text: parts.filter((p) => typeof p.text === "string").map((p) => p.text).join("").trim(),
+    functionCall: parts.find((p) => p.functionCall)?.functionCall ?? null,
+    tokensIn: body?.usageMetadata?.promptTokenCount ?? 0,
+    tokensOut: (body?.usageMetadata?.candidatesTokenCount ?? 0) + (body?.usageMetadata?.thoughtsTokenCount ?? 0),
+  };
+}
+
+// ---- the chain --------------------------------------------------------------------------------
+
+/** [{ name: "groq:model", run(request) }] in order. Built by verifyAi(). */
+let providers = [];
+const COOLDOWN_MS = 60_000;
+const coolingUntil = new Map();
+
+/** Forgets which providers are cooling down (tests, or after fixing a key). */
+export function clearCooldowns() {
+  coolingUntil.clear();
+}
+
+/** Providers skipped right now because they just failed: { name: seconds left }. */
+export function coolingDown() {
+  const now = Date.now();
+  return Object.fromEntries([...coolingUntil].filter(([, t]) => t > now).map(([n, t]) => [n, Math.ceil((t - now) / 1000)]));
+}
+
+/**
+ * One answer from the first provider that gives one. Returns { text, functionCall }.
+ * Moves on after a rate limit, outage, timeout, unknown model or empty answer; a refusal
+ * ("blocked") is final.
+ */
+export async function generate({ system, turns, temperature = 0.9, maxOutputTokens = 1024, tools = null }) {
+  rollDay();
+  if (!providers.length) throw new AiError("failed", "No AI provider is set up");
+  if (usage.calls >= config.aiDailyLimit) throw new AiError("daily_limit", `Daily AI limit of ${config.aiDailyLimit} reached`);
+
+  const now = Date.now();
+  const ready = providers.filter((p) => (coolingUntil.get(p.name) ?? 0) <= now);
+  const order = ready.length ? ready : providers; // all cooling down: try them anyway
+  let lastErr = null;
+  for (const [i, p] of order.entries()) {
+    try {
+      usage.calls += 1;
+      const out = await p.run({ system, turns, temperature, maxOutputTokens, tools });
+      usage.inputTokens += out.tokensIn;
+      usage.outputTokens += out.tokensOut;
+      usage.byProvider[p.name] = (usage.byProvider[p.name] ?? 0) + 1;
+      if (i > 0) usage.fallbacks += 1;
+      if (!out.text && !out.functionCall) throw new AiError("empty", "empty answer");
+      coolingUntil.delete(p.name);
+      return { text: out.text, functionCall: out.functionCall };
+    } catch (err) {
+      const e = err instanceof AiError ? err : new AiError("failed", err?.message ?? String(err));
+      if (e.code === "blocked") throw e;
+      console.warn(`AI ${p.name} failed (${e.code}: ${e.message.slice(0, 160)})${i < order.length - 1 ? ", trying the next" : ""}`);
+      if (e.code !== "empty") coolingUntil.set(p.name, Date.now() + COOLDOWN_MS);
+      lastErr = e;
+      if (usage.calls >= config.aiDailyLimit) break;
+    }
+  }
+  throw lastErr ?? new AiError("failed", "No AI provider answered");
 }
 
 /** Telegram gets plain text: drop the Markdown the model sometimes writes anyway. */
@@ -136,9 +220,9 @@ const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 const CACHE_MAX = 1000;
 const cache = new Map();
 
-async function cached(key, fresh, make) {
+async function cached(key, skip, make) {
   const hit = cache.get(key);
-  if (!fresh && hit && Date.now() - hit.at < CACHE_TTL_MS) {
+  if (!skip && hit && Date.now() - hit.at < CACHE_TTL_MS) {
     usage.cached += 1;
     return hit.text;
   }
@@ -157,15 +241,16 @@ async function captionTask(system, caption, temperature) {
     temperature,
     maxOutputTokens: 4096,
   });
+  if (!text) throw new AiError("empty", "No text");
   return plain(text.replace(/^<caption>\s*|\s*<\/caption>$/g, ""));
 }
 
 /** style: a key of STYLES. fresh: skip the cache (🔁 Another take). */
-export function rewrite(caption, style, { fresh = false } = {}) {
-  return cached(`r:${style}:${hash(caption)}`, fresh, () => captionTask(rewriteInstructions(style), caption, 1));
+export function rewrite(caption, style, { fresh: skip = false } = {}) {
+  return cached(`r:${style}:${hash(caption)}`, skip, () => captionTask(rewriteInstructions(style), caption, 1));
 }
 
-/** languageLabel: "French", "Español", ... */
+/** languageLabel: "French (Français)", ... */
 export function translate(caption, languageCode, languageLabel) {
   return cached(`t:${languageCode}:${hash(caption)}`, false, () => captionTask(translateInstructions(languageLabel), caption, 0.3));
 }
@@ -195,7 +280,7 @@ export async function reply(history, firstName) {
   const { text, functionCall } = await generate({
     system: chatInstructions(firstName),
     turns: history,
-    temperature: 0.9,
+    temperature: 1,
     maxOutputTokens: 1024,
     tools: [SEARCH_TOOL],
   });
@@ -211,22 +296,49 @@ export async function reply(history, firstName) {
 // ---- startup ----------------------------------------------------------------------------------
 
 /**
- * Checks the key and the model once at start. A wrong key or an unknown model turns AI off
- * (with a clear log line) instead of failing on every message. A network problem leaves it on.
+ * Builds the chain once at start. Groq: asks which models the key can use and takes the first two
+ * of GROQ_MODEL + GROQ_PREFERENCE. Gemini: checks its model. A wrong key or model leaves that
+ * provider out (with a clear log line); a network problem keeps it in, unchecked.
  */
 export async function verifyAi() {
-  if (!aiState.enabled) return;
-  try {
-    await call(`/models/${encodeURIComponent(aiState.model)}`);
-  } catch (err) {
-    if (err.code === "model_not_found") {
-      console.error(`Gemini has no model "${aiState.model}". Set GEMINI_MODEL in .env to one listed at https://ai.google.dev/gemini-api/docs/models. AI is off.`);
-      aiState.enabled = false;
-    } else if (err.code === "bad_key") {
-      console.error(`Gemini refused the key (${err.message}). Check GEMINI_API_KEY. AI is off.`);
-      aiState.enabled = false;
-    } else {
-      console.warn(`Could not check the Gemini model (${err.message}). AI stays on.`);
+  providers = [];
+  if (config.aiDailyLimit <= 0) return finish();
+
+  if (config.groqKey) {
+    const wanted = [...new Set([config.groqModel, ...GROQ_PREFERENCE].filter(Boolean))];
+    let models = wanted.slice(0, 2);
+    try {
+      const available = await groqModels();
+      models = wanted.filter((m) => available.has(m)).slice(0, 2);
+      if (config.groqModel && !available.has(config.groqModel)) console.warn(`Groq has no model "${config.groqModel}" for this key; using ${models.join(", ") || "none"}.`);
+      if (!models.length) console.error("Groq: none of the preferred models is available to this key. Set GROQ_MODEL (see https://console.groq.com/docs/models).");
+    } catch (err) {
+      if (err.code === "bad_key") {
+        console.error(`Groq refused the key (${err.message}). Check GROQ_API_KEY.`);
+        models = [];
+      } else console.warn(`Could not ask Groq for its models (${err.message}); using ${models.join(", ")} unchecked.`);
     }
+    for (const m of models) providers.push({ name: `groq:${m}`, run: (r) => groqGenerate(m, r) });
+  }
+
+  if (config.geminiKey) {
+    const m = config.geminiModel;
+    try {
+      await post(`${config.geminiBaseUrl}/models/${encodeURIComponent(m)}`, geminiHeaders(), undefined, 15_000);
+      providers.push({ name: `gemini:${m}`, run: (r) => geminiGenerate(m, r) });
+    } catch (err) {
+      if (err.code === "model_not_found") console.error(`Gemini has no model "${m}". Set GEMINI_MODEL. Gemini left out.`);
+      else if (err.code === "bad_key") console.error(`Gemini refused the key (${err.message}). Gemini left out.`);
+      else {
+        console.warn(`Could not check Gemini (${err.message}); keeping it unchecked.`);
+        providers.push({ name: `gemini:${m}`, run: (r) => geminiGenerate(m, r) });
+      }
+    }
+  }
+  return finish();
+
+  function finish() {
+    aiState.chain = providers.map((p) => p.name);
+    aiState.enabled = providers.length > 0;
   }
 }

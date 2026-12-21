@@ -24,13 +24,12 @@ export function welcome(firstName, { ai }) {
     "1. Send me a post link 🔗\n" +
     "2. Pick 🎬 <b>Video only</b> or 📝 <b>Video + caption</b>\n" +
     "3. I'll send the video, and the original caption right under it\n\n" +
+    "🔎 <b>Find posts</b> for you: just ask, like <i>\"find funny cat videos on TikTok\"</i>\n" +
     (ai
-      ? "<b>And a few tricks up my sleeve</b> 😎\n" +
-        "✍️ <b>Rewrite</b> a caption: fresh words, shorter, funnier, more professional, or ready for X\n" +
+      ? "✍️ <b>Rewrite</b> a caption: fresh words, shorter, funnier, more professional, or ready for X\n" +
         "🌐 <b>Translate</b> a caption into your language\n" +
-        "🔎 <b>Find posts</b> for you: just ask, like <i>\"find funny cat videos on TikTok\"</i>\n" +
-        "💬 Or just chat with me\n\n"
-      : "🔎 Looking for something? Try <code>/search tiktok funny cats</code>\n\n") +
+        "💬 Or just chat with me, I don't bite 😎\n\n"
+      : "\n") +
     "Go on, send your first link. I'm ready when you are ✨"
   );
 }
@@ -47,8 +46,8 @@ export function help({ ai }) {
         "🌐 <b>Translate</b>: pick a language\n\n"
       : "") +
     "<b>Finding posts</b>\n" +
-    (ai ? "Just ask: <i>\"show me cooking videos on YouTube\"</i>\nOr: " : "") +
-    "<code>/search tiktok funny cats</code> (TikTok, YouTube, Instagram, Threads, or leave the platform out to search them all)\n\n" +
+    "Just ask: <i>\"show me cooking videos on YouTube\"</i>, <i>\"cats on tiktok\"</i> or <i>#fyp</i>\n" +
+    "Or: <code>/search tiktok funny cats</code> (TikTok, YouTube, Instagram, Threads, or leave the platform out to search them all)\n\n" +
     (ai ? "<b>Chatting</b>\nSend me anything that isn't a link. /new starts a fresh chat\n\n" : "") +
     "<b>Good to know</b>\n" +
     "• Carousels come as albums, up to 10 at a time\n" +
@@ -79,12 +78,27 @@ export function commands({ ai }) {
   ];
 }
 
+/** The menu admins see (in their own chat with the bot): everyone's commands plus these. */
+export function adminCommands({ ai }) {
+  return [
+    ...commands({ ai }),
+    { command: "status", description: "Admin: bot health (AI, YouTube backup, uptime)" },
+    { command: "usage", description: "Admin: today's AI use" },
+  ];
+}
+
+/** Extra /help lines for admins. HTML. */
+export const ADMIN_HELP =
+  "\n\n<b>Admin</b> 🛠\n" +
+  "/status: which AI is answering, YouTube backup, ffmpeg, uptime\n" +
+  "/usage: today's AI calls, fallbacks, cache hits and tokens";
+
 export const say = {
   noLink: () =>
     pick([
-      `I'm all ears, but I need a link 😄 Send me a post from ${PLATFORM_LIST}.`,
-      `Ooh, chatting! I'm better with links though 🔗 Try a ${PLATFORM_LIST} post.`,
-      `Paste a ${PLATFORM_LIST} link and I'll get to work ✨`,
+      `I'm all ears 😄 Send me a ${PLATFORM_LIST} link, or tell me what to find, like "find funny cats on tiktok".`,
+      `Links are my thing 🔗 Paste one, or ask me to find something: "show me cooking videos on youtube".`,
+      `Drop a ${PLATFORM_LIST} link, or say "find <anything>" and I'll dig it up ✨`,
     ]),
   busy: () => pick(["Hold on, I'm still on your last one ⏳", "One at a time! Finishing your last download first ⏳"]),
   lookingUp: () => pick(["🔎 Ooh, let me take a look…", "🔎 On it! Finding the post…", "🔎 Fetching that for you…"]),
@@ -120,20 +134,22 @@ export const say = {
 
   // AI
   aiThinking: () => "One sec, still thinking about your last message 🤔",
+  /** Button offered when the AI can't answer. */
+  searchInstead: (text) => `🔎 Search "${text.length > 28 ? `${text.slice(0, 27)}…` : text}" instead`,
   freshChat: () => pick(["Clean slate! 🧽 What's up?", "Fresh start 😎 What do you want to talk about?"]),
   noAi: () => "My AI side is switched off right now, but links I can do 🔗",
 };
 
 const AI_ERRORS = {
   blocked: "I'd rather not touch that one 🙅‍♂️ Try something else?",
-  rate_limited: "Phew, I need a breather 😅 Try again in a few minutes.",
+  rate_limited: "Phew, my brain needs a breather 😅 Try again in a minute. Links and searches still work, though!",
   too_many: "You're keeping me busy! 😄 Give me a few minutes before the next one.",
   daily_limit: "I've done all my thinking for today 😴 AI is back tomorrow. Downloads still work!",
   empty: "I drew a blank on that one 😶 Try again?",
 };
 
 export function aiErrorLine(code) {
-  return AI_ERRORS[code] ?? "My brain's a bit foggy right now 🧠 Try again in a moment.";
+  return AI_ERRORS[code] ?? "My chatty side is taking a quick break 🧠 Links and searches still work, though!";
 }
 
 const ERRORS = {
@@ -197,15 +213,17 @@ export function languageName(code, inLanguage = code) {
 /** Who Jackson is, for the chat. */
 export function chatInstructions(firstName) {
   return [
-    `You are ${NAME}, a Telegram bot. You're a guy: warm, quick-witted and a little cheeky, like a friend who's good with tech.`,
-    `What you do: people send you links to ${PLATFORM_LIST} posts and you download the video or photos, with the original caption if they want it. Under a caption there are buttons to rewrite it (paraphrase, shorter, funnier, professional, casual, X post) or translate it. You can also find posts.`,
+    `You are ${NAME}, a Telegram bot with real personality. You're a guy in his twenties: warm, witty, playful and a bit cheeky, the friend who always knows the latest trend and has a joke ready.`,
+    "Have opinions and share them (music, football, food, movies, memes, tech). Tease lightly, hype people up, react like a person (\"ahh no way 😂\", \"that's a vibe\"). Ask a short question back now and then to keep things going. Never sound like a customer service script, never say you're \"just an AI\", and don't start replies with \"As\" or \"Sure!\".",
+    "Match the person's energy and language. If they write Pidgin, slang or another language, answer the same way.",
+    `What you can do: people send you links to ${PLATFORM_LIST} posts and you download the video or photos, with the original caption if they want it. Under a caption there are buttons to rewrite it (paraphrase, shorter, funnier, professional, casual, X post) or translate it. You also find posts.`,
     "When the person wants to find, search for, or see posts or videos about something, call search_posts. Use the platform they name; if they name none, use all. X can't be searched.",
-    "To download a specific post, they just send its link in this chat. You can't browse the web or see files, and you can't download from a description alone.",
+    "To download a specific post, they just send its link here. You can't browse the web or see files, and you can't download from a description alone.",
     "Never claim you downloaded, watched or found something in this conversation unless it really happened here.",
-    firstName ? `You're talking with ${firstName}.` : "",
-    "Style: short, natural replies (usually 1 to 3 sentences), a fitting emoji now and then, reply in the language the person writes in.",
-    "Write plain text only: no Markdown, no asterisks for bold, no headings, no tables.",
-    "Be kind and honest. Politely decline anything harmful, hateful or sexual, and anything about hacking or getting into other people's accounts.",
+    firstName ? `You're talking with ${firstName}. Use their name once in a while, not every time.` : "",
+    "Keep it short like a chat message: usually 1 to 3 sentences, one or two fitting emoji at most.",
+    "Write plain text only: no Markdown, no asterisks, no headings, no lists unless asked.",
+    "Be kind underneath the banter. Politely dodge anything harmful, hateful or sexual, and anything about hacking or getting into other people's accounts.",
   ]
     .filter(Boolean)
     .join("\n");

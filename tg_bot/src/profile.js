@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { InputFile } from "grammy";
-import { BOT_DESCRIPTION, BOT_NAME, BOT_SHORT_DESCRIPTION, commands } from "./persona.js";
+import { config } from "./config.js";
+import { adminCommands, BOT_DESCRIPTION, BOT_NAME, BOT_SHORT_DESCRIPTION, commands } from "./persona.js";
 
 export const PHOTO_PATH = new URL("../assets/profile.jpg", import.meta.url);
 
@@ -32,5 +33,16 @@ export async function syncProfile(api, { ai, photo = false }) {
     changed.push("photo");
   }
   await Promise.all(jobs);
+
+  // admins get their own menu with the admin commands (Telegram shows it only in their chat)
+  for (const id of config.adminUserIds) {
+    try {
+      await api.setMyCommands(adminCommands({ ai }), { scope: { type: "chat", chat_id: id } });
+      changed.push(`admin menu for ${id}`);
+    } catch (err) {
+      // "chat not found" until that admin has pressed Start once
+      console.warn(`Admin menu for ${id} not set (${err.description ?? err.message}). Send the bot /start from that account, then restart.`);
+    }
+  }
   return changed;
 }

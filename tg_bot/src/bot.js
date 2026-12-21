@@ -1,12 +1,14 @@
 import { Bot, GrammyError, InlineKeyboard } from "grammy";
-import { AiError, aiState, reply as aiReply, rewrite, translate, usageToday } from "./ai.js";
+import { AiError, aiState, coolingDown, reply as aiReply, rewrite, translate, usageToday } from "./ai.js";
 import { ApiError, getMedia, getPost, searchPosts } from "./api.js";
 import { buildCaption, splitText } from "./caption.js";
 import { config } from "./config.js";
+import { parseSearchIntent } from "./intent.js";
 import { findLink } from "./links.js";
 import {
   allowAi,
   clearHistory,
+  getQuery,
   getCaption,
   getHistory,
   getResults,
@@ -14,14 +16,15 @@ import {
   pushExchange,
   putCaption,
   putPending,
+  putQuery,
   putResults,
   takePending,
   tryLock,
   unlock,
 } from "./pending.js";
-import { aiErrorLine, errorLine, help, LANGS, languageName, say, STYLES, welcome } from "./persona.js";
+import { ADMIN_HELP, adminCommands, aiErrorLine, errorLine, help, LANGS, languageName, say, STYLES, welcome } from "./persona.js";
 import { sendPost } from "./send.js";
-import { backupEnabled, backupMedia, youtubeId } from "./youtube.js";
+import { backupEnabled, backupMedia, hasFfmpeg, youtubeId } from "./youtube.js";
 
 const PLATFORM = { tiktok: "TikTok", youtube: "YouTube", instagram: "Instagram", threads: "Threads", twitter: "X" };
 const PLATFORM_ICON = { tiktok: "🎵", youtube: "▶️", instagram: "📸", threads: "🧵", twitter: "𝕏" };
@@ -93,7 +96,7 @@ async function sendLongText(api, chatId, text, { replyTo = null, lastKeyboard = 
 
 const logAiProblem = (err) => {
   if (!(err instanceof AiError)) console.error("AI failed:", err);
-  else if (["bad_key", "model_not_found", "failed"].includes(err.code)) console.error(`Gemini ${err.code}: ${err.message}`);
+  else if (["bad_key", "model_not_found", "failed"].includes(err.code)) console.error(`AI ${err.code}: ${err.message}`);
 };
 
 // ---- download ---------------------------------------------------------------------------------
@@ -260,7 +263,10 @@ async function chat(ctx) {
     await sendLongText(ctx.api, ctx.chat.id, answer.text);
   } catch (err) {
     logAiProblem(err);
-    await ctx.reply(aiErrorLine(err?.code)).catch(() => {});
+    // the AI is down, not refusing: offer to search for what they wrote instead
+    const offer = !["blocked", "too_many"].includes(err?.code) && text.length <= 60;
+    const kb = offer ? new InlineKeyboard().text(say.searchInstead(text), `q:${putQuery({ userId, text })}`) : undefined;
+    await ctx.reply(aiErrorLine(err?.code), kb ? { reply_markup: kb } : {}).catch(() => {});
   } finally {
     stopTyping();
     unlock(`ai:${userId}`);
@@ -286,8 +292,16 @@ export function createBot() {
     });
   }
 
-  bot.command("start", (ctx) => ctx.reply(welcome(ctx.from?.first_name, { ai: aiState.enabled }), { parse_mode: "HTML" }));
-  bot.command("help", (ctx) => ctx.reply(help({ ai: aiState.enabled }), { parse_mode: "HTML" }));
+  bot.command("start", async (ctx) => {
+    await ctx.reply(welcome(ctx.from?.first_name, { ai: aiState.enabled }), { parse_mode: "HTML" });
+    // an admin pressing Start for the first time gets their admin menu right away
+    if (ctx.from && config.adminUserIds.has(ctx.from.id) && ctx.chat?.type === "private") {
+      await ctx.api.setMyCommands(adminCommands({ ai: aiState.enabled }), { scope: { type: "chat", chat_id: ctx.chat.id } }).catch(() => {});
+    }
+  });
+  const isAdmin = (ctx) => Boolean(ctx.from && config.adminUserIds.has(ctx.from.id));
+
+  bot.command("help", (ctx) => ctx.reply(help({ ai: aiState.enabled }) + (isAdmin(ctx) ? ADMIN_HELP : ""), { parse_mode: "HTML" }));
   bot.command("new", (ctx) => {
     if (!aiState.enabled) return ctx.reply(say.noAi());
     if (ctx.from) clearHistory(ctx.from.id);
@@ -300,17 +314,38 @@ export function createBot() {
     await runSearch(ctx.api, { chatId: ctx.chat.id, userId: ctx.from.id, query, platform });
   }));
 
-  // the owner's view of today's Gemini use
+  // admin: is everything working?
+  bot.command("status", async (ctx) => {
+    if (!isAdmin(ctx)) return;
+    const cooling = Object.entries(coolingDown()).map(([n, s]) => `${n} (${s}s)`);
+    const up = Math.round(process.uptime());
+    const uptime = up >= 3600 ? `${Math.floor(up / 3600)}h ${Math.floor((up % 3600) / 60)}m` : `${Math.floor(up / 60)}m ${up % 60}s`;
+    return ctx.reply(
+      "🛠 Status\n" +
+        `AI: ${aiState.enabled ? aiState.chain.join(" → ") : "off"}\n` +
+        (cooling.length ? `Skipped for now (just failed): ${cooling.join(", ")}\n` : "") +
+        `YouTube backup: ${backupEnabled() ? "on" : "off (no RAPIDAPI_KEY)"}\n` +
+        `ffmpeg: ${(await hasFfmpeg()) ? "ok" : "missing (YouTube backup can't join video + audio)"}\n` +
+        `Max upload: ${Math.round(config.maxUploadBytes / 1024 / 1024)} MB\n` +
+        `Access: ${config.allowedUserIds.size ? `${config.allowedUserIds.size} allowed users` : "everyone"}\n` +
+        `Uptime: ${uptime}`,
+    );
+  });
+
+  // admin: today's AI use
   bot.command("usage", (ctx) => {
-    if (!ctx.from || !config.adminUserIds.has(ctx.from.id)) return;
+    if (!isAdmin(ctx)) return;
     const u = usageToday();
+    const per = Object.entries(u.byProvider).map(([name, n]) => `  ${name}: ${n}`).join("\n");
     return ctx.reply(
       `AI today (${u.day}, UTC)\n` +
-        `Gemini calls: ${u.calls} of ${u.limit}\n` +
+        `AI calls: ${u.calls} of ${u.limit}\n` +
+        (per ? `${per}\n` : "") +
+        `Answered by a fallback: ${u.fallbacks}\n` +
         `Answered from cache (free): ${u.cached}\n` +
         `Tokens in: ${u.inputTokens.toLocaleString("en")}\n` +
-        `Tokens out (incl. thinking): ${u.outputTokens.toLocaleString("en")}\n` +
-        `AI is ${aiState.enabled ? `on (${aiState.model})` : "off"}`,
+        `Tokens out: ${u.outputTokens.toLocaleString("en")}\n` +
+        `Chain: ${u.chain.join(" → ") || "none (AI off)"}`,
     );
   });
 
@@ -321,6 +356,12 @@ export function createBot() {
       return;
     }
     if (ctx.chat.type !== "private") return;
+    // plain search requests ("find funny cats on tiktok") go straight to the scraper: no AI needed
+    const intent = parseSearchIntent(ctx.message.text ?? ctx.message.caption ?? "");
+    if (intent) {
+      await runSearch(ctx.api, { chatId: ctx.chat.id, userId: ctx.from.id, ...intent });
+      return;
+    }
     if (aiState.enabled) await chat(ctx);
     else await ctx.reply(say.noLink());
   }));
@@ -457,6 +498,17 @@ export function createBot() {
     if (results.userId !== ctx.from.id) return void (await ctx.answerCallbackQuery({ text: say.notYours() }));
     await ctx.answerCallbackQuery();
     await lookup(ctx.api, { chatId: ctx.chat.id, userId: ctx.from.id, link: url });
+  }));
+
+  // 🔎 Search for "…" (offered when the AI couldn't answer)
+  bot.callbackQuery(/^q:([\w-]+)$/, background(async (ctx) => {
+    const q = getQuery(ctx.match[1]);
+    if (!q) return void (await ctx.answerCallbackQuery({ text: say.resultsExpired() }));
+    if (q.userId !== ctx.from.id) return void (await ctx.answerCallbackQuery({ text: say.notYours() }));
+    await ctx.answerCallbackQuery();
+    await ctx.editMessageReplyMarkup().catch(() => {});
+    const intent = parseSearchIntent(q.text) ?? { query: q.text, platform: "all" };
+    await runSearch(ctx.api, { chatId: ctx.chat.id, userId: ctx.from.id, ...intent });
   }));
 
   bot.on("callback_query:data", (ctx) => ctx.answerCallbackQuery());

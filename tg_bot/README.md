@@ -15,35 +15,56 @@ On start, the bot sets its display name, command menu, the text in an empty chat
 profile blurb. It only sends what changed, because Telegram limits how often a name can change.
 The @username can only be changed in @BotFather.
 
-## AI (Google Gemini, optional)
+## Search (no AI needed)
 
-With `GEMINI_API_KEY` set:
-- **Caption tools:** every caption gets **✍️ Rewrite** and **🌐 Translate**.
-  - Rewrite offers six styles: paraphrase, shorter, funnier, professional, casual, and X post (at most 270 characters). **🔁 Another take** asks for a fresh version.
-  - Translate lists ten common languages, with the person's own Telegram language first.
-  - Results arrive as replies to the original caption, which is never changed.
-- **Search in plain words:** "find funny cat videos on TikTok" in chat. Gemini recognises the request in the same call as the chat reply (a function call), the bot searches through the gateway (`/v1/search`) and shows up to 8 results, each with a ⬇️ button. `/search tiktok funny cats` does the same without any AI.
-- **Chat:** in a private chat, anything that isn't a link. Jackson remembers the last 10 messages, and `/new` starts over. In groups he only reacts to links.
+Plain requests go straight to the gateway's search (`/v1/search`), with no AI involved, so
+search works even when the AI is down or switched off:
+
+- "find funny cat videos on tiktok", "show me cooking videos", "search lofi on youtube"
+- "tiktok videos of dancing dogs", "cats on tiktok", "#fyp"
+- `/search tiktok funny cats`
+
+Results come with a ⬇️ button each. Messages that aren't clearly a search (questions, chat)
+go to the AI, which can still decide to search (the `search_posts` function). If the AI is
+down, Jackson says so and offers a 🔎 button to search for what was written. The parser is
+in `src/intent.js`.
+
+## AI (optional): Groq first, Gemini as a fallback
+
+The AI is a chain of providers, tried in order until one answers:
+1. **Groq** (`GROQ_API_KEY`): fast. At start the bot asks Groq which models the key can use
+   and takes the first two of `GROQ_MODEL`, `openai/gpt-oss-120b`, `llama-3.3-70b-versatile`,
+   `openai/gpt-oss-20b`, `llama-3.1-8b-instant`. The second is the fallback.
+2. **Gemini** (`GEMINI_API_KEY`), the last resort.
+
+A provider that fails (rate limit, outage, timeout) is skipped for a minute, so the next
+message goes straight to one that works. A wrong key or unknown model is left out at start,
+with a log line.
+
+What the AI does:
+- **Caption tools:** every caption gets **✍️ Rewrite** (6 styles, 🔁 another take) and
+  **🌐 Translate** (language menu, the person's own language first).
+- **Chat:** in private chats. Jackson remembers the last 10 messages, and `/new` starts over.
+  His personality is in `src/persona.js` (`chatInstructions`).
 
 ### Keeping usage down
 
 | | |
 |---|---|
-| Menus (Rewrite, Translate, Back) | no AI call |
-| `/search`, the ⬇️ buttons | no AI call |
-| Search asked in chat | part of the chat call, no extra call |
-| The same rewrite or translation again | from the cache (6 hours), no AI call |
-| Thinking | asked to stay low, since thinking tokens are billed as output |
+| Menus, `/search`, plain search requests, ⬇️ buttons | no AI call |
+| The same rewrite or translation again | from the cache (6 hours) |
 | Per person | 20 AI answers per 10 minutes |
 | Whole bot | `AI_DAILY_LIMIT` per UTC day (default 500, `0` turns AI off) |
 
-`/usage` shows today's calls, cache hits and tokens to the ids in `ADMIN_USER_IDS`.
+## Admin
 
-The model defaults to `gemini-flash-latest`, Google's alias for their current Flash model. To
-pin one, set `GEMINI_MODEL` to an id from https://ai.google.dev/gemini-api/docs/models.
-The bot checks the key and model at start. If either is wrong, it logs why and turns AI off;
-downloads still work. History, captions, results and the cache are kept in memory, so a
-restart clears them.
+Telegram user ids in `ADMIN_USER_IDS` get their own command menu with the admin commands.
+The menu is set on start and when the admin sends /start; an admin who never pressed Start
+gets it at their first /start.
+- `/status`: the AI chain (and which providers are skipped right now), YouTube backup, ffmpeg, upload limit, access, uptime
+- `/usage`: today's AI calls per provider, fallbacks, cache hits, tokens
+
+On a host, `ADMIN_USER_IDS` must be set in the host's environment variables too.
 
 ## YouTube backup (optional)
 
@@ -99,10 +120,12 @@ Fill in `.env` (see `.env.example`):
 | `SCRAPER_API_KEY` | a gateway API key |
 | `MAX_UPLOAD_MB` | optional, default 50 |
 | `ALLOWED_USER_IDS` | optional, comma-separated Telegram user ids; empty means anyone |
-| `GEMINI_API_KEY` | optional, from https://aistudio.google.com/apikey; turns on paraphrasing and chat |
+| `GROQ_API_KEY` | optional, from https://console.groq.com/keys; the main AI (chat, rewrite, translate) |
+| `GROQ_MODEL` | optional, the Groq model to try first |
+| `GEMINI_API_KEY` | optional, AI fallback when Groq fails |
 | `GEMINI_MODEL` | optional, default `gemini-flash-latest` |
 | `AI_DAILY_LIMIT` | optional, AI answers per UTC day for the whole bot, default 500 |
-| `ADMIN_USER_IDS` | optional, Telegram user ids that may use `/usage` |
+| `ADMIN_USER_IDS` | optional, Telegram user ids that get the admin menu (`/status`, `/usage`) |
 | `RAPIDAPI_KEY` | optional, the YouTube backup |
 
 ## Run
@@ -145,7 +168,8 @@ src/caption.js  caption text and splitting at 4096 characters
 src/links.js    finds a supported link in a message
 src/pending.js  waiting choices, per-user lock, captions, chat history, AI limits
 src/persona.js  Jackson's voice: every message the bot writes, and the AI's instructions
-src/ai.js       Gemini client: rewrite, translate, chat (with the search tool), cache, usage
+src/ai.js       AI chain (Groq, then Gemini): rewrite, translate, chat (with the search tool), cache, usage
+src/intent.js   recognises plain search requests without AI
 src/youtube.js  YouTube backup through RapidAPI
 src/profile.js  name, commands, descriptions, photo
 scripts/profile.js  applies the profile without starting the bot

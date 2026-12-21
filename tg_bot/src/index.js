@@ -9,7 +9,7 @@ const state = { bot: "starting" };
 const health = startHealthServer(state);
 
 await verifyAi();
-console.log(aiState.enabled ? `AI on (Gemini, ${aiState.model})` : "AI off (no GEMINI_API_KEY, AI_DAILY_LIMIT=0, or the key/model didn't check out)");
+console.log(aiState.enabled ? `AI on: ${aiState.chain.join(" → ")}` : "AI off (no GROQ_API_KEY or GEMINI_API_KEY that checks out, or AI_DAILY_LIMIT=0). Downloads and search still work.");
 
 const bot = createBot();
 await syncProfile(bot.api, { ai: aiState.enabled }).catch((err) => console.warn("Could not update the bot profile:", err.message));

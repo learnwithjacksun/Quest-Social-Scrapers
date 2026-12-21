@@ -52,13 +52,20 @@ function loadConfig() {
     process.exit(1);
   }
 
-  // Gemini is optional: without a key the bot only downloads
+  // AI is optional: Groq first (fast), Gemini as a last resort. Without either key the bot
+  // still downloads and searches; only chat and the caption tools need AI.
+  const groqKey = process.env.GROQ_API_KEY?.trim() || "";
+  const groqModel = process.env.GROQ_MODEL?.trim() || "";
+  const groqBaseUrl = (process.env.GROQ_BASE_URL?.trim() || "https://api.groq.com/openai/v1").replace(/\/+$/, "");
   const geminiKey = process.env.GEMINI_API_KEY?.trim() || "";
   const geminiModel = process.env.GEMINI_MODEL?.trim() || "gemini-flash-latest";
   const geminiBaseUrl = (process.env.GEMINI_BASE_URL?.trim() || "https://generativelanguage.googleapis.com/v1beta").replace(/\/+$/, "");
 
   return {
     token,
+    groqKey,
+    groqModel,
+    groqBaseUrl,
     geminiKey,
     geminiModel,
     geminiBaseUrl,

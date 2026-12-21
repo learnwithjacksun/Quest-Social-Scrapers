@@ -95,7 +95,7 @@ export function clearHistory(userId) {
   histories.delete(userId);
 }
 
-/** AI calls per person: at most 20 in any 10 minutes, to protect the Gemini quota. */
+/** AI calls per person: at most 20 in any 10 minutes, to protect the AI quota. */
 const AI_WINDOW_MS = 10 * 60 * 1000;
 const AI_MAX = 20;
 const aiUse = new Map();
@@ -128,4 +128,21 @@ export function getResults(id) {
   const r = results.get(id);
   if (!r || Date.now() - r.createdAt > RESULTS_TTL_MS) return null;
   return r;
+}
+
+/** Text a 🔎 Search button stands for (offered when the AI couldn't answer). Kept 30 minutes. */
+const queries = new Map();
+
+export function putQuery(entry) {
+  const now = Date.now();
+  for (const [id, q] of queries) if (now - q.createdAt > RESULTS_TTL_MS) queries.delete(id);
+  const id = randomBytes(6).toString("base64url");
+  queries.set(id, { ...entry, createdAt: now });
+  return id;
+}
+
+export function getQuery(id) {
+  const q = queries.get(id);
+  if (!q || Date.now() - q.createdAt > RESULTS_TTL_MS) return null;
+  return q;
 }
