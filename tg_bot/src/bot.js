@@ -1,39 +1,47 @@
 import { Bot, GrammyError, InlineKeyboard } from "grammy";
-import { AiError, aiState, coolingDown, reply as aiReply, rewrite, translate, usageToday } from "./ai.js";
-import { ApiError, getMedia, getPost, searchPosts } from "./api.js";
+import { AiError, aiState, coolingDown, reply as aiReply, rewrite, transcribe, translate, usageToday, vibeCheck } from "./ai.js";
+import { ApiError, downloadUrlToFile, findProfiles, getCommentTexts, getMedia, getPost, getProfile, getUserPosts, searchPosts } from "./api.js";
 import { buildCaption, splitText } from "./caption.js";
 import { config } from "./config.js";
-import { parseSearchIntent } from "./intent.js";
-import { findLink } from "./links.js";
+import { ffmpegState } from "./ffmpeg.js";
+import { parseSearchIntent, platformFromWord } from "./intent.js";
+import { classifyLink, findHandle, findLink } from "./links.js";
 import {
   allowAi,
   clearHistory,
-  getQuery,
   getCaption,
   getHistory,
+  getPostEntry,
+  getQuery,
   getResults,
   peekPending,
   pushExchange,
   putCaption,
   putPending,
+  putPost,
   putQuery,
   putResults,
   takePending,
   tryLock,
   unlock,
 } from "./pending.js";
-import { ADMIN_HELP, adminCommands, aiErrorLine, errorLine, help, LANGS, languageName, say, STYLES, welcome } from "./persona.js";
-import { sendPost } from "./send.js";
+import { ADMIN_HELP, adminCommands, aiErrorLine, errorLine, escapeHtml, help, LANGS, languageName, say, STYLES, welcome } from "./persona.js";
+import { schedulerState } from "./scheduler.js";
+import { sendAudioTrack, sendPost } from "./send.js";
+import { DAILY_KINDS, getUser, touch, updateUser, userCount } from "./store.js";
+import { TooLongError, transcriptFor } from "./transcript.js";
 import { backupEnabled, backupMedia, hasFfmpeg, youtubeId } from "./youtube.js";
 
 const PLATFORM = { tiktok: "TikTok", youtube: "YouTube", instagram: "Instagram", threads: "Threads", twitter: "X" };
 const PLATFORM_ICON = { tiktok: "🎵", youtube: "▶️", instagram: "📸", threads: "🧵", twitter: "𝕏" };
+const SEARCHABLE = ["tiktok", "youtube", "instagram", "threads"];
 
 export function friendlyError(err) {
   if (err instanceof ApiError) return errorLine(err.code, err.message);
   return errorLine();
 }
 
+/** "tiktok · @alice · 1 video" */
 function describe(media) {
   const items = media.items ?? [];
   const count = (kind, word) => {
@@ -41,16 +49,19 @@ function describe(media) {
     return n ? `${n} ${word}${n > 1 ? "s" : ""}` : null;
   };
   const parts = [count("video", "video"), count("image", "photo"), count("audio", "audio track")].filter(Boolean);
-  const platform = PLATFORM[media.platform] ?? media.platform;
-  const author = media.post?.author ? ` by @${media.post.author}` : "";
-  return `${platform}${author} · ${parts.join(", ")}`;
+  return [(PLATFORM[media.platform] ?? media.platform).toLowerCase(), media.post?.author ? `@${media.post.author}` : null, parts.join(", ")]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 const hasVideo = (media) => (media.items ?? []).some((it) => it.kind === "video");
+/** The post has a separate sound track the gateway can send as MP3 (TikTok, YouTube). */
+const hasAudioTrack = (media) => Boolean(media.audio) && media.source !== "backup";
 
 function choiceKeyboard(id, media) {
-  const word = hasVideo(media) ? "Video" : "Media";
-  return new InlineKeyboard().text(`🎬 ${word} only`, `v:${id}`).text(`📝 ${word} + caption`, `c:${id}`);
+  const kb = new InlineKeyboard().text(hasVideo(media) ? say.justVideo : say.justMedia, `v:${id}`).text(say.withCaption, `c:${id}`);
+  if (hasAudioTrack(media)) kb.row().text(say.audioButton, `a:${id}`);
+  return kb;
 }
 
 async function safeEdit(api, chatId, messageId, text, extra = {}) {
@@ -77,19 +88,21 @@ function keepTyping(api, chatId, action) {
   return () => clearInterval(timer);
 }
 
+const replyTo = (id) => (id ? { reply_parameters: { message_id: id, allow_sending_without_reply: true } } : {});
+
 /** Sends text split at 4096 characters, each part replying to the one before. Returns the first and last message. */
-async function sendLongText(api, chatId, text, { replyTo = null, lastKeyboard = null } = {}) {
+async function sendLongText(api, chatId, text, { replyTo: to = null, lastKeyboard = null } = {}) {
   const parts = splitText(text);
   let first = null;
   let last = null;
   for (const [i, part] of parts.entries()) {
     last = await api.sendMessage(chatId, part, {
       link_preview_options: { is_disabled: true },
-      ...(replyTo ? { reply_parameters: { message_id: replyTo, allow_sending_without_reply: true } } : {}),
+      ...replyTo(to),
       ...(lastKeyboard && i === parts.length - 1 ? { reply_markup: lastKeyboard } : {}),
     });
     first ??= last;
-    replyTo = last.message_id;
+    to = last.message_id;
   }
   return { first, last };
 }
@@ -98,6 +111,8 @@ const logAiProblem = (err) => {
   if (!(err instanceof AiError)) console.error("AI failed:", err);
   else if (["bad_key", "model_not_found", "failed"].includes(err.code)) console.error(`AI ${err.code}: ${err.message}`);
 };
+
+const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 
 // ---- download ---------------------------------------------------------------------------------
 
@@ -117,23 +132,21 @@ async function getMediaWithBackup(link) {
   }
 }
 
-/** Looks a link up and offers the Video only / Video + caption choice. */
-async function lookup(api, { chatId, userId, link, replyTo = null }) {
+/** Looks a link up and offers the choice: just video, + caption, or audio. */
+async function lookup(api, { chatId, userId, link, replyTo: to = null }) {
   if (!tryLock(userId)) {
     await api.sendMessage(chatId, say.busy());
     return;
   }
   let status;
   try {
-    status = await api.sendMessage(chatId, say.lookingUp(), {
-      ...(replyTo ? { reply_parameters: { message_id: replyTo, allow_sending_without_reply: true } } : {}),
-    });
+    status = await api.sendMessage(chatId, say.lookingUp(), replyTo(to));
     const media = await getMediaWithBackup(link);
     if (!(media.items ?? []).length) {
       await safeEdit(api, chatId, status.message_id, say.nothingToDownload());
       return;
     }
-    const id = putPending({ chatId, userId, link, media, requestMessageId: replyTo });
+    const id = putPending({ chatId, userId, link, media, requestMessageId: to });
     await safeEdit(api, chatId, status.message_id, say.choose(describe(media)), { reply_markup: choiceKeyboard(id, media) });
   } catch (err) {
     if (!(err instanceof ApiError)) console.error("lookup failed:", err);
@@ -145,9 +158,28 @@ async function lookup(api, { chatId, userId, link, replyTo = null }) {
   }
 }
 
-// ---- caption tools ----------------------------------------------------------------------------
+// ---- buttons under captions and videos --------------------------------------------------------
 
-const captionKeyboard = (id) => new InlineKeyboard().text(say.rewriteButton, `m:${id}:r`).text(say.translateButton, `m:${id}:t`);
+/** 📝 Transcript (needs Whisper) and 💬 Vibe check (needs any AI), for a stored post. */
+function extrasRow(kb, postId, media) {
+  if (!postId) return kb;
+  if (aiState.whisper && hasVideo(media)) kb.text(say.transcriptButton, `x:${postId}:t`);
+  if (aiState.enabled) kb.text(say.vibeButton, `x:${postId}:v`);
+  return kb;
+}
+
+function extrasKeyboard(postId, media) {
+  const kb = extrasRow(new InlineKeyboard(), postId, media);
+  return kb.inline_keyboard.flat().length ? kb : null;
+}
+
+function captionKeyboard(id) {
+  const caption = getCaption(id);
+  const kb = new InlineKeyboard().text(say.rewriteButton, `m:${id}:r`).text(say.translateButton, `m:${id}:t`);
+  const post = caption?.postId ? getPostEntry(caption.postId) : null;
+  if (post && extrasKeyboard(caption.postId, post.media)) extrasRow(kb.row(), caption.postId, post.media);
+  return kb;
+}
 
 function stylesKeyboard(id) {
   const kb = new InlineKeyboard();
@@ -179,26 +211,7 @@ function languagesKeyboard(id, userLanguage) {
 /** The name the AI gets for a language code ("fr" -> "French (Français)"). */
 const languageForAi = (code) => `${languageName(code, "en")} (${languageName(code)})`;
 
-// ---- search -----------------------------------------------------------------------------------
-
-const SEARCH_ALIASES = {
-  tiktok: "tiktok", tt: "tiktok",
-  youtube: "youtube", yt: "youtube",
-  instagram: "instagram", insta: "instagram", ig: "instagram",
-  threads: "threads",
-  x: "x", twitter: "x",
-  all: "all",
-};
-
-/** "/search tiktok funny cats" -> { platform: "tiktok", query: "funny cats" }. No platform = all. */
-export function parseSearch(text) {
-  const words = text.trim().split(/\s+/).filter(Boolean);
-  const platform = SEARCH_ALIASES[words[0]?.toLowerCase()];
-  const query = (platform ? words.slice(1) : words).join(" ").trim();
-  return { platform: platform ?? "all", query };
-}
-
-const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
+// ---- results lists (search, a creator's posts) ------------------------------------------------
 
 function resultLine(post, n) {
   const icon = PLATFORM_ICON[post.platform] ?? "•";
@@ -206,32 +219,49 @@ function resultLine(post, n) {
   const views = post.stats?.views ? ` · ${compact.format(post.stats.views)} views` : post.stats?.likes ? ` · ${compact.format(post.stats.likes)} likes` : "";
   const about = (post.title || post.text || "").replace(/\s+/g, " ").trim();
   const snippet = about.length > 90 ? `${about.slice(0, 89)}…` : about;
-  return `${n}. ${icon} ${PLATFORM[post.platform] ?? post.platform}${who}${views}${snippet ? `\n    ${snippet}` : ""}`;
+  return `${n}. ${icon} ${(PLATFORM[post.platform] ?? post.platform).toLowerCase()}${who}${views}${snippet ? `\n    ${snippet}` : ""}`;
 }
 
-/** Runs a search and sends the results with a ⬇️ button per post. */
+/** Edits the status message into a numbered list with a ⬇️ button per post. */
+async function showResults(api, { chatId, statusId, userId, heading, posts }) {
+  const id = putResults({ userId, urls: posts.map((p) => p.url) });
+  const kb = new InlineKeyboard();
+  posts.forEach((_, i) => {
+    kb.text(`⬇️ ${i + 1}`, `d:${id}:${i}`);
+    if (i % 4 === 3) kb.row();
+  });
+  const text = `${heading}\n\n${posts.map((p, i) => resultLine(p, i + 1)).join("\n\n")}`;
+  await safeEdit(api, chatId, statusId, text, { reply_markup: kb, link_preview_options: { is_disabled: true } });
+}
+
+/** Errors that mean "this platform can't search right now", so the others are tried. */
+const PLATFORM_TROUBLE = new Set(["platform_blocked", "platform_down", "upstream_error", "upstream_timeout", "scraper_unavailable", "rate_limited"]);
+
+/** Runs a search. If one platform's search is down, says so and searches the rest. */
 async function runSearch(api, { chatId, userId, query, platform }) {
   if (platform === "x" || platform === "twitter") {
     await api.sendMessage(chatId, say.searchX());
     return;
   }
-  const label = platform === "all" ? null : PLATFORM[platform];
+  const label = platform === "all" ? null : (PLATFORM[platform] ?? platform).toLowerCase();
   const status = await api.sendMessage(chatId, say.searching(query, label));
   const stopTyping = keepTyping(api, chatId, "typing");
   try {
-    const posts = await searchPosts(platform, query);
+    let posts;
+    let heading = say.results(query);
+    try {
+      posts = await searchPosts(platform, query);
+    } catch (err) {
+      if (platform === "all" || !(err instanceof ApiError) || !PLATFORM_TROUBLE.has(err.code)) throw err;
+      console.warn(`${platform} search failed (${err.code}); searching the other platforms`);
+      posts = await searchPosts(SEARCHABLE.filter((p) => p !== platform).join(","), query);
+      heading = `${say.searchFellBack(label)}\n${heading}`;
+    }
     if (!posts.length) {
       await safeEdit(api, chatId, status.message_id, say.noResults(query));
       return;
     }
-    const id = putResults({ userId, query, urls: posts.map((p) => p.url) });
-    const kb = new InlineKeyboard();
-    posts.forEach((_, i) => {
-      kb.text(`⬇️ ${i + 1}`, `d:${id}:${i}`);
-      if (i % 4 === 3) kb.row();
-    });
-    const text = `${say.results(query)}\n\n${posts.map((p, i) => resultLine(p, i + 1)).join("\n\n")}`;
-    await safeEdit(api, chatId, status.message_id, text, { reply_markup: kb, link_preview_options: { is_disabled: true } });
+    await showResults(api, { chatId, statusId: status.message_id, userId, heading, posts });
   } catch (err) {
     if (!(err instanceof ApiError)) console.error("search failed:", err);
     await safeEdit(api, chatId, status.message_id, `⚠️ ${friendlyError(err)}`);
@@ -240,37 +270,198 @@ async function runSearch(api, { chatId, userId, query, platform }) {
   }
 }
 
+// ---- creators ---------------------------------------------------------------------------------
+
+/** The creator card: avatar with name, handle, numbers, bio, and 📼 Latest posts. HTML. */
+function profileCard(p) {
+  const s = p.stats ?? {};
+  const n = (v, word) => (typeof v === "number" ? `${compact.format(v)} ${word}` : null);
+  const line1 = [n(s.followers, "followers"), n(s.following, "following")].filter(Boolean).join(" · ");
+  const line2 = [n(s.likes, "likes"), n(s.posts, "posts"), n(s.views, "views")].filter(Boolean).join(" · ");
+  const bio = (p.bio ?? "").trim();
+  return [
+    `<b>${escapeHtml(p.name || p.username || "?")}</b>${p.verified ? " ✔️" : ""}${p.private ? " 🔒" : ""}`,
+    `${p.username ? `@${escapeHtml(p.username)} · ` : ""}${(PLATFORM[p.platform] ?? p.platform).toLowerCase()}`,
+    line1 ? `👥 ${line1}` : null,
+    line2 ? `❤️ ${line2}` : null,
+    bio ? `\n${escapeHtml(bio.length > 300 ? `${bio.slice(0, 299)}…` : bio)}` : null,
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+async function sendProfileCard(api, { chatId, userId, profile, target }) {
+  const id = putQuery({ userId, target, who: profile.username ? `@${profile.username}` : profile.name ?? "them" });
+  const kb = new InlineKeyboard().text(say.latestButton, `lp:${id}`);
+  if (profile.url) kb.url("open ↗", profile.url);
+  const caption = profileCard(profile);
+  if (profile.avatar) {
+    try {
+      return await api.sendPhoto(chatId, profile.avatar, { caption, parse_mode: "HTML", reply_markup: kb });
+    } catch {
+      // the platform's avatar link didn't load for Telegram: text card instead
+    }
+  }
+  return api.sendMessage(chatId, caption, { parse_mode: "HTML", reply_markup: kb, link_preview_options: { is_disabled: true } });
+}
+
+/** A profile link: the card. */
+async function showProfile(api, { chatId, userId, link }) {
+  const status = await api.sendMessage(chatId, say.profileLookup());
+  try {
+    const profile = await getProfile(link);
+    await sendProfileCard(api, { chatId, userId, profile, target: { url: link } });
+    await safeDelete(api, chatId, status.message_id);
+  } catch (err) {
+    if (!(err instanceof ApiError)) console.error("profile failed:", err);
+    await safeEdit(api, chatId, status.message_id, `⚠️ ${friendlyError(err)}`);
+  }
+}
+
+/** "@handle": looks on every platform; one hit shows the card, several ask which. */
+async function findCreator(api, { chatId, userId, handle }) {
+  const status = await api.sendMessage(chatId, say.profileLookup());
+  const stopTyping = keepTyping(api, chatId, "typing");
+  try {
+    const found = (await findProfiles(handle)).filter((r) => r.ok && r.data);
+    if (!found.length) {
+      await safeEdit(api, chatId, status.message_id, say.profileNotFound(`@${handle}`));
+      return;
+    }
+    if (found.length === 1) {
+      const profile = found[0].data;
+      await sendProfileCard(api, { chatId, userId, profile, target: { platform: profile.platform, user: handle } });
+      await safeDelete(api, chatId, status.message_id);
+      return;
+    }
+    const id = putQuery({ userId, handle, profiles: Object.fromEntries(found.map((r) => [r.data.platform, r.data])) });
+    const kb = new InlineKeyboard();
+    found.forEach((r, i) => {
+      const p = r.data;
+      const followers = typeof p.stats?.followers === "number" ? ` ${compact.format(p.stats.followers)}` : "";
+      kb.text(`${PLATFORM_ICON[p.platform] ?? ""} ${(PLATFORM[p.platform] ?? p.platform).toLowerCase()}${followers}`, `pf:${id}:${p.platform}`);
+      if (i % 2 === 1) kb.row();
+    });
+    await safeEdit(api, chatId, status.message_id, say.pickPlatform(`@${handle}`), { reply_markup: kb });
+  } catch (err) {
+    if (!(err instanceof ApiError)) console.error("creator lookup failed:", err);
+    await safeEdit(api, chatId, status.message_id, `⚠️ ${friendlyError(err)}`);
+  } finally {
+    stopTyping();
+  }
+}
+
 // ---- chat -------------------------------------------------------------------------------------
 
-/** Jackson's answer to a message that isn't a link (private chats only). Asking for posts starts a search. */
-async function chat(ctx) {
-  const userId = ctx.from.id;
-  const text = (ctx.message.text ?? ctx.message.caption ?? "").trim().slice(0, 2000);
-  if (!text || text.startsWith("/")) return ctx.reply(say.noLink());
-  if (!tryLock(`ai:${userId}`)) return ctx.reply(say.aiThinking());
-  const stopTyping = keepTyping(ctx.api, ctx.chat.id, "typing");
+/** Jackson's answer to a message that isn't a link or a plain search (private chats only). */
+async function chat(api, { chatId, from, text }) {
+  const userId = from.id;
+  if (!text || text.startsWith("/")) return api.sendMessage(chatId, say.noLink());
+  if (!tryLock(`ai:${userId}`)) return api.sendMessage(chatId, say.aiThinking());
+  const stopTyping = keepTyping(api, chatId, "typing");
   try {
-    if (!allowAi(userId)) return await ctx.reply(aiErrorLine("too_many"));
-    const answer = await aiReply([...getHistory(userId), { role: "user", text }], ctx.from.first_name);
+    if (!allowAi(userId)) return await api.sendMessage(chatId, aiErrorLine("too_many"));
+    const answer = await aiReply([...getHistory(userId), { role: "user", text }], from.first_name, getUser(userId)?.address ?? null);
     if (answer.search) {
       const { query, platform } = answer.search;
-      pushExchange(userId, text, `(I searched ${platform} for "${query}" and showed the results.)`);
+      pushExchange(userId, text, `(searched ${platform} for "${query}" and showed the results)`);
       stopTyping();
-      await runSearch(ctx.api, { chatId: ctx.chat.id, userId, query, platform });
+      await runSearch(api, { chatId, userId, query, platform });
       return;
     }
     pushExchange(userId, text, answer.text);
-    await sendLongText(ctx.api, ctx.chat.id, answer.text);
+    await sendLongText(api, chatId, answer.text);
   } catch (err) {
     logAiProblem(err);
     // the AI is down, not refusing: offer to search for what they wrote instead
     const offer = !["blocked", "too_many"].includes(err?.code) && text.length <= 60;
     const kb = offer ? new InlineKeyboard().text(say.searchInstead(text), `q:${putQuery({ userId, text })}`) : undefined;
-    await ctx.reply(aiErrorLine(err?.code), kb ? { reply_markup: kb } : {}).catch(() => {});
+    await api.sendMessage(chatId, aiErrorLine(err?.code), kb ? { reply_markup: kb } : {}).catch(() => {});
   } finally {
     stopTyping();
     unlock(`ai:${userId}`);
   }
+}
+
+/**
+ * Whatever someone typed (or said in a voice note): a post link downloads, a profile link or
+ * @handle shows the creator, a plain search searches (no AI), anything else is chat.
+ */
+async function handleText(api, { chatId, chatType, from, text, message = null, replyToId = null }) {
+  const link = message ? findLink(message) : findLink({ text });
+  if (link) {
+    if (classifyLink(link)?.type === "profile") return showProfile(api, { chatId, userId: from.id, link });
+    return lookup(api, { chatId, userId: from.id, link, replyTo: replyToId });
+  }
+  if (chatType !== "private") return;
+  const handle = findHandle(text);
+  if (handle) return findCreator(api, { chatId, userId: from.id, handle });
+  const intent = parseSearchIntent(text);
+  if (intent) return runSearch(api, { chatId, userId: from.id, ...intent });
+  if (aiState.enabled) return chat(api, { chatId, from, text: text.trim().slice(0, 2000) });
+  return api.sendMessage(chatId, say.noLink());
+}
+
+// ---- voice notes ------------------------------------------------------------------------------
+
+const VOICE_MAX_SECONDS = 5 * 60;
+const TELEGRAM_DOWNLOAD_MAX = 20 * 1024 * 1024; // the Bot API's getFile limit
+
+async function handleVoice(ctx) {
+  const m = ctx.message;
+  const file = m.voice ?? m.audio ?? m.video_note;
+  const chatId = ctx.chat.id;
+  if (!aiState.whisper) return ctx.reply(say.noAi());
+  if ((file.duration ?? 0) > VOICE_MAX_SECONDS || (file.file_size ?? 0) > TELEGRAM_DOWNLOAD_MAX) return ctx.reply(say.voiceTooLong());
+  if (!tryLock(`ai:${ctx.from.id}`)) return ctx.reply(say.aiThinking());
+  let text = "";
+  const stopTyping = keepTyping(ctx.api, chatId, "typing");
+  try {
+    if (!allowAi(ctx.from.id)) return await ctx.reply(aiErrorLine("too_many"));
+    const info = await ctx.api.getFile(file.file_id);
+    const ext = (info.file_path?.split(".").pop() || "ogg").toLowerCase();
+    // the link carries the bot token: never log it
+    const audio = await downloadUrlToFile({
+      url: `${config.telegramFileBase}/bot${config.token}/${info.file_path}`,
+      maxBytes: TELEGRAM_DOWNLOAD_MAX,
+      fallbackName: `voice.${ext === "oga" ? "ogg" : ext}`,
+    });
+    try {
+      text = await transcribe(audio.path);
+    } finally {
+      await audio.cleanup();
+    }
+  } catch (err) {
+    logAiProblem(err);
+    return ctx.reply(err instanceof AiError ? aiErrorLine(err.code) : say.didntCatch()).catch(() => {});
+  } finally {
+    stopTyping();
+    unlock(`ai:${ctx.from.id}`);
+  }
+  if (!text) return ctx.reply(say.didntCatch());
+  await ctx.reply(say.heard(text), replyTo(m.message_id));
+  await handleText(ctx.api, { chatId, chatType: ctx.chat.type, from: ctx.from, text, replyToId: m.message_id });
+}
+
+// ---- /me settings -----------------------------------------------------------------------------
+
+const DAILY_LABEL = { morning: "🌅 morning", vibe: "💡 daily vibe", night: "🌙 night", nudge: "👀 nudges" };
+const ADDRESSES = [
+  ["king", "👑 king"],
+  ["queen", "👸 queen"],
+  ["boss", "😎 boss"],
+  ["", "🙂 my name"],
+];
+
+function settingsKeyboard(u) {
+  const kb = new InlineKeyboard();
+  for (const [value, label] of ADDRESSES) kb.text(`${(u.address ?? "") === value ? "• " : ""}${label}`, `me:a:${value || "name"}`);
+  kb.row();
+  DAILY_KINDS.forEach((k, i) => {
+    kb.text(`${u.daily?.[k] ? "✅" : "⬜️"} ${DAILY_LABEL[k]}`, `me:t:${k}`);
+    if (i % 2 === 1) kb.row();
+  });
+  return kb;
 }
 
 /**
@@ -292,15 +483,21 @@ export function createBot() {
     });
   }
 
+  // remember who uses the bot (for /me and the daily messages)
+  bot.use(async (ctx, next) => {
+    if (ctx.from && ctx.chat?.type === "private") touch(ctx.from, ctx.chat.id);
+    return next();
+  });
+
+  const isAdmin = (ctx) => Boolean(ctx.from && config.adminUserIds.has(ctx.from.id));
+
   bot.command("start", async (ctx) => {
     await ctx.reply(welcome(ctx.from?.first_name, { ai: aiState.enabled }), { parse_mode: "HTML" });
     // an admin pressing Start for the first time gets their admin menu right away
-    if (ctx.from && config.adminUserIds.has(ctx.from.id) && ctx.chat?.type === "private") {
+    if (isAdmin(ctx) && ctx.chat?.type === "private") {
       await ctx.api.setMyCommands(adminCommands({ ai: aiState.enabled }), { scope: { type: "chat", chat_id: ctx.chat.id } }).catch(() => {});
     }
   });
-  const isAdmin = (ctx) => Boolean(ctx.from && config.adminUserIds.has(ctx.from.id));
-
   bot.command("help", (ctx) => ctx.reply(help({ ai: aiState.enabled }) + (isAdmin(ctx) ? ADMIN_HELP : ""), { parse_mode: "HTML" }));
   bot.command("new", (ctx) => {
     if (!aiState.enabled) return ctx.reply(say.noAi());
@@ -308,10 +505,21 @@ export function createBot() {
     return ctx.reply(say.freshChat());
   });
 
+  bot.command("me", (ctx) => {
+    if (ctx.chat?.type !== "private") return;
+    const u = getUser(ctx.from.id);
+    if (!u) return;
+    return ctx.reply(say.settings(u), { parse_mode: "HTML", reply_markup: settingsKeyboard(u) });
+  });
+
   bot.command("search", background(async (ctx) => {
-    const { platform, query } = parseSearch(ctx.match ?? "");
+    const text = (ctx.match ?? "").trim();
+    if (!text) return void (await ctx.reply(say.searchUsage()));
+    const words = text.split(/\s+/);
+    const first = words[0].toLowerCase() === "all" ? "all" : platformFromWord(words[0]);
+    const query = (first ? words.slice(1) : words).join(" ");
     if (!query) return void (await ctx.reply(say.searchUsage()));
-    await runSearch(ctx.api, { chatId: ctx.chat.id, userId: ctx.from.id, query, platform });
+    await runSearch(ctx.api, { chatId: ctx.chat.id, userId: ctx.from.id, query, platform: first ?? "all" });
   }));
 
   // admin: is everything working?
@@ -320,15 +528,19 @@ export function createBot() {
     const cooling = Object.entries(coolingDown()).map(([n, s]) => `${n} (${s}s)`);
     const up = Math.round(process.uptime());
     const uptime = up >= 3600 ? `${Math.floor(up / 3600)}h ${Math.floor((up % 3600) / 60)}m` : `${Math.floor(up / 60)}m ${up % 60}s`;
+    const tick = schedulerState.lastTick ? new Date(schedulerState.lastTick).toISOString().slice(11, 16) + " UTC" : "not yet";
     return ctx.reply(
-      "🛠 Status\n" +
-        `AI: ${aiState.enabled ? aiState.chain.join(" → ") : "off"}\n` +
-        (cooling.length ? `Skipped for now (just failed): ${cooling.join(", ")}\n` : "") +
-        `YouTube backup: ${backupEnabled() ? "on" : "off (no RAPIDAPI_KEY)"}\n` +
-        `ffmpeg: ${(await hasFfmpeg()) ? "ok" : "missing (YouTube backup can't join video + audio)"}\n` +
-        `Max upload: ${Math.round(config.maxUploadBytes / 1024 / 1024)} MB\n` +
-        `Access: ${config.allowedUserIds.size ? `${config.allowedUserIds.size} allowed users` : "everyone"}\n` +
-        `Uptime: ${uptime}`,
+      "🛠 status\n" +
+        `ai: ${aiState.enabled ? aiState.chain.join(" → ") : "off"}\n` +
+        (cooling.length ? `skipped for now: ${cooling.join(", ")}\n` : "") +
+        `voice/transcripts: ${aiState.whisper ?? "off (needs GROQ_API_KEY)"}\n` +
+        `youtube backup: ${backupEnabled() ? "on" : "off (no RAPIDAPI_KEY)"}\n` +
+        `ffmpeg: ${(await hasFfmpeg()) ? ffmpegState.source : "missing"}\n` +
+        `users: ${userCount()}\n` +
+        `daily messages: ${config.dailyMessages ? `on, ${config.timezone}, last tick ${tick}, sent today ${schedulerState.sentToday}` : "off"}\n` +
+        `max upload: ${Math.round(config.maxUploadBytes / 1024 / 1024)} MB\n` +
+        `access: ${config.allowedUserIds.size ? `${config.allowedUserIds.size} allowed users` : "everyone"}\n` +
+        `uptime: ${uptime}`,
     );
   });
 
@@ -338,36 +550,36 @@ export function createBot() {
     const u = usageToday();
     const per = Object.entries(u.byProvider).map(([name, n]) => `  ${name}: ${n}`).join("\n");
     return ctx.reply(
-      `AI today (${u.day}, UTC)\n` +
+      `ai today (${u.day}, UTC)\n` +
         `AI calls: ${u.calls} of ${u.limit}\n` +
         (per ? `${per}\n` : "") +
-        `Answered by a fallback: ${u.fallbacks}\n` +
-        `Answered from cache (free): ${u.cached}\n` +
-        `Tokens in: ${u.inputTokens.toLocaleString("en")}\n` +
-        `Tokens out: ${u.outputTokens.toLocaleString("en")}\n` +
-        `Chain: ${u.chain.join(" → ") || "none (AI off)"}`,
+        `transcriptions: ${u.transcriptions} (${Math.round(u.audioSeconds / 60)} min of audio)\n` +
+        `answered by a fallback: ${u.fallbacks}\n` +
+        `answered from cache (free): ${u.cached}\n` +
+        `tokens in: ${u.inputTokens.toLocaleString("en")}\n` +
+        `tokens out: ${u.outputTokens.toLocaleString("en")}\n` +
+        `chain: ${u.chain.join(" → ") || "none (ai off)"}`,
     );
   });
 
   bot.on(["message:text", "message:caption"], background(async (ctx) => {
-    const link = findLink(ctx.message);
-    if (link) {
-      await lookup(ctx.api, { chatId: ctx.chat.id, userId: ctx.from.id, link, replyTo: ctx.message.message_id });
-      return;
-    }
-    if (ctx.chat.type !== "private") return;
-    // plain search requests ("find funny cats on tiktok") go straight to the scraper: no AI needed
-    const intent = parseSearchIntent(ctx.message.text ?? ctx.message.caption ?? "");
-    if (intent) {
-      await runSearch(ctx.api, { chatId: ctx.chat.id, userId: ctx.from.id, ...intent });
-      return;
-    }
-    if (aiState.enabled) await chat(ctx);
-    else await ctx.reply(say.noLink());
+    await handleText(ctx.api, {
+      chatId: ctx.chat.id,
+      chatType: ctx.chat.type,
+      from: ctx.from,
+      text: (ctx.message.text ?? ctx.message.caption ?? "").trim(),
+      message: ctx.message,
+      replyToId: ctx.message.message_id,
+    });
   }));
 
-  // Video only / Video + caption
-  bot.callbackQuery(/^([vc]):([\w-]+)$/, background(async (ctx) => {
+  bot.on(["message:voice", "message:audio", "message:video_note"], background(async (ctx) => {
+    if (ctx.chat.type !== "private") return;
+    await handleVoice(ctx);
+  }));
+
+  // just video / + caption / audio
+  bot.callbackQuery(/^([vca]):([\w-]+)$/, background(async (ctx) => {
     const [, mode, id] = ctx.match;
     const entry = peekPending(id);
     if (!entry) {
@@ -386,16 +598,25 @@ export function createBot() {
     takePending(id);
     await ctx.answerCallbackQuery();
 
-    const withCaption = mode === "c";
     const { chatId, link, media, requestMessageId } = entry;
     const statusId = ctx.callbackQuery.message?.message_id;
     const setStatus = (text) => (statusId ? safeEdit(ctx.api, chatId, statusId, text) : Promise.resolve());
-    const stopTyping = keepTyping(ctx.api, chatId, hasVideo(media) ? "upload_video" : "upload_photo");
-
-    // the caption is fetched while the media downloads
-    const captionJob = withCaption ? getPost(link).catch(() => null) : null;
+    const stopTyping = keepTyping(ctx.api, chatId, mode === "a" ? "upload_voice" : hasVideo(media) ? "upload_video" : "upload_photo");
 
     try {
+      if (mode === "a") {
+        await setStatus(say.downloading(0, 1));
+        await sendAudioTrack({ api: ctx.api, chatId, link, media, maxBytes: config.maxUploadBytes, replyTo: requestMessageId });
+        if (statusId) await safeDelete(ctx.api, chatId, statusId);
+        return;
+      }
+
+      const withCaption = mode === "c";
+      // the caption is fetched while the media downloads
+      const captionJob = withCaption ? getPost(link).catch(() => null) : null;
+      // 📝 / 💬 buttons need the post later
+      const postId = aiState.enabled || aiState.whisper ? putPost({ userId: entry.userId, chatId, link, media }) : null;
+
       await setStatus(say.downloading(0, 1));
       const result = await sendPost({
         api: ctx.api,
@@ -404,24 +625,28 @@ export function createBot() {
         media,
         maxBytes: config.maxUploadBytes,
         replyTo: requestMessageId,
+        keyboard: withCaption ? null : extrasKeyboard(postId, media),
         onProgress: (done, total, phase) => {
           if (phase === "uploading") return setStatus(say.uploading());
-          // a single file keeps the first line instead of a new random one
           return total > 1 ? setStatus(say.downloading(done, total)) : undefined;
         },
       });
+      if (postId) getPostEntry(postId).messageId = result.firstMessageId;
 
       if (withCaption) {
         // the gateway's post, else what the media lookup knew (the backup carries the description)
         const caption = buildCaption((await captionJob) ?? (media.source === "backup" ? media.post : null), media);
         if (!caption) {
-          await sendLongText(ctx.api, chatId, say.noCaption(), { replyTo: result.firstMessageId });
+          await sendLongText(ctx.api, chatId, say.noCaption(), {
+            replyTo: result.firstMessageId,
+            lastKeyboard: postId ? extrasKeyboard(postId, media) : null,
+          });
         } else {
-          // with AI on, the caption carries ✍️ Rewrite and 🌐 Translate (on its last part)
-          const captionId = aiState.enabled ? putCaption({ userId: entry.userId, chatId, text: caption }) : null;
+          // with AI on, the caption carries ✍️ Rewrite and 🌐 Translate, and 📝 / 💬 (on its last part)
+          const captionId = aiState.enabled ? putCaption({ userId: entry.userId, chatId, text: caption, postId }) : null;
           const sent = await sendLongText(ctx.api, chatId, caption, {
             replyTo: result.firstMessageId,
-            lastKeyboard: captionId ? captionKeyboard(captionId) : null,
+            lastKeyboard: captionId ? captionKeyboard(captionId) : postId ? extrasKeyboard(postId, media) : null,
           });
           if (captionId) getCaption(captionId).messageId = sent.first.message_id;
         }
@@ -479,7 +704,7 @@ export function createBot() {
         replyTo: caption.messageId ?? ctx.callbackQuery.message?.message_id,
         lastKeyboard: kind === "t" ? null : new InlineKeyboard().text(say.anotherButton, `R:${id}:${arg}`),
       });
-      // tapped in a caption menu: back to the caption's two buttons. Tapped 🔁: only the newest take keeps one.
+      // tapped in a caption menu: back to the caption's buttons. Tapped 🔁: only the newest take keeps one.
       await ctx.editMessageReplyMarkup(kind === "R" ? undefined : { reply_markup: captionKeyboard(id) }).catch(() => {});
     } catch (err) {
       logAiProblem(err);
@@ -490,7 +715,44 @@ export function createBot() {
     }
   }));
 
-  // ⬇️ n under search results
+  // 📝 transcript (x:<post>:t) and 💬 vibe check (x:<post>:v)
+  bot.callbackQuery(/^x:([\w-]+):([tv])$/, background(async (ctx) => {
+    const [, id, kind] = ctx.match;
+    const post = getPostEntry(id);
+    if (!post) return void (await ctx.answerCallbackQuery({ text: say.expired() }));
+    if (post.userId !== ctx.from.id) return void (await ctx.answerCallbackQuery({ text: say.notYours() }));
+    if (kind === "t" ? !aiState.whisper : !aiState.enabled) return void (await ctx.answerCallbackQuery({ text: say.noAi() }));
+    const lock = `ai:${post.userId}`;
+    if (!tryLock(lock)) return void (await ctx.answerCallbackQuery({ text: say.aiThinking() }));
+    const at = ctx.callbackQuery.message?.message_id ?? post.messageId;
+    let stopTyping = () => {};
+    try {
+      if (!allowAi(post.userId)) return void (await ctx.answerCallbackQuery({ text: aiErrorLine("too_many"), show_alert: true }));
+      await ctx.answerCallbackQuery({ text: kind === "t" ? say.transcribing() : say.vibing() });
+      stopTyping = keepTyping(ctx.api, post.chatId, "typing");
+      if (kind === "t") {
+        const text = await transcriptFor(post.link, post.media);
+        await sendLongText(ctx.api, post.chatId, text ? `📝 ${text}` : say.noSpeech(), { replyTo: post.messageId ?? at });
+      } else {
+        const comments = await getCommentTexts(post.link);
+        if (!comments.length) return void (await ctx.api.sendMessage(post.chatId, say.noComments(), replyTo(at)));
+        const vibe = await vibeCheck(post.link, comments);
+        await ctx.api.sendMessage(post.chatId, `💬 ${vibe}`, replyTo(at));
+      }
+    } catch (err) {
+      if (err instanceof TooLongError) await ctx.api.sendMessage(post.chatId, say.tooLongToTranscribe(), replyTo(at)).catch(() => {});
+      else if (err instanceof ApiError) await ctx.api.sendMessage(post.chatId, `⚠️ ${friendlyError(err)}`, replyTo(at)).catch(() => {});
+      else {
+        logAiProblem(err);
+        await ctx.api.sendMessage(post.chatId, aiErrorLine(err?.code), replyTo(at)).catch(() => {});
+      }
+    } finally {
+      stopTyping();
+      unlock(lock);
+    }
+  }));
+
+  // ⬇️ n under search results or a creator's posts
   bot.callbackQuery(/^d:([\w-]+):(\d+)$/, background(async (ctx) => {
     const results = getResults(ctx.match[1]);
     const url = results?.urls[Number(ctx.match[2])];
@@ -500,16 +762,67 @@ export function createBot() {
     await lookup(ctx.api, { chatId: ctx.chat.id, userId: ctx.from.id, link: url });
   }));
 
-  // 🔎 Search for "…" (offered when the AI couldn't answer)
+  // 🔎 search "…" (offered when the AI couldn't answer)
   bot.callbackQuery(/^q:([\w-]+)$/, background(async (ctx) => {
     const q = getQuery(ctx.match[1]);
-    if (!q) return void (await ctx.answerCallbackQuery({ text: say.resultsExpired() }));
+    if (!q?.text) return void (await ctx.answerCallbackQuery({ text: say.resultsExpired() }));
     if (q.userId !== ctx.from.id) return void (await ctx.answerCallbackQuery({ text: say.notYours() }));
     await ctx.answerCallbackQuery();
     await ctx.editMessageReplyMarkup().catch(() => {});
     const intent = parseSearchIntent(q.text) ?? { query: q.text, platform: "all" };
     await runSearch(ctx.api, { chatId: ctx.chat.id, userId: ctx.from.id, ...intent });
   }));
+
+  // @handle on several platforms: pf:<id>:<platform>
+  bot.callbackQuery(/^pf:([\w-]+):(\w+)$/, background(async (ctx) => {
+    const q = getQuery(ctx.match[1]);
+    const profile = q?.profiles?.[ctx.match[2]];
+    if (!profile) return void (await ctx.answerCallbackQuery({ text: say.resultsExpired() }));
+    if (q.userId !== ctx.from.id) return void (await ctx.answerCallbackQuery({ text: say.notYours() }));
+    await ctx.answerCallbackQuery();
+    await sendProfileCard(ctx.api, { chatId: ctx.chat.id, userId: ctx.from.id, profile, target: { platform: profile.platform, user: q.handle } });
+  }));
+
+  // 📼 latest posts under a creator card
+  bot.callbackQuery(/^lp:([\w-]+)$/, background(async (ctx) => {
+    const q = getQuery(ctx.match[1]);
+    if (!q?.target) return void (await ctx.answerCallbackQuery({ text: say.resultsExpired() }));
+    if (q.userId !== ctx.from.id) return void (await ctx.answerCallbackQuery({ text: say.notYours() }));
+    await ctx.answerCallbackQuery();
+    const chatId = ctx.chat.id;
+    const status = await ctx.api.sendMessage(chatId, say.lookingUp());
+    try {
+      const posts = await getUserPosts(q.target);
+      if (!posts.length) return void (await safeEdit(ctx.api, chatId, status.message_id, say.noPosts()));
+      await showResults(ctx.api, { chatId, statusId: status.message_id, userId: ctx.from.id, heading: say.latest(q.who), posts });
+    } catch (err) {
+      if (!(err instanceof ApiError)) console.error("latest posts failed:", err);
+      await safeEdit(ctx.api, chatId, status.message_id, `⚠️ ${friendlyError(err)}`);
+    }
+  }));
+
+  // /me: me:a:<king|queen|boss|name> sets how Jackson addresses you, me:t:<kind> flips a daily message
+  bot.callbackQuery(/^me:([at]):(\w+)$/, async (ctx) => {
+    const [, what, value] = ctx.match;
+    const u = updateUser(ctx.from.id, (x) => {
+      if (what === "a") x.address = value === "name" ? null : value;
+      else if (DAILY_KINDS.includes(value)) x.daily[value] = !x.daily[value];
+    });
+    if (!u) return ctx.answerCallbackQuery();
+    await ctx.answerCallbackQuery({ text: what === "a" ? say.addressSet(u.address) : `${DAILY_LABEL[value]}: ${u.daily[value] ? "on" : "off"}` });
+    await ctx.editMessageText(say.settings(u), { parse_mode: "HTML", reply_markup: settingsKeyboard(u) }).catch(() => {});
+  });
+
+  // 🔕 under a daily message: mute:<kind>
+  bot.callbackQuery(/^mute:(\w+)$/, async (ctx) => {
+    const kind = ctx.match[1];
+    if (!DAILY_KINDS.includes(kind)) return ctx.answerCallbackQuery();
+    updateUser(ctx.from.id, (x) => {
+      x.daily[kind] = false;
+    });
+    await ctx.answerCallbackQuery({ text: say.muted(DAILY_LABEL[kind]) });
+    await ctx.editMessageReplyMarkup().catch(() => {});
+  });
 
   bot.on("callback_query:data", (ctx) => ctx.answerCallbackQuery());
 

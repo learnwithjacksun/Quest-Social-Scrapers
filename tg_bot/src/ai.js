@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { basename } from "node:path";
 import { config } from "./config.js";
-import { chatInstructions, rewriteInstructions, translateInstructions } from "./persona.js";
+import { chatInstructions, dailyBatchInstructions, rewriteInstructions, translateInstructions, VIBE_INSTRUCTIONS } from "./persona.js";
 
 /**
  * The AI behind Jackson: a chain of providers, tried in order until one answers.
@@ -20,6 +22,8 @@ export const aiState = {
   enabled: false,
   /** The chain, e.g. ["groq:openai/gpt-oss-120b", "groq:llama-3.3-70b-versatile", "gemini:gemini-flash-latest"]. */
   chain: [],
+  /** Groq Whisper model for voice notes and transcripts, or null. */
+  whisper: null,
   /** Set when a Gemini model refuses thinkingConfig, so it isn't sent again. */
   noThinkingConfig: false,
 };
@@ -35,7 +39,7 @@ export class AiError extends Error {
 // ---- usage ------------------------------------------------------------------------------------
 
 const today = () => new Date().toISOString().slice(0, 10);
-const fresh = () => ({ day: today(), calls: 0, cached: 0, fallbacks: 0, inputTokens: 0, outputTokens: 0, byProvider: {} });
+const fresh = () => ({ day: today(), calls: 0, cached: 0, fallbacks: 0, inputTokens: 0, outputTokens: 0, byProvider: {}, transcriptions: 0, audioSeconds: 0 });
 let usage = fresh();
 
 function rollDay() {
@@ -276,9 +280,9 @@ const SEARCH_TOOL = {
  * Jackson's answer to the conversation so far (history ends with the user's message).
  * Returns { text } or, when the person asked to find posts, { search: { query, platform } }.
  */
-export async function reply(history, firstName) {
+export async function reply(history, firstName, address = null) {
   const { text, functionCall } = await generate({
-    system: chatInstructions(firstName),
+    system: chatInstructions(firstName, address),
     turns: history,
     temperature: 1,
     maxOutputTokens: 1024,
@@ -291,6 +295,91 @@ export async function reply(history, firstName) {
   }
   if (!text) throw new AiError("empty", "Only a function call without usable arguments");
   return { text: plain(text) };
+}
+
+// ---- voice: Groq Whisper ----------------------------------------------------------------------
+
+/** Groq takes up to 25 MB per file on the free tier. */
+export const WHISPER_MAX_BYTES = 25 * 1024 * 1024;
+
+/**
+ * Speech in an audio file, as text ("" when nobody speaks). Uses Groq Whisper; not part of the
+ * chat chain (Gemini can't stand in), but it counts toward the daily limit.
+ */
+export async function transcribe(path) {
+  rollDay();
+  if (!aiState.whisper) throw new AiError("failed", "No Whisper model (needs GROQ_API_KEY)");
+  if (usage.calls >= config.aiDailyLimit) throw new AiError("daily_limit", "Daily AI limit reached");
+  const form = new FormData();
+  form.append("file", new Blob([await readFile(path)]), basename(path));
+  form.append("model", aiState.whisper);
+  form.append("response_format", "verbose_json");
+  form.append("temperature", "0");
+  usage.calls += 1;
+  usage.transcriptions += 1;
+  let res;
+  try {
+    res = await fetch(`${config.groqBaseUrl}/audio/transcriptions`, {
+      method: "POST",
+      headers: groqHeaders(),
+      body: form,
+      signal: AbortSignal.timeout(120_000),
+    });
+  } catch (err) {
+    throw new AiError("network", `Whisper unreachable: ${err?.message ?? err}`);
+  }
+  const json = await res.json().catch(() => null);
+  if (!res.ok) {
+    const message = json?.error?.message ?? `Whisper answered ${res.status}`;
+    throw new AiError(res.status === 429 ? "rate_limited" : res.status === 413 ? "too_big" : "failed", message);
+  }
+  usage.audioSeconds += Math.round(json?.duration ?? 0);
+  return String(json?.text ?? "").trim();
+}
+
+// ---- 💬 vibe check -----------------------------------------------------------------------------
+
+/** Two nonchalant lines on what the comments say. comments: plain strings. Cached per post. */
+export function vibeCheck(postKey, comments) {
+  const body = comments
+    .map((c) => c.replace(/\s+/g, " ").trim().slice(0, 300))
+    .filter(Boolean)
+    .slice(0, 40)
+    .join("\n");
+  return cached(`v:${hash(postKey)}`, false, async () => {
+    const { text } = await generate({ system: VIBE_INSTRUCTIONS, turns: [{ role: "user", text: `<comments>\n${body}\n</comments>` }], temperature: 0.9, maxOutputTokens: 300 });
+    if (!text) throw new AiError("empty", "No text");
+    return plain(text);
+  });
+}
+
+// ---- daily lines ------------------------------------------------------------------------------
+
+/**
+ * ~12 fresh lines of one kind (morning | night | nudge) in Jackson's voice, once per day per kind:
+ * a handful of AI calls a day in total, not one per user. Null when the AI can't (use the fallback).
+ */
+const dailyBatches = new Map();
+const dailyFailedAt = new Map(); // kind -> when it last failed: wait 30 min before asking again
+export async function dailyLines(kind) {
+  const key = `${kind}:${today()}`;
+  if (dailyBatches.has(key)) return dailyBatches.get(key);
+  if (!aiState.enabled || Date.now() - (dailyFailedAt.get(kind) ?? 0) < 30 * 60 * 1000) return null;
+  try {
+    const { text } = await generate({ system: dailyBatchInstructions(kind), turns: [{ role: "user", text: `${kind} lines, please.` }], temperature: 1.1, maxOutputTokens: 800 });
+    const lines = plain(text)
+      .split(/\r?\n/)
+      .map((l) => l.replace(/^[\s•\-\d.)"']+|["']+$/g, "").trim())
+      .filter((l) => l.length >= 3 && l.length <= 120);
+    const result = lines.length >= 3 ? lines : null;
+    for (const k of dailyBatches.keys()) if (!k.endsWith(today())) dailyBatches.delete(k);
+    dailyBatches.set(key, result);
+    return result;
+  } catch (err) {
+    console.warn(`daily ${kind} lines: ${err.message}`);
+    dailyFailedAt.set(kind, Date.now());
+    return null;
+  }
 }
 
 // ---- startup ----------------------------------------------------------------------------------
@@ -307,8 +396,10 @@ export async function verifyAi() {
   if (config.groqKey) {
     const wanted = [...new Set([config.groqModel, ...GROQ_PREFERENCE].filter(Boolean))];
     let models = wanted.slice(0, 2);
+    aiState.whisper = null;
     try {
       const available = await groqModels();
+      aiState.whisper = [config.whisperModel, "whisper-large-v3-turbo", "whisper-large-v3"].find((m) => m && available.has(m)) ?? null;
       models = wanted.filter((m) => available.has(m)).slice(0, 2);
       if (config.groqModel && !available.has(config.groqModel)) console.warn(`Groq has no model "${config.groqModel}" for this key; using ${models.join(", ") || "none"}.`);
       if (!models.length) console.error("Groq: none of the preferred models is available to this key. Set GROQ_MODEL (see https://console.groq.com/docs/models).");
@@ -316,7 +407,10 @@ export async function verifyAi() {
       if (err.code === "bad_key") {
         console.error(`Groq refused the key (${err.message}). Check GROQ_API_KEY.`);
         models = [];
-      } else console.warn(`Could not ask Groq for its models (${err.message}); using ${models.join(", ")} unchecked.`);
+      } else {
+        console.warn(`Could not ask Groq for its models (${err.message}); using ${models.join(", ")} unchecked.`);
+        aiState.whisper = config.whisperModel || "whisper-large-v3-turbo";
+      }
     }
     for (const m of models) providers.push({ name: `groq:${m}`, run: (r) => groqGenerate(m, r) });
   }

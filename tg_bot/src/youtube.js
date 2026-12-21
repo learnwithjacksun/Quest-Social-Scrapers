@@ -1,10 +1,10 @@
-import { spawn } from "node:child_process";
 import { stat } from "node:fs/promises";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ApiError, downloadUrlToFile, TooBigError } from "./api.js";
 import { config } from "./config.js";
+import { ensureFfmpeg, runFfmpeg } from "./ffmpeg.js";
 
 /**
  * YouTube backup: RapidAPI "YouTube Media Downloader" (DataFanatic), used only when the scraper
@@ -16,17 +16,8 @@ import { config } from "./config.js";
  * the googlevideo links download from other machines too. The free plan has 100 requests.
  */
 
-let ffmpegReady = null;
-
-/** Whether ffmpeg runs here (checked once). Without it the backup can't join video and audio. */
-export function hasFfmpeg() {
-  ffmpegReady ??= new Promise((resolve) => {
-    const p = spawn(config.ffmpegPath, ["-version"], { stdio: "ignore" });
-    p.on("error", () => resolve(false));
-    p.on("exit", (code) => resolve(code === 0));
-  });
-  return ffmpegReady;
-}
+/** Whether a working ffmpeg is available (see ffmpeg.js: found or downloaded once). */
+export const hasFfmpeg = async () => Boolean(await ensureFfmpeg());
 
 export const backupEnabled = () => Boolean(config.rapidApiKey);
 
@@ -154,18 +145,6 @@ export async function backupMedia(link) {
     throw new ApiError("not_supported", ffmpeg ? "YouTube backup found no mp4 format" : "YouTube backup needs ffmpeg to join video and audio (not installed)");
   }
   return manifest;
-}
-
-function runFfmpeg(args) {
-  return new Promise((resolve, reject) => {
-    const p = spawn(config.ffmpegPath, args, { stdio: ["ignore", "ignore", "pipe"] });
-    let err = "";
-    p.stderr.on("data", (d) => {
-      err = (err + d).slice(-2000);
-    });
-    p.on("error", reject);
-    p.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`ffmpeg exited ${code}: ${err.trim().split("\n").at(-1)}`))));
-  });
 }
 
 /**

@@ -79,8 +79,11 @@ const videoExtras = (item) => ({
 });
 
 /** Sends one file the natural way; as a document when Telegram refuses that (big photo, odd format). */
-async function sendOne(api, chatId, f, replyTo) {
-  const reply = replyTo ? { reply_parameters: { message_id: replyTo, allow_sending_without_reply: true } } : {};
+async function sendOne(api, chatId, f, replyTo, keyboard = null) {
+  const reply = {
+    ...(replyTo ? { reply_parameters: { message_id: replyTo, allow_sending_without_reply: true } } : {}),
+    ...(keyboard ? { reply_markup: keyboard } : {}),
+  };
   const input = () => new InputFile(f.path, f.name);
   try {
     if (f.item.kind === "video") return await api.sendVideo(chatId, input(), { ...videoExtras(f.item), ...reply });
@@ -95,8 +98,8 @@ async function sendOne(api, chatId, f, replyTo) {
 const isBadRequest = (err) => err?.error_code === 400 || err?.error_code === 413;
 
 /** Sends up to 10 files as an album. Audio can't share an album with photos and videos. */
-async function sendAlbum(api, chatId, files, replyTo) {
-  if (files.length === 1) return [await sendOne(api, chatId, files[0], replyTo)];
+async function sendAlbum(api, chatId, files, replyTo, keyboard = null) {
+  if (files.length === 1) return [await sendOne(api, chatId, files[0], replyTo, keyboard)];
   const group = files.map((f) => {
     const media = new InputFile(f.path, f.name);
     if (f.item.kind === "video") return { type: "video", media, ...videoExtras(f.item) };
@@ -130,7 +133,8 @@ export function albums(items) {
  * Sends every item of the post. Files that don't fit even at the smallest quality become a link.
  * Returns { firstMessageId, sentFiles, links } so the caption can go below the media.
  */
-export async function sendPost({ api, chatId, link, media, maxBytes, replyTo, onProgress }) {
+export async function sendPost({ api, chatId, link, media, maxBytes, replyTo, onProgress, keyboard = null }) {
+  // keyboard: buttons for the media message itself; only possible when the post is one file (albums can't carry any)
   const items = (media.items ?? []).filter((it) => ["video", "image", "audio"].includes(it.kind));
   let firstMessageId = null;
   let sentFiles = 0;
@@ -149,7 +153,7 @@ export async function sendPost({ api, chatId, link, media, maxBytes, replyTo, on
       }
       if (files.length) {
         await onProgress?.(done, items.length, "uploading");
-        const sent = await sendAlbum(api, chatId, files, replyTo);
+        const sent = await sendAlbum(api, chatId, files, replyTo, items.length === 1 ? keyboard : null);
         firstMessageId ??= sent[0]?.message_id ?? null;
         sentFiles += files.length;
       }
@@ -169,5 +173,26 @@ export async function sendPost({ api, chatId, link, media, maxBytes, replyTo, on
     );
     firstMessageId ??= msg.message_id;
   }
-  return { firstMessageId, sentFiles, links };
+  return { firstMessageId, sentFiles, links, keyboardAttached: Boolean(keyboard && items.length === 1 && sentFiles === 1) };
+}
+
+/** 🎵 The post's sound track as an MP3, through the gateway (item=audio). Returns the sent message. */
+export async function sendAudioTrack({ api, chatId, link, media, maxBytes, replyTo }) {
+  const file = await downloadToFile({
+    link,
+    item: "audio",
+    format: "mp3",
+    maxBytes,
+    fallbackName: `${media.platform}-${media.post?.id || "post"}.mp3`,
+  });
+  try {
+    const title = (media.post?.title ?? "").replace(/\s+/g, " ").trim().slice(0, 60) || `${media.platform} audio`;
+    return await api.sendAudio(chatId, new InputFile(file.path, file.name), {
+      title,
+      ...(media.post?.author ? { performer: `@${media.post.author}` } : {}),
+      ...(replyTo ? { reply_parameters: { message_id: replyTo, allow_sending_without_reply: true } } : {}),
+    });
+  } finally {
+    await file.cleanup();
+  }
 }

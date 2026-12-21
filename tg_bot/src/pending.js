@@ -74,9 +74,9 @@ export function getCaption(id) {
   return c;
 }
 
-/** Each person's recent chat with Jackson. Forgotten after 30 idle minutes; the last 10 turns are kept. */
-const HISTORY_IDLE_MS = 30 * 60 * 1000;
-const HISTORY_TURNS = 10; // every turn is re-sent with each message, so fewer turns = fewer tokens
+/** Each person's recent chat with Jackson. Forgotten after 24 idle hours (and on restart); the last 20 turns are kept. */
+const HISTORY_IDLE_MS = 24 * 60 * 60 * 1000;
+const HISTORY_TURNS = 20; // every turn is re-sent with each message: longer memory, a few more tokens
 const histories = new Map();
 
 export function getHistory(userId) {
@@ -145,4 +145,25 @@ export function getQuery(id) {
   const q = queries.get(id);
   if (!q || Date.now() - q.createdAt > RESULTS_TTL_MS) return null;
   return q;
+}
+
+/** Downloaded posts that carry 📝 Transcript / 💬 Vibe check buttons. Kept 6 hours. */
+const POST_TTL_MS = 6 * 60 * 60 * 1000;
+const posts = new Map();
+
+export function putPost(entry) {
+  const now = Date.now();
+  for (const [id, p] of posts) {
+    if (now - p.createdAt > POST_TTL_MS || posts.size >= 2000) posts.delete(id);
+    else break;
+  }
+  const id = randomBytes(6).toString("base64url");
+  posts.set(id, { ...entry, createdAt: now });
+  return id;
+}
+
+export function getPostEntry(id) {
+  const p = posts.get(id);
+  if (!p || Date.now() - p.createdAt > POST_TTL_MS) return null;
+  return p;
 }
