@@ -89,25 +89,115 @@ export async function getCommentTexts(link) {
   return (body.items ?? []).map((c) => c.text).filter((t) => typeof t === "string" && t.trim());
 }
 
+// ---- search -----------------------------------------------------------------------------------
+
 /**
- * Posts matching a keyword. platform: tiktok | youtube | instagram | threads | all.
- * Returns up to `limit` posts, taking turns between platforms so one doesn't crowd out the rest.
+ * TikTok refuses keyword video search from the deployed scraper (it needs residential exits,
+ * TIKTOK_PROXY), but hashtag videos, people search, trending and profiles still answer. So when
+ * keyword search fails or comes back empty, TikTok is searched by hashtag instead:
+ * "funny cats" -> #funnycats, then the longest word (#funny). Same trick as Rello's hashtag tab.
  */
-export async function searchPosts(platform, query, limit = 8) {
-  // platform: one, "all", or a comma list ("youtube,instagram,threads")
-  const body = await getJson("/v1/search", { platform, q: query });
-  const lists = body.results
-    ? body.results.filter((r) => r.ok).map((r) => r.data?.items ?? [])
-    : [body.items ?? []];
-  if (body.results && !lists.length) {
-    const first = body.results.find((r) => r.error)?.error;
-    if (first) throw new ApiError(first.code, first.message);
+
+/** A raw TikTok video (from /v1/tiktok/hashtags/videos) in the unified Post shape the bot lists. */
+function tiktokVideoPost(v) {
+  if (!v?.link) return null;
+  return {
+    platform: "tiktok",
+    url: v.link,
+    title: null,
+    text: v.description ?? null,
+    author: { username: v.author?.username ?? null },
+    stats: { views: v.stats?.play_count ?? null, likes: v.stats?.like_count ?? null },
+  };
+}
+
+const STOP = new Set(["the", "and", "for", "with", "from", "that", "this", "some", "videos", "video", "about"]);
+
+/** Hashtags to try for a query: its own #tags, else the words joined, then the longest word. */
+export function hashtagsFor(query) {
+  const own = [...String(query).matchAll(/#([\p{L}\p{N}_]+)/gu)].map((m) => m[1].toLowerCase());
+  if (own.length) return [...new Set(own)].slice(0, 3);
+  const words = String(query)
+    .toLowerCase()
+    .normalize("NFKC")
+    .split(/\s+/)
+    .map((w) => w.replace(/[^\p{L}\p{N}_]/gu, ""))
+    .filter(Boolean);
+  const joined = words.join("");
+  const longest = words.filter((w) => w.length >= 3 && !STOP.has(w)).sort((a, b) => b.length - a.length)[0];
+  return [...new Set([joined, longest].filter((t) => t && t.length >= 2 && t.length <= 60))];
+}
+
+/** TikTok videos for a query via hashtags. Returns { posts, tag } (posts may be empty). */
+export async function tiktokByHashtag(query, limit = 8) {
+  for (const tag of hashtagsFor(query)) {
+    try {
+      const body = await getJson("/v1/tiktok/hashtags/videos", { hashtag: tag });
+      const posts = (body.videos ?? []).map(tiktokVideoPost).filter(Boolean).slice(0, limit);
+      if (posts.length) return { posts, tag };
+    } catch (err) {
+      if (err instanceof ApiError && err.code === "unauthorized") throw err;
+      // that tag doesn't exist or failed: try the next
+    }
   }
+  return { posts: [], tag: null };
+}
+
+/** Takes turns between lists so one platform doesn't crowd out the rest. */
+function interleave(lists, limit) {
   const posts = [];
   for (let i = 0; posts.length < limit && lists.some((l) => i < l.length); i++) {
     for (const list of lists) if (list[i]?.url && posts.length < limit) posts.push(list[i]);
   }
   return posts;
+}
+
+/**
+ * Posts matching a keyword. platform: one, "all", or a comma list ("youtube,instagram,threads").
+ * Returns up to `limit` posts; `posts.viaHashtag` is set when TikTok was searched by hashtag.
+ * Throws ApiError when nothing could be searched.
+ */
+export async function searchPosts(platform, query, limit = 8) {
+  if (platform === "tiktok") {
+    let posts = [];
+    let failure = null;
+    try {
+      posts = await searchUnified("tiktok", query, limit);
+    } catch (err) {
+      if (!(err instanceof ApiError) || err.code === "unauthorized") throw err;
+      failure = err;
+    }
+    if (posts.length) return posts;
+    const byTag = await tiktokByHashtag(query, limit);
+    if (byTag.posts.length) return Object.assign(byTag.posts, { viaHashtag: byTag.tag });
+    if (failure) throw failure;
+    return [];
+  }
+
+  const body = await getJson("/v1/search", { platform, q: query });
+  const results = body.results ?? [{ platform, ok: true, data: body }];
+  const lists = results.filter((r) => r.ok).map((r) => r.data?.items ?? []);
+  // TikTok was asked but refused: its hashtag videos stand in
+  let viaHashtag = null;
+  const tiktokFailed = results.some((r) => r.platform === "tiktok" && !r.ok);
+  if (tiktokFailed) {
+    const byTag = await tiktokByHashtag(query, limit).catch(() => ({ posts: [], tag: null }));
+    if (byTag.posts.length) {
+      lists.unshift(byTag.posts);
+      viaHashtag = byTag.tag;
+    }
+  }
+  if (!lists.length) {
+    const first = results.find((r) => r.error)?.error;
+    if (first) throw new ApiError(first.code, first.message);
+  }
+  const posts = interleave(lists, limit);
+  return viaHashtag ? Object.assign(posts, { viaHashtag }) : posts;
+}
+
+async function searchUnified(platform, query, limit) {
+  const body = await getJson("/v1/search", { platform, q: query });
+  return interleave([body.items ?? []], limit);
 }
 
 function fileNameFrom(res, fallback) {

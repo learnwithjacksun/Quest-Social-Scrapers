@@ -25,10 +25,10 @@ import {
   tryLock,
   unlock,
 } from "./pending.js";
-import { ADMIN_HELP, adminCommands, aiErrorLine, errorLine, escapeHtml, help, LANGS, languageName, say, STYLES, welcome } from "./persona.js";
+import { ADMIN_HELP, adminCommands, aiErrorLine, errorLine, escapeHtml, help, LANGS, languageName, say, startAgain, startHello, STYLES, welcome } from "./persona.js";
 import { schedulerState } from "./scheduler.js";
 import { sendAudioTrack, sendPost } from "./send.js";
-import { DAILY_KINDS, getUser, touch, updateUser, userCount } from "./store.js";
+import { callName, DAILY_KINDS, getUser, touch, updateUser, userCount } from "./store.js";
 import { TooLongError, transcriptFor } from "./transcript.js";
 import { backupEnabled, backupMedia, hasFfmpeg, youtubeId } from "./youtube.js";
 
@@ -261,6 +261,7 @@ async function runSearch(api, { chatId, userId, query, platform }) {
       await safeEdit(api, chatId, status.message_id, say.noResults(query));
       return;
     }
+    if (posts.viaHashtag) heading = `${say.viaHashtag(posts.viaHashtag)}\n${heading}`;
     await showResults(api, { chatId, statusId: status.message_id, userId, heading, posts });
   } catch (err) {
     if (!(err instanceof ApiError)) console.error("search failed:", err);
@@ -453,9 +454,17 @@ const ADDRESSES = [
   ["", "🙂 My name"],
 ];
 
+/** The "what do I call you?" buttons. "My name" shows their actual first name. */
+function addressRow(kb, u, marked) {
+  for (const [value, label] of ADDRESSES) {
+    const text = value === "" && u.firstName ? `🙂 ${u.firstName}` : label;
+    kb.text(`${marked && (u.address ?? "") === value ? "• " : ""}${text}`, `me:a:${value || "name"}`);
+  }
+  return kb;
+}
+
 function settingsKeyboard(u) {
-  const kb = new InlineKeyboard();
-  for (const [value, label] of ADDRESSES) kb.text(`${(u.address ?? "") === value ? "• " : ""}${label}`, `me:a:${value || "name"}`);
+  const kb = addressRow(new InlineKeyboard(), u, u.addressChosen);
   kb.row();
   DAILY_KINDS.forEach((k, i) => {
     kb.text(`${u.daily?.[k] ? "✅" : "⬜️"} ${DAILY_LABEL[k]}`, `me:t:${k}`);
@@ -492,7 +501,14 @@ export function createBot() {
   const isAdmin = (ctx) => Boolean(ctx.from && config.adminUserIds.has(ctx.from.id));
 
   bot.command("start", async (ctx) => {
-    await ctx.reply(welcome(ctx.from?.first_name, { ai: aiState.enabled }), { parse_mode: "HTML" });
+    const u = ctx.chat?.type === "private" ? getUser(ctx.from.id) : null;
+    // first: "what do I call you?" (unless they already picked), then the rundown
+    if (u && !u.addressChosen) {
+      await ctx.reply(startHello(ctx.from.first_name), { parse_mode: "HTML", reply_markup: addressRow(new InlineKeyboard(), u, false) });
+    } else {
+      await ctx.reply(u ? startAgain(callName(u)) : startHello(ctx.from?.first_name).split("\n")[0], { parse_mode: "HTML" });
+    }
+    await ctx.reply(welcome({ ai: aiState.enabled }), { parse_mode: "HTML" });
     // an admin pressing Start for the first time gets their admin menu right away
     if (isAdmin(ctx) && ctx.chat?.type === "private") {
       await ctx.api.setMyCommands(adminCommands({ ai: aiState.enabled }), { scope: { type: "chat", chat_id: ctx.chat.id } }).catch(() => {});
@@ -805,12 +821,18 @@ export function createBot() {
   bot.callbackQuery(/^me:([at]):(\w+)$/, async (ctx) => {
     const [, what, value] = ctx.match;
     const u = updateUser(ctx.from.id, (x) => {
-      if (what === "a") x.address = value === "name" ? null : value;
+      if (what === "a") {
+        x.address = value === "name" ? null : value;
+        x.addressChosen = true;
+      }
       else if (DAILY_KINDS.includes(value)) x.daily[value] = !x.daily[value];
     });
     if (!u) return ctx.answerCallbackQuery();
     await ctx.answerCallbackQuery({ text: what === "a" ? say.addressSet(u.address) : `${DAILY_LABEL[value]}: ${u.daily[value] ? "on" : "off"}` });
-    await ctx.editMessageText(say.settings(u), { parse_mode: "HTML", reply_markup: settingsKeyboard(u) }).catch(() => {});
+    // answered from /start's question: confirm, and show the rest of the settings right there
+    const fromStart = what === "a" && !/settings/i.test(ctx.callbackQuery.message?.text ?? "");
+    const text = fromStart ? say.addressQuestionDone(u.address) : say.settings(u);
+    await ctx.editMessageText(text, { parse_mode: "HTML", reply_markup: settingsKeyboard(u) }).catch(() => {});
   });
 
   // 🔕 under a daily message: mute:<kind>

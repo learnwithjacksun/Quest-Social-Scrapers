@@ -3,7 +3,7 @@
 A Telegram bot that downloads TikTok, YouTube, Instagram, Threads and X posts through the
 scraper API gateway (`../api`). Plain JavaScript (ES modules), Node 22.9+, grammY.
 
-Jackson is nonchalant and a bit lazy, but he gets it done. Every line he says, and the
+Jackson is nonchalant, lazy and dry, but he always delivers. Capitals are the only formal thing about him. Every line he says, and the
 instructions that give the AI his character, live in `src/persona.js`.
 
 ## What it does
@@ -103,9 +103,13 @@ The bot needs an always-on process, with no public URL. It uses long polling.
 - **Host settings:** put the variables in the host's settings, not an uploaded `.env`.
 - **Docker:** the Dockerfile here includes ffmpeg, but the bot doesn't need it to.
 
-**TikTok search** needs the scraper itself to have residential proxies (`TIKTOK_PROXY` in the
-TikTok scraper's environment). Without them TikTok refuses search from a datacenter, and
-Jackson falls back to the other platforms.
+**TikTok search.** TikTok refuses keyword video search from the deployed scraper (it needs
+residential proxies, `TIKTOK_PROXY` in the TikTok scraper's environment). Hashtag videos,
+people search, trending, profiles and creators' posts still work, which is why Rello's TikTok
+tabs work. So Jackson searches TikTok by hashtag when keyword search fails: "funny cats"
+becomes #funnycats, then #funny. Mixed searches get TikTok's hashtag videos too. If
+hashtags find nothing either, he searches the other platforms. With `TIKTOK_PROXY` set on the
+scraper, keyword search comes back on its own.
 
 ## Files
 

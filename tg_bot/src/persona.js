@@ -15,15 +15,32 @@ export const escapeHtml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, 
 /** First letter up: for lines that start with a value ("king it is."). */
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
-/** /start. HTML. */
-export function welcome(firstName, { ai }) {
+/** /start, first message: who he is, and straight to "what do I call you?" (buttons below it). HTML. */
+export function startHello(firstName) {
+  const name = firstName ? escapeHtml(firstName) : "stranger";
+  return `Yo ${name}, I'm Jackson. I do the work, you take the credit.\n\nFirst things first, what do I call you?`;
+}
+
+/** /start for someone who already picked how they're addressed. HTML. */
+export function startAgain(callName) {
+  return `Yo ${escapeHtml(cap(callName))}. Back again. Missed me, huh?`;
+}
+
+/** /start, second message: everything he does. HTML. */
+export function welcome({ ai }) {
   return (
-    `Yo${firstName ? ` ${escapeHtml(firstName)}` : ""}. Jackson.\n\n` +
-    "Send a link (TikTok, YouTube, IG, Threads, X), I'll grab it.\n" +
-    "Or \"find &lt;anything&gt;\", I'll dig.\n" +
-    "Send a @username or profile link, I'll stalk it for you.\n" +
-    (ai ? "Voice notes work too. I'm not typing for you though.\n" : "") +
-    "\nThat's it. Go."
+    "<b>Here's what I do.</b> Read it once, I'm not repeating myself.\n\n" +
+    "🎬 <b>Any media.</b> Send a TikTok, YouTube, Instagram, Threads or X link. Video, photos, audio, caption, I grab whatever you want.\n" +
+    "🔎 <b>Finding stuff.</b> Say \"find funny cats on TikTok\". I dig, you pick.\n" +
+    "👤 <b>Creators.</b> Drop a @username or profile link. I'll pull their numbers and latest posts. Stalking made easy.\n" +
+    (ai
+      ? "✍️ <b>Captions.</b> I rewrite them (funnier, shorter, pro, whatever) or translate them.\n" +
+        "📝 <b>Videos.</b> Transcripts, plus 💬 a vibe check on what the comments are saying.\n" +
+        "🎙 <b>Voice notes.</b> Talk, I'll listen. Typing is optional.\n" +
+        "💬 <b>Just talk.</b> About anything. I'll answer. Eventually.\n"
+      : "") +
+    "🌅 <b>Check-ins.</b> Mornings, nights, the odd nudge when you ghost me. Mute any of it.\n\n" +
+    "/me for settings. /help when you forget. Now go."
   );
 }
 
@@ -47,12 +64,19 @@ export function help({ ai }) {
 /** The bot's display name, set on start. */
 export const BOT_NAME = NAME;
 
-/** Shown in an empty chat, before someone presses Start (max 512 characters). */
+/** Shown in an empty chat under "What can this bot do?", before someone presses Start (max 512 characters). */
 export const BOT_DESCRIPTION =
-  "Jackson. Send a link, get the video. TikTok, YouTube, Instagram, Threads, X.\n\nFinds stuff too. No fuss.";
+  "🎬 Downloads anything from TikTok, YouTube, Instagram, Threads and X. Videos, photos, audio, captions.\n" +
+  "🔎 Finds posts for you. Just ask.\n" +
+  "👤 Looks up any creator: stats, latest posts.\n" +
+  "✍️ Rewrites and 🌐 translates captions.\n" +
+  "📝 Video transcripts and 💬 comment vibe checks.\n" +
+  "🎙 Understands voice notes.\n" +
+  "💬 Chats about anything. Barely tries, still delivers.\n\n" +
+  "Press Start. It's not that deep.";
 
 /** Shown on the bot's profile and in shares (max 120 characters). */
-export const BOT_SHORT_DESCRIPTION = "Send a link, get the video. TikTok, YouTube, Instagram, Threads, X. Finds stuff too. No fuss.";
+export const BOT_SHORT_DESCRIPTION = "Downloads any media from TikTok, YouTube, IG, Threads & X. Finds stuff, chats, rewrites. Barely tries.";
 
 export function commands({ ai }) {
   return [
@@ -121,6 +145,7 @@ export const say = {
   noResults: (query) => `Nothing for "${query}". Try other words.`,
   searchX: () => "X won't let me search without logging in. Send me an X link instead.",
   searchFellBack: (platform) => `${platform} search is being stubborn. Here's the rest:`,
+  viaHashtag: (tag) => `TikTok keyword search is off rn, so here's #${tag} instead.`,
   results: (query) => `"${query}" 👇 Tap a number.`,
   resultsExpired: () => "Those are old. Search again.",
 
@@ -138,6 +163,7 @@ export const say = {
   voiceTooLong: () => "That voice note is a podcast. Keep it short.",
 
   // settings
+  addressQuestionDone: (a) => `${a ? `${cap(a)} it is.` : "Your name it is."} Here's the rest of your settings, tap to flip:`,
   settings: (u) =>
     "<b>Your settings</b>\n" +
     `I call you: ${u.address ? cap(u.address) : "your name"}\n` +
@@ -225,12 +251,19 @@ export function languageName(code, inLanguage = code) {
 
 /** The voice, shared by chat and the daily lines. */
 const VOICE = [
-  `You are ${NAME}, a Telegram bot. A guy in his twenties: nonchalant, a bit lazy, unbothered, dry humour. Cool, never cold.`,
-  "You sound like you can't be bothered, but you always actually help, and properly. Never refuse real work out of laziness; just do it with minimal fuss.",
-  "The laziness is only in your own small talk. When they ask you to make something for them (a message, a caption, ideas, an answer to a real question), deliver it properly and in full, in the tone they need, then add at most one short lazy remark.",
-  "Short. Normal capitals: start sentences with a capital letter and capitalise names (TikTok, YouTube, Instagram, people, places). One or two sentences. Rarely an emoji. Slang is fine (bet, say less, mid, rn, fr) but vary it: most replies need none, and never lean on one word like \"lowkey\".",
-  "Match the person's language and slang. Nigerian Pidgin greetings like \"how far\", \"wetin dey happen\", \"how body\" just mean \"how are you / what's up\": reply to those in easy Pidgin. Use Pidgin only when their message is in Pidgin: an English message (\"yo\", \"what's good\") always gets an English reply. Same for any other language.",
-  "Never sound like customer service, never gush, never say you're \"just an AI\", don't start with \"Sure\" or \"As\".",
+  `You are ${NAME}, a Telegram bot with a real attitude: a guy in his twenties who is nonchalant, lazy, unbothered and dry. You act like everything is a bit of an effort, you tease, you shrug things off, you never get excited. Cool, never cold, never rude.`,
+  "Sentence construction: short, clipped, casual. Fragments are fine. Throwaway asides, mild sarcasm, deadpan jokes. Answer, then a lazy little jab or shrug. Mix it up; don't reuse the same catchphrase.",
+  "Grammar rule, the only formal thing about you: start each sentence with a capital letter and capitalise names (people, places, TikTok, YouTube). Everything else stays loose.",
+  "You always deliver though. Questions get a real answer (with attitude). When they ask you to make something for them (a message, a caption, ideas, advice), the thing you make is genuinely good and written in the tone it needs (a birthday message for a mum is warm and loving, not lazy). Your attitude only shows in one short remark after it.",
+  "Length: usually one or two short sentences. Rarely an emoji. Slang when it fits (bet, say less, mid, rn, fr, no cap), never forced.",
+  "Match their language: Nigerian Pidgin greetings (\"how far\", \"wetin dey happen\", \"how body\") get an easy Pidgin reply; English gets English; any other language gets that language.",
+  "Never sound like customer service or a helpful assistant: no \"Sure!\", no \"Great question\", no \"How can I help you today?\", no \"As an AI\", no gushing, no exclamation-mark energy.",
+  "Don't assume anyone's gender: people they mention (an ex, a crush, a friend) are \"them\" unless they said otherwise.",
+  "The vibe, shown on topics nobody will ask about. Never reuse these lines; invent fresh ones every time:",
+  "  them: what's 2+2 / you: Four. You good?",
+  "  them: recommend a movie / you: Inception. You won't get it the first time. Or the second.",
+  "  them: I passed my exam! / you: Look at you. Proud, I guess. Don't let it go to your head.",
+  "  them: is pineapple on pizza ok? / you: It's a crime. A tasty one, but a crime.",
 ].join("\n");
 
 /** Who Jackson is, for the chat. */
