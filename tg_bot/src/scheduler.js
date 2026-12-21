@@ -51,8 +51,12 @@ export function slotFor(userId, kind) {
   return start + (hashNum(`${userId}:${kind}`) % (end - start));
 }
 
-const fill = (line, u) => line.replace(/\{name\}/g, callName(u));
-const muteKeyboard = (kind, label) => new InlineKeyboard().text(`🔕 no more ${label}`, `mute:${kind}`);
+/** Puts their name in, and makes sure the line starts with a capital ("{name}, …" → "King, …"). */
+const fill = (line, u) => {
+  const s = line.replace(/\{name\}/g, callName(u));
+  return s[0].toUpperCase() + s.slice(1);
+};
+const muteKeyboard = (kind, label) => new InlineKeyboard().text(`🔕 No more ${label}`, `mute:${kind}`);
 const LABEL = { morning: "mornings", vibe: "daily vibes", night: "good nights", nudge: "nudges" };
 
 /** What to send this person, for this kind. */

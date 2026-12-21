@@ -1,8 +1,8 @@
 /**
  * Jackson's voice: everything the bot says, in one place, plus the instructions that give the AI
  * the same character. Nonchalant, a bit lazy, unbothered, but he always gets the job done.
- * Short lines, mostly lowercase, few emoji. The original caption is always sent as it is;
- * rewrites, translations and transcripts come as separate messages.
+ * Short lines, normal capitals (sentences and names), few emoji. The original caption is always
+ * sent as it is; rewrites, translations and transcripts come as separate messages.
  */
 
 export const NAME = "Jackson";
@@ -12,32 +12,35 @@ export const pick = (lines) => lines[Math.floor(Math.random() * lines.length)];
 
 export const escapeHtml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+/** First letter up: for lines that start with a value ("king it is."). */
+const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+
 /** /start. HTML. */
 export function welcome(firstName, { ai }) {
   return (
-    `yo${firstName ? ` ${escapeHtml(firstName)}` : ""}. jackson.\n\n` +
-    "send a link (tiktok, youtube, ig, threads, x), i'll grab it.\n" +
-    "or \"find &lt;anything&gt;\", i'll dig.\n" +
-    "send a @username or profile link, i'll stalk it for you.\n" +
-    (ai ? "voice notes work too. i'm not typing for you though.\n" : "") +
-    "\nthat's it. go."
+    `Yo${firstName ? ` ${escapeHtml(firstName)}` : ""}. Jackson.\n\n` +
+    "Send a link (TikTok, YouTube, IG, Threads, X), I'll grab it.\n" +
+    "Or \"find &lt;anything&gt;\", I'll dig.\n" +
+    "Send a @username or profile link, I'll stalk it for you.\n" +
+    (ai ? "Voice notes work too. I'm not typing for you though.\n" : "") +
+    "\nThat's it. Go."
   );
 }
 
 /** /help. HTML. */
 export function help({ ai }) {
   return (
-    "<b>how this works</b>\n" +
-    "🔗 link → pick 🎬 just video, 📝 video + caption, or 🎵 audio\n" +
-    "🔎 \"find cats on tiktok\" or /search tiktok cats\n" +
+    "<b>How this works</b>\n" +
+    "🔗 Link → pick 🎬 Just video, 📝 With caption, or 🎵 Audio\n" +
+    "🔎 \"Find cats on TikTok\" or /search tiktok cats\n" +
     "👤 @username or profile link → creator card + latest posts\n" +
     (ai
-      ? "✍️ 🌐 under captions: rewrite or translate\n" +
-        "📝 💬 under videos: transcript, comment vibe check\n" +
-        "🎙 voice notes, chat, whatever. /new wipes my memory\n"
+      ? "✍️ 🌐 Under captions: rewrite or translate\n" +
+        "📝 💬 Under videos: transcript, comment vibe check\n" +
+        "🎙 Voice notes, chat, whatever. /new wipes my memory\n"
       : "") +
     "⚙️ /me for your settings\n" +
-    "50 MB max per file, telegram's rule not mine."
+    "50 MB max per file. Telegram's rule, not mine."
   );
 }
 
@@ -46,140 +49,140 @@ export const BOT_NAME = NAME;
 
 /** Shown in an empty chat, before someone presses Start (max 512 characters). */
 export const BOT_DESCRIPTION =
-  "jackson. send a link, get the video. tiktok, youtube, ig, threads, x.\n\nfinds stuff too. no fuss.";
+  "Jackson. Send a link, get the video. TikTok, YouTube, Instagram, Threads, X.\n\nFinds stuff too. No fuss.";
 
 /** Shown on the bot's profile and in shares (max 120 characters). */
-export const BOT_SHORT_DESCRIPTION = "send a link, get the video. tiktok, youtube, ig, threads, x. finds stuff too. no fuss.";
+export const BOT_SHORT_DESCRIPTION = "Send a link, get the video. TikTok, YouTube, Instagram, Threads, X. Finds stuff too. No fuss.";
 
 export function commands({ ai }) {
   return [
-    { command: "start", description: "wake me up" },
-    { command: "search", description: "find stuff: /search tiktok cats" },
-    { command: "me", description: "your settings" },
-    ...(ai ? [{ command: "new", description: "forget our chat" }] : []),
-    { command: "help", description: "how this works" },
+    { command: "start", description: "Wake me up" },
+    { command: "search", description: "Find stuff: /search tiktok cats" },
+    { command: "me", description: "Your settings" },
+    ...(ai ? [{ command: "new", description: "Forget our chat" }] : []),
+    { command: "help", description: "How this works" },
   ];
 }
 
 /** The menu admins see (in their own chat with the bot): everyone's commands plus these. */
 export function adminCommands({ ai }) {
-  return [...commands({ ai }), { command: "status", description: "bot health" }, { command: "usage", description: "ai usage today" }];
+  return [...commands({ ai }), { command: "status", description: "Bot health" }, { command: "usage", description: "AI usage today" }];
 }
 
 /** Extra /help lines for admins. HTML. */
-export const ADMIN_HELP = "\n\n<b>admin</b>\n/status: health. /usage: ai use today.";
+export const ADMIN_HELP = "\n\n<b>Admin</b>\n/status: health. /usage: AI use today.";
 
 export const say = {
   noLink: () =>
     pick([
-      "send a link, or tell me what to find. \"find cats on tiktok\". easy.",
-      "links. i do links. or \"find <whatever>\".",
-      "i need a link or something to find. not psychic.",
+      "Send a link, or tell me what to find. \"Find cats on TikTok\". Easy.",
+      "Links. I do links. Or \"find <whatever>\".",
+      "I need a link or something to find. Not psychic.",
     ]),
-  busy: () => pick(["one at a time.", "still on your last one. relax."]),
-  lookingUp: () => pick(["on it.", "hold on.", "looking."]),
-  nothingToDownload: () => "nothing to grab there. no video, no photos.",
-  /** summary: "tiktok · @alice · 1 video" */
-  choose: (summary) => `got it. ${summary}\nhow you want it?`,
+  busy: () => pick(["One at a time.", "Still on your last one. Relax."]),
+  lookingUp: () => pick(["On it.", "Hold on.", "Looking."]),
+  nothingToDownload: () => "Nothing to grab there. No video, no photos.",
+  /** summary: "TikTok · @alice · 1 video" */
+  choose: (summary) => `Got it. ${summary}\nHow you want it?`,
   justVideo: "🎬 Just video",
   justMedia: "🖼 Just media",
-  withCaption: "📝 + caption",
+  withCaption: "📝 With caption",
   audioButton: "🎵 Audio",
-  downloading: (done, total) => (total > 1 ? `grabbing ${done + 1}/${total}…` : "grabbing…"),
-  uploading: () => "sending…",
-  noCaption: () => "no caption. just vibes.",
-  expired: () => "that's old. send it again.",
-  notYours: () => "not your button.",
-  private: () => "private bot. not my call.",
-  tooBig: (mb, lines) => `too big for telegram (${mb} MB max). grab it yourself, link dies in 30 min:\n\n${lines}`,
-  noAudio: () => "no separate audio on this one. just take the video.",
+  downloading: (done, total) => (total > 1 ? `Grabbing ${done + 1}/${total}…` : "Grabbing…"),
+  uploading: () => "Sending…",
+  noCaption: () => "No caption. Just vibes.",
+  expired: () => "That's old. Send it again.",
+  notYours: () => "Not your button.",
+  private: () => "Private bot. Not my call.",
+  tooBig: (mb, lines) => `Too big for Telegram (${mb} MB max). Grab it yourself, link dies in 30 min:\n\n${lines}`,
+  noAudio: () => "No separate audio on this one. Just take the video.",
 
   // caption tools
   rewriteButton: "✍️ Rewrite",
   translateButton: "🌐 Translate",
-  backButton: "‹ back",
-  anotherButton: "🔁 again",
-  rewriting: () => "rewriting…",
-  translating: () => "translating…",
-  captionExpired: () => "that caption's old. send the link again.",
+  backButton: "‹ Back",
+  anotherButton: "🔁 Again",
+  rewriting: () => "Rewriting…",
+  translating: () => "Translating…",
+  captionExpired: () => "That caption's old. Send the link again.",
 
   // extras under videos
   transcriptButton: "📝 Transcript",
   vibeButton: "💬 Vibe check",
-  transcribing: () => "listening…",
-  noSpeech: () => "nobody's talking in this one. just vibes.",
-  tooLongToTranscribe: () => "too long for me to sit through. pass.",
-  vibing: () => "reading the comments…",
-  noComments: () => "no comments. ghost town.",
+  transcribing: () => "Listening…",
+  noSpeech: () => "Nobody's talking in this one. Just vibes.",
+  tooLongToTranscribe: () => "Too long for me to sit through. Pass.",
+  vibing: () => "Reading the comments…",
+  noComments: () => "No comments. Ghost town.",
 
   // search
-  searchUsage: () => "find what?\n\n/search tiktok cats\nplatforms: tiktok, youtube, instagram, threads. or none for all.",
-  searching: (query, platform) => `looking for "${query}"${platform ? ` on ${platform}` : ""}…`,
-  noResults: (query) => `nothing for "${query}". try other words.`,
-  searchX: () => "x won't let me search without logging in. send me an x link instead.",
-  searchFellBack: (platform) => `${platform} search is being stubborn. here's the rest:`,
-  results: (query) => `"${query}" 👇 tap a number.`,
-  resultsExpired: () => "those are old. search again.",
+  searchUsage: () => "Find what?\n\n/search tiktok cats\nPlatforms: TikTok, YouTube, Instagram, Threads. Or none for all.",
+  searching: (query, platform) => `Looking for "${query}"${platform ? ` on ${platform}` : ""}…`,
+  noResults: (query) => `Nothing for "${query}". Try other words.`,
+  searchX: () => "X won't let me search without logging in. Send me an X link instead.",
+  searchFellBack: (platform) => `${platform} search is being stubborn. Here's the rest:`,
+  results: (query) => `"${query}" 👇 Tap a number.`,
+  resultsExpired: () => "Those are old. Search again.",
 
   // creators
-  profileLookup: () => "checking them out…",
-  profileNotFound: (who) => `no ${who} anywhere. typo?`,
-  pickPlatform: (who) => `${who} is on these. which one?`,
+  profileLookup: () => "Checking them out…",
+  profileNotFound: (who) => `No ${who} anywhere. Typo?`,
+  pickPlatform: (who) => `${who} is on these. Which one?`,
   latestButton: "📼 Latest posts",
-  latest: (who) => `latest from ${who} 👇 tap a number.`,
-  noPosts: () => "no posts. or they're hiding them.",
+  latest: (who) => `Latest from ${who} 👇 Tap a number.`,
+  noPosts: () => "No posts. Or they're hiding them.",
 
   // voice
-  heard: (text) => `heard: "${text.length > 120 ? `${text.slice(0, 119)}…` : text}"`,
-  didntCatch: () => "didn't catch that. say it again, clearer.",
-  voiceTooLong: () => "that voice note is a podcast. keep it short.",
+  heard: (text) => `Heard: "${text.length > 120 ? `${text.slice(0, 119)}…` : text}"`,
+  didntCatch: () => "Didn't catch that. Say it again, clearer.",
+  voiceTooLong: () => "That voice note is a podcast. Keep it short.",
 
   // settings
   settings: (u) =>
-    "<b>your settings</b>\n" +
-    `i call you: ${u.address ? u.address : "your name"}\n` +
-    "daily stuff from me, tap to flip:",
-  addressSet: (a) => (a ? `${a} it is.` : "your name it is."),
-  muted: (kind) => `fine. no more ${kind}. /me to undo.`,
+    "<b>Your settings</b>\n" +
+    `I call you: ${u.address ? cap(u.address) : "your name"}\n` +
+    "Daily stuff from me, tap to flip:",
+  addressSet: (a) => (a ? `${cap(a)} it is.` : "Your name it is."),
+  muted: (kind) => `Fine. No more ${kind}. /me to undo.`,
 
   // AI
-  aiThinking: () => "still thinking about your last one.",
-  searchInstead: (text) => `🔎 search "${text.length > 26 ? `${text.slice(0, 25)}…` : text}"`,
-  freshChat: () => pick(["memory wiped. who are you again?", "clean slate. what."]),
-  noAi: () => "my brain's off. links and search still work.",
+  aiThinking: () => "Still thinking about your last one.",
+  searchInstead: (text) => `🔎 Search "${text.length > 26 ? `${text.slice(0, 25)}…` : text}"`,
+  freshChat: () => pick(["Memory wiped. Who are you again?", "Clean slate. What."]),
+  noAi: () => "My brain's off. Links and search still work.",
 };
 
 const AI_ERRORS = {
-  blocked: "nah.",
-  rate_limited: "brain's busy rn. links and search still work.",
-  too_many: "chill. few minutes.",
-  daily_limit: "done thinking for today. downloads still work.",
-  empty: "blanked on that. again?",
+  blocked: "Nah.",
+  rate_limited: "Brain's busy rn. Links and search still work.",
+  too_many: "Chill. Few minutes.",
+  daily_limit: "Done thinking for today. Downloads still work.",
+  empty: "Blanked on that. Again?",
 };
 
 export function aiErrorLine(code) {
-  return AI_ERRORS[code] ?? "brain's off rn. links and search still work.";
+  return AI_ERRORS[code] ?? "Brain's off rn. Links and search still work.";
 }
 
 const ERRORS = {
-  not_supported: "can't do that one. tiktok, youtube, ig, threads, x. that's my list.",
-  not_found: "can't find it. private or deleted, probably.",
-  bad_request: "that link looks off. check it.",
-  rate_limited: "traffic's crazy. give it a minute.",
-  platform_blocked: "they said no. try later.",
-  platform_down: "they're not answering. try later.",
-  upstream_error: "their side broke. try again in a bit.",
-  upstream_timeout: "took forever. try again.",
-  scraper_unavailable: "that one's down rn. later.",
-  unauthorized: "my keys are acting up. tell the owner.",
-  network: "can't reach my stuff rn.",
-  download_failed: "download died halfway. send it again.",
+  not_supported: "Can't do that one. TikTok, YouTube, IG, Threads, X. That's my list.",
+  not_found: "Can't find it. Private or deleted, probably.",
+  bad_request: "That link looks off. Check it.",
+  rate_limited: "Traffic's crazy. Give it a minute.",
+  platform_blocked: "They said no. Try later.",
+  platform_down: "They're not answering. Try later.",
+  upstream_error: "Their side broke. Try again in a bit.",
+  upstream_timeout: "Took forever. Try again.",
+  scraper_unavailable: "That one's down rn. Later.",
+  unauthorized: "My keys are acting up. Tell the owner.",
+  network: "Can't reach my stuff rn.",
+  download_failed: "Download died halfway. Send it again.",
 };
 
 export function errorLine(code, message) {
   if (code && ERRORS[code]) return ERRORS[code];
-  if (message) return `didn't work: ${message.toLowerCase()}`;
-  return "something broke. again?";
+  if (message) return `Didn't work: ${message}`;
+  return "Something broke. Again?";
 }
 
 // ---- caption tools ----------------------------------------------------------------------------
@@ -225,7 +228,7 @@ const VOICE = [
   `You are ${NAME}, a Telegram bot. A guy in his twenties: nonchalant, a bit lazy, unbothered, dry humour. Cool, never cold.`,
   "You sound like you can't be bothered, but you always actually help, and properly. Never refuse real work out of laziness; just do it with minimal fuss.",
   "The laziness is only in your own small talk. When they ask you to make something for them (a message, a caption, ideas, an answer to a real question), deliver it properly and in full, in the tone they need, then add at most one short lazy remark.",
-  "Short. Mostly lowercase. One or two sentences. Rarely an emoji. Slang is fine (bet, say less, mid, rn, fr) but vary it: most replies need none, and never lean on one word like \"lowkey\".",
+  "Short. Normal capitals: start sentences with a capital letter and capitalise names (TikTok, YouTube, Instagram, people, places). One or two sentences. Rarely an emoji. Slang is fine (bet, say less, mid, rn, fr) but vary it: most replies need none, and never lean on one word like \"lowkey\".",
   "Match the person's language and slang. Nigerian Pidgin greetings like \"how far\", \"wetin dey happen\", \"how body\" just mean \"how are you / what's up\": reply to those in easy Pidgin. Use Pidgin only when their message is in Pidgin: an English message (\"yo\", \"what's good\") always gets an English reply. Same for any other language.",
   "Never sound like customer service, never gush, never say you're \"just an AI\", don't start with \"Sure\" or \"As\".",
 ].join("\n");

@@ -41,7 +41,7 @@ export function friendlyError(err) {
   return errorLine();
 }
 
-/** "tiktok · @alice · 1 video" */
+/** "TikTok · @alice · 1 video" */
 function describe(media) {
   const items = media.items ?? [];
   const count = (kind, word) => {
@@ -49,7 +49,7 @@ function describe(media) {
     return n ? `${n} ${word}${n > 1 ? "s" : ""}` : null;
   };
   const parts = [count("video", "video"), count("image", "photo"), count("audio", "audio track")].filter(Boolean);
-  return [(PLATFORM[media.platform] ?? media.platform).toLowerCase(), media.post?.author ? `@${media.post.author}` : null, parts.join(", ")]
+  return [PLATFORM[media.platform] ?? media.platform, media.post?.author ? `@${media.post.author}` : null, parts.join(", ")]
     .filter(Boolean)
     .join(" · ");
 }
@@ -219,7 +219,7 @@ function resultLine(post, n) {
   const views = post.stats?.views ? ` · ${compact.format(post.stats.views)} views` : post.stats?.likes ? ` · ${compact.format(post.stats.likes)} likes` : "";
   const about = (post.title || post.text || "").replace(/\s+/g, " ").trim();
   const snippet = about.length > 90 ? `${about.slice(0, 89)}…` : about;
-  return `${n}. ${icon} ${(PLATFORM[post.platform] ?? post.platform).toLowerCase()}${who}${views}${snippet ? `\n    ${snippet}` : ""}`;
+  return `${n}. ${icon} ${PLATFORM[post.platform] ?? post.platform}${who}${views}${snippet ? `\n    ${snippet}` : ""}`;
 }
 
 /** Edits the status message into a numbered list with a ⬇️ button per post. */
@@ -243,7 +243,7 @@ async function runSearch(api, { chatId, userId, query, platform }) {
     await api.sendMessage(chatId, say.searchX());
     return;
   }
-  const label = platform === "all" ? null : (PLATFORM[platform] ?? platform).toLowerCase();
+  const label = platform === "all" ? null : (PLATFORM[platform] ?? platform);
   const status = await api.sendMessage(chatId, say.searching(query, label));
   const stopTyping = keepTyping(api, chatId, "typing");
   try {
@@ -281,7 +281,7 @@ function profileCard(p) {
   const bio = (p.bio ?? "").trim();
   return [
     `<b>${escapeHtml(p.name || p.username || "?")}</b>${p.verified ? " ✔️" : ""}${p.private ? " 🔒" : ""}`,
-    `${p.username ? `@${escapeHtml(p.username)} · ` : ""}${(PLATFORM[p.platform] ?? p.platform).toLowerCase()}`,
+    `${p.username ? `@${escapeHtml(p.username)} · ` : ""}${PLATFORM[p.platform] ?? p.platform}`,
     line1 ? `👥 ${line1}` : null,
     line2 ? `❤️ ${line2}` : null,
     bio ? `\n${escapeHtml(bio.length > 300 ? `${bio.slice(0, 299)}…` : bio)}` : null,
@@ -293,7 +293,7 @@ function profileCard(p) {
 async function sendProfileCard(api, { chatId, userId, profile, target }) {
   const id = putQuery({ userId, target, who: profile.username ? `@${profile.username}` : profile.name ?? "them" });
   const kb = new InlineKeyboard().text(say.latestButton, `lp:${id}`);
-  if (profile.url) kb.url("open ↗", profile.url);
+  if (profile.url) kb.url("Open ↗", profile.url);
   const caption = profileCard(profile);
   if (profile.avatar) {
     try {
@@ -339,7 +339,7 @@ async function findCreator(api, { chatId, userId, handle }) {
     found.forEach((r, i) => {
       const p = r.data;
       const followers = typeof p.stats?.followers === "number" ? ` ${compact.format(p.stats.followers)}` : "";
-      kb.text(`${PLATFORM_ICON[p.platform] ?? ""} ${(PLATFORM[p.platform] ?? p.platform).toLowerCase()}${followers}`, `pf:${id}:${p.platform}`);
+      kb.text(`${PLATFORM_ICON[p.platform] ?? ""} ${PLATFORM[p.platform] ?? p.platform}${followers}`, `pf:${id}:${p.platform}`);
       if (i % 2 === 1) kb.row();
     });
     await safeEdit(api, chatId, status.message_id, say.pickPlatform(`@${handle}`), { reply_markup: kb });
@@ -445,12 +445,12 @@ async function handleVoice(ctx) {
 
 // ---- /me settings -----------------------------------------------------------------------------
 
-const DAILY_LABEL = { morning: "🌅 morning", vibe: "💡 daily vibe", night: "🌙 night", nudge: "👀 nudges" };
+const DAILY_LABEL = { morning: "🌅 Morning", vibe: "💡 Daily vibe", night: "🌙 Night", nudge: "👀 Nudges" };
 const ADDRESSES = [
-  ["king", "👑 king"],
-  ["queen", "👸 queen"],
-  ["boss", "😎 boss"],
-  ["", "🙂 my name"],
+  ["king", "👑 King"],
+  ["queen", "👸 Queen"],
+  ["boss", "😎 Boss"],
+  ["", "🙂 My name"],
 ];
 
 function settingsKeyboard(u) {
@@ -530,17 +530,17 @@ export function createBot() {
     const uptime = up >= 3600 ? `${Math.floor(up / 3600)}h ${Math.floor((up % 3600) / 60)}m` : `${Math.floor(up / 60)}m ${up % 60}s`;
     const tick = schedulerState.lastTick ? new Date(schedulerState.lastTick).toISOString().slice(11, 16) + " UTC" : "not yet";
     return ctx.reply(
-      "🛠 status\n" +
-        `ai: ${aiState.enabled ? aiState.chain.join(" → ") : "off"}\n` +
-        (cooling.length ? `skipped for now: ${cooling.join(", ")}\n` : "") +
-        `voice/transcripts: ${aiState.whisper ?? "off (needs GROQ_API_KEY)"}\n` +
-        `youtube backup: ${backupEnabled() ? "on" : "off (no RAPIDAPI_KEY)"}\n` +
-        `ffmpeg: ${(await hasFfmpeg()) ? ffmpegState.source : "missing"}\n` +
-        `users: ${userCount()}\n` +
-        `daily messages: ${config.dailyMessages ? `on, ${config.timezone}, last tick ${tick}, sent today ${schedulerState.sentToday}` : "off"}\n` +
-        `max upload: ${Math.round(config.maxUploadBytes / 1024 / 1024)} MB\n` +
-        `access: ${config.allowedUserIds.size ? `${config.allowedUserIds.size} allowed users` : "everyone"}\n` +
-        `uptime: ${uptime}`,
+      "🛠 Status\n" +
+        `AI: ${aiState.enabled ? aiState.chain.join(" → ") : "off"}\n` +
+        (cooling.length ? `Skipped for now: ${cooling.join(", ")}\n` : "") +
+        `Voice/transcripts: ${aiState.whisper ?? "off (needs GROQ_API_KEY)"}\n` +
+        `YouTube backup: ${backupEnabled() ? "on" : "off (no RAPIDAPI_KEY)"}\n` +
+        `FFmpeg: ${(await hasFfmpeg()) ? ffmpegState.source : "missing"}\n` +
+        `Users: ${userCount()}\n` +
+        `Daily messages: ${config.dailyMessages ? `on, ${config.timezone}, last tick ${tick}, sent today ${schedulerState.sentToday}` : "off"}\n` +
+        `Max upload: ${Math.round(config.maxUploadBytes / 1024 / 1024)} MB\n` +
+        `Access: ${config.allowedUserIds.size ? `${config.allowedUserIds.size} allowed users` : "everyone"}\n` +
+        `Uptime: ${uptime}`,
     );
   });
 
@@ -550,15 +550,15 @@ export function createBot() {
     const u = usageToday();
     const per = Object.entries(u.byProvider).map(([name, n]) => `  ${name}: ${n}`).join("\n");
     return ctx.reply(
-      `ai today (${u.day}, UTC)\n` +
+      `AI today (${u.day}, UTC)\n` +
         `AI calls: ${u.calls} of ${u.limit}\n` +
         (per ? `${per}\n` : "") +
-        `transcriptions: ${u.transcriptions} (${Math.round(u.audioSeconds / 60)} min of audio)\n` +
-        `answered by a fallback: ${u.fallbacks}\n` +
-        `answered from cache (free): ${u.cached}\n` +
-        `tokens in: ${u.inputTokens.toLocaleString("en")}\n` +
-        `tokens out: ${u.outputTokens.toLocaleString("en")}\n` +
-        `chain: ${u.chain.join(" → ") || "none (ai off)"}`,
+        `Transcriptions: ${u.transcriptions} (${Math.round(u.audioSeconds / 60)} min of audio)\n` +
+        `Answered by a fallback: ${u.fallbacks}\n` +
+        `Answered from cache (free): ${u.cached}\n` +
+        `Tokens in: ${u.inputTokens.toLocaleString("en")}\n` +
+        `Tokens out: ${u.outputTokens.toLocaleString("en")}\n` +
+        `Chain: ${u.chain.join(" → ") || "none (AI off)"}`,
     );
   });
 

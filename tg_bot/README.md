@@ -10,7 +10,7 @@ instructions that give the AI his character, live in `src/persona.js`.
 
 | Send | Jackson |
 |---|---|
-| a post link | 🎬 just video · 📝 + caption · 🎵 audio (when the post has a sound track) |
+| a post link | 🎬 Just video · 📝 With caption · 🎵 Audio (when the post has a sound track) |
 | a profile link, or `@handle` | creator card (avatar, followers, bio) and 📼 latest posts with ⬇️ buttons; `@handle` checks every platform |
 | "find cats on tiktok", "#fyp", `/search tiktok cats` | search through the gateway, no AI needed; if one platform's search is down, he searches the others |
 | a voice note | Whisper writes it down, then it's handled like typed text |
