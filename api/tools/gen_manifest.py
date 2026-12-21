@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PLATFORMS = ["tiktok", "youtube", "twitter", "instagram", "threads"]
+PLATFORMS = ["tiktok", "youtube", "twitter", "instagram", "threads", "yandex", "duckduckgo"]
 OUT = os.path.join(ROOT, "gateway", "src", "manifest.json")
 
 

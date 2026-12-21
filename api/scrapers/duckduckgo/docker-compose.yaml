@@ -1,0 +1,10 @@
+services:
+  duckduckgo-scraper:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      # Optional: DuckDuckGo answers your own connection, so no proxy is needed.
+      # - DUCKDUCKGO_PROXY=http://user:pass@host:port

@@ -23,7 +23,9 @@ services:
       TWITTER_URL: http://twitter:8000
       INSTAGRAM_URL: http://instagram:8000
       THREADS_URL: http://threads:8000
-    depends_on: [redis, tiktok, youtube, twitter, instagram, threads]
+      YANDEX_URL: http://yandex:8000
+      DUCKDUCKGO_URL: http://duckduckgo:8000
+    depends_on: [redis, tiktok, youtube, twitter, instagram, threads, yandex, duckduckgo]
 
   # Optional web app: docker compose --profile web up -d --build
   # (or host client/ on any static host: Vercel, Netlify, Cloudflare Pages)
@@ -77,3 +79,17 @@ services:
       <<: *scraper-env
       THREADS_PROXY: ${THREADS_PROXY:-}
 
+  yandex:
+    <<: *scraper
+    build: ./scrapers/yandex
+    environment:
+      <<: *scraper-env
+      YANDEX_PROXY: ${YANDEX_PROXY:-}
+
+  # its image installs Node.js: web search page 2+ runs DuckDuckGo's JS challenge
+  duckduckgo:
+    <<: *scraper
+    build: ./scrapers/duckduckgo
+    environment:
+      <<: *scraper-env
+      DUCKDUCKGO_PROXY: ${DUCKDUCKGO_PROXY:-}

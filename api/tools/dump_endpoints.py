@@ -7,7 +7,8 @@ modules with the same names (config, routes, schema_fields, scraper_utils),
 so two of them can never share an interpreter. tools/gen_manifest.py drives it.
 
 Scrapers that validate with marshmallow schemas (routes.ENDPOINTS holds
-(path, SchemaCls, fn) triples) are introspected field by field. Scrapers that
+(path, SchemaCls, fn) triples, or (path, SchemaCls, fn, paginated)) are
+introspected field by field. Scrapers that
 read the query by hand (routes.ENDPOINTS holds (path, lambda) pairs) are parsed
 from the source of routes.py instead.
 """
@@ -79,7 +80,7 @@ def field_spec(name, field):
 
 def from_schemas(endpoints):
     out = []
-    for path, schema_cls, fn in endpoints:
+    for path, schema_cls, fn, *_ in endpoints:
         schema = schema_cls()
         params = [field_spec(name, f) for name, f in schema.fields.items() if not f.dump_only]
         out.append({"path": path, "summary": _summary(fn), "params": params})
@@ -140,7 +141,8 @@ def main():
     import routes  # noqa: E402  (mounts on bottle's default app; no network)
 
     endpoints = routes.ENDPOINTS
-    if endpoints and len(endpoints[0]) == 3:
+    # (path, SchemaCls, fn) or (path, SchemaCls, fn, paginated); else (path, lambda)
+    if endpoints and len(endpoints[0]) >= 3 and isinstance(endpoints[0][1], type):
         result = from_schemas(endpoints)
     else:
         with open(os.path.join(root, "routes.py"), encoding="utf-8") as f:

@@ -1,4 +1,4 @@
-# The whole backend in one image (gateway + five scrapers), for Render and similar hosts.
+# The whole backend in one image (gateway + seven scrapers), for Render and similar hosts.
 # docker-compose.yml is the other way: one container each.
 FROM node:22-bookworm-slim AS build
 WORKDIR /app

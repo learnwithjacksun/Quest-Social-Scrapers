@@ -1,5 +1,5 @@
 // Runs the whole backend in one container (for hosts that bill per service, like Render):
-// the five Python scrapers on 127.0.0.1 and the gateway on $PORT.
+// the seven Python scrapers on 127.0.0.1 and the gateway on $PORT.
 // A crashed scraper is restarted; if the gateway exits, the container exits.
 import { spawn } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const python = process.env.PYTHON || "python";
 const base = Number(process.env.SCRAPER_BASE_PORT || 8001);
-const names = ["tiktok", "youtube", "twitter", "instagram", "threads"];
+const names = ["tiktok", "youtube", "twitter", "instagram", "threads", "yandex", "duckduckgo"];
 const children = new Set();
 let stopping = false;
 

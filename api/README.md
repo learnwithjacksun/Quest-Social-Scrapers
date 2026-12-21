@@ -1,12 +1,13 @@
 # Social Scraper API
 
-One open API for public **TikTok, YouTube, X (Twitter), Instagram and Threads** data:
+One open API for public **TikTok, YouTube, X (Twitter), Instagram and Threads** data,
+plus **Yandex and DuckDuckGo** search:
 
 - **Catalog + run**: pick a platform, list what it can do (search, channel details,
   trends, …) with each action's params, run one. Everything is discoverable.
 - **Unified routes**: profiles, posts, comments and search in one shape on every
   platform, from a username or any pasted link, one platform or all at once.
-- **Platform routes**: all 124 endpoints of the five scrapers, passed through as-is.
+- **Platform routes**: all 135 endpoints of the seven scrapers, passed through as-is.
 - **Background jobs**: thousands of comments or hundreds of profiles, with webhooks.
 - **Downloads**: the videos, images and audio of any post link, in the quality you pick,
   one file or a ZIP of all.
@@ -20,8 +21,8 @@ them. The web app (sign-in, keys, playground, downloads, guides) is in [../clien
           ┌─────────▼─────────┐
           │  gateway (Node)   │  auth · rate limits · cache · errors · /docs
           └─────────┬─────────┘
-       ┌──────┬─────┼──────┬──────────┐        Redis (cache + rate limits)
-    tiktok youtube twitter instagram threads   ← Python scrapers, unmodified
+       ┌──────┬─────┼──────┬──────────┬────────┬───────────┐   Redis (cache + rate limits)
+    tiktok youtube twitter instagram threads  yandex  duckduckgo   ← Python scrapers, unmodified
 ```
 
 No accounts or cookies are used anywhere: every scraper reads public data only.
@@ -51,7 +52,7 @@ python -m venv .venv
 cd gateway
 npm install
 cp ../.env.example .env        # then set API_KEYS (npm run keygen -- me)
-npm run dev:all                # 5 scrapers on :8001-8005 + gateway on :3000
+npm run dev:all                # 7 scrapers on :8001-8007 + gateway on :3000
 ```
 
 ## Using it
@@ -147,7 +148,7 @@ curl -H "X-API-Key: $KEY" "http://localhost:3000/v1/x/trends?location=US"
 
 Every endpoint is `GET /v1/{platform}{path}`, with the same paths and params as the
 scraper's own README, and the scraper's JSON returned unchanged. `/v1/x/...` and
-`/v1/twitter/...` are the same.
+`/v1/twitter/...` are the same, as are `/v1/ddg/...` and `/v1/duckduckgo/...`.
 
 | Platform  | Base             | Endpoints | Scraper |
 |-----------|------------------|-----------|---------|
@@ -156,6 +157,13 @@ scraper's own README, and the scraper's JSON returned unchanged. `/v1/x/...` and
 | X         | `/v1/x`          | 20 | [omkarcloud/twitter-scraper](https://github.com/omkarcloud/twitter-scraper) |
 | Instagram | `/v1/instagram`  | 19 | [omkarcloud/instagram-scraper](https://github.com/omkarcloud/instagram-scraper) |
 | Threads   | `/v1/threads`    | 16 | [omkarcloud/threads-scraper](https://github.com/omkarcloud/threads-scraper) |
+| Yandex    | `/v1/yandex`     | 5  | [omkarcloud/yandex-scraper](https://github.com/omkarcloud/yandex-scraper) |
+| DuckDuckGo | `/v1/duckduckgo` | 6 | [omkarcloud/duckduckgo-scraper](https://github.com/omkarcloud/duckduckgo-scraper) |
+
+Yandex and DuckDuckGo (web, images, videos, news, places, suggestions, reverse image search)
+are search engines, so they only have platform routes, not the unified routes, jobs or downloads.
+DuckDuckGo web search from page 2 on runs the site's JavaScript challenge with Node.js, so `node`
+must be on the scraper's PATH (it is in both Docker setups).
 
 Browse and try everything at **`/docs`** (OpenAPI JSON at `/docs/json`), or list the
 platform routes with `GET /v1/platforms`.
@@ -362,7 +370,7 @@ search only from Europe; put `{country}` in the proxy URL if your provider suppo
 
 ## Updating the scrapers
 
-The five scrapers are copied into `scrapers/` as ordinary files, and their code is never edited
+The seven scrapers are copied into `scrapers/` as ordinary files, and their code is never edited
 here. `scrapers/VERSIONS.json` records the upstream commit each came from.
 
 ```bash
@@ -411,7 +419,7 @@ api/
 │   │   └── manifest.json    generated: every endpoint and its params
 │   ├── test/                vitest: fake scrapers + real captured answers (fixtures/)
 │   └── scripts/             dev-all, keygen, manifest, capture-fixtures
-├── scrapers/                the five scrapers, unmodified (VERSIONS.json: where from)
+├── scrapers/                the seven scrapers, unmodified (VERSIONS.json: where from)
 ├── tools/                   manifest generator (Python)
 └── docker-compose.yml
 ```

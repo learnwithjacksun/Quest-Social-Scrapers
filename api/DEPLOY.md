@@ -14,7 +14,7 @@ Keep it **private**: the test fixtures contain real public posts and comments.
 | Dockerfile Path | leave the default (`Dockerfile` inside `api`) |
 | Health Check Path | `/ping` |
 
-No build or start command is needed: the Dockerfile runs the gateway and all five scrapers.
+No build or start command is needed: the Dockerfile runs the gateway and all seven scrapers.
 
 Environment variables (add them **before** the first deploy, the server won't start without
 them). Copy the first group from your `gateway/.env`; don't copy `PORT`.

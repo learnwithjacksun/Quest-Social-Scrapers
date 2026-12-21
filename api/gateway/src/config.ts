@@ -185,6 +185,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       twitter: env.TWITTER_URL || "http://localhost:8003",
       instagram: env.INSTAGRAM_URL || "http://localhost:8004",
       threads: env.THREADS_URL || "http://localhost:8005",
+      yandex: env.YANDEX_URL || "http://localhost:8006",
+      duckduckgo: env.DUCKDUCKGO_URL || "http://localhost:8007",
     },
     corsOrigin: !cors ? false : cors === "*" ? true : cors.split(",").map((o) => o.trim().replace(/\/+$/, "")).filter(Boolean),
     jobs: {

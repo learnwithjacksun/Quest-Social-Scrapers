@@ -192,7 +192,7 @@ export async function buildApp(config: Config, opts: BuildOptions = {}): Promise
         title: "Social Scraper API",
         version: VERSION,
         description:
-          "One API for public TikTok, YouTube, X (Twitter), Instagram and Threads data.\n\n" +
+          "One API for public TikTok, YouTube, X (Twitter), Instagram and Threads data, plus Yandex and DuckDuckGo search.\n\n" +
           "Authenticate with the `X-API-Key` header. Successful responses are the scrapers' JSON, " +
           "passed through unchanged; errors always have the shape `{ error: { code, message, ... } }`.\n\n" +
           "Responses are cached (see the `X-Cache` header); send `Cache-Control: no-cache` to force a fresh scrape.",

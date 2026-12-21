@@ -1,7 +1,9 @@
-# Union of the five scrapers' requirements, for running them locally from one venv.
+# Union of the seven scrapers' requirements, for running them locally from one venv.
 bottle
 cheroot
 curl_cffi
 marshmallow
+pillow
+requests
 pytest
 yt-dlp[default]==2026.12.12

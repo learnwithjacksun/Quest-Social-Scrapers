@@ -21,7 +21,7 @@ const UPSTREAM = (name) => `https://github.com/omkarcloud/${name}-scraper.git`;
 const args = process.argv.slice(2);
 const checkOnly = args.includes("--check");
 const names = args.filter((a) => !a.startsWith("--"));
-const all = ["tiktok", "youtube", "twitter", "instagram", "threads"];
+const all = ["tiktok", "youtube", "twitter", "instagram", "threads", "yandex", "duckduckgo"];
 for (const n of names) if (!all.includes(n)) fail(`Unknown scraper "${n}". Choose from: ${all.join(", ")}`);
 const todo = names.length ? names : all;
 

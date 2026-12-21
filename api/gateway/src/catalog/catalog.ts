@@ -77,10 +77,13 @@ const CATEGORY: Record<string, [id: string, label: string]> = {
   live: ["live", "Live"],
   ads: ["ads", "Ads"],
   resolve: ["utilities", "Utilities"],
+  // search engines (yandex, duckduckgo)
+  images: ["images", "Images"],
+  news: ["news", "News"],
 };
 
 /** Display order of categories. */
-const ORDER = ["search", "profiles", "content", "topics", "collections", "discovery", "live", "ads", "utilities"];
+const ORDER = ["search", "images", "profiles", "content", "news", "topics", "collections", "discovery", "live", "ads", "utilities"];
 
 const UNIFIED_ROUTES: Record<Operation, { route: string; param: string }> = {
   profile: { route: "/v1/profiles", param: "user" },

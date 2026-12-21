@@ -1,5 +1,5 @@
-// Local development without Docker: starts the five Python scrapers on ports
-// 8001-8005 (using ../.venv) and the gateway in watch mode, with prefixed logs.
+// Local development without Docker: starts the seven Python scrapers on ports
+// 8001-8007 (using ../.venv) and the gateway in watch mode, with prefixed logs.
 //
 //   npm run dev:all
 //
@@ -20,8 +20,8 @@ if (!python) {
   process.exit(1);
 }
 
-const SCRAPERS = { tiktok: 8001, youtube: 8002, twitter: 8003, instagram: 8004, threads: 8005 };
-const COLORS = [36, 31, 34, 35, 33, 32];
+const SCRAPERS = { tiktok: 8001, youtube: 8002, twitter: 8003, instagram: 8004, threads: 8005, yandex: 8006, duckduckgo: 8007 };
+const COLORS = [36, 31, 34, 35, 33, 96, 93, 32];
 const children = [];
 
 function run(name, cmd, args, opts, color) {
@@ -52,7 +52,7 @@ Object.entries(SCRAPERS).forEach(([name, port], i) => {
 run("gateway", process.execPath, [join(gatewayDir, "node_modules", "tsx", "dist", "cli.mjs"), "watch", "src/index.ts"], {
   cwd: gatewayDir,
   env: Object.fromEntries(Object.entries(SCRAPERS).map(([n, p]) => [`${n.toUpperCase()}_URL`, `http://localhost:${p}`])),
-}, COLORS[5]);
+}, COLORS[COLORS.length - 1]);
 
 const stop = () => {
   for (const c of children) c.kill();

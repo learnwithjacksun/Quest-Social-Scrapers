@@ -13,7 +13,7 @@ const servers: Server[] = [];
 const urls: Record<string, string> = {};
 
 beforeAll(async () => {
-  for (const platform of ["tiktok", "youtube", "twitter", "instagram", "threads"]) {
+  for (const platform of ["tiktok", "youtube", "twitter", "instagram", "threads", "yandex", "duckduckgo"]) {
     const server = createServer((req, res) => {
       hits.push({ platform, url: req.url! });
       const url = new URL(req.url!, "http://x");
@@ -43,6 +43,8 @@ describe("catalog", () => {
         TWITTER_URL: urls.twitter,
         INSTAGRAM_URL: urls.instagram,
         THREADS_URL: urls.threads,
+        YANDEX_URL: urls.yandex,
+        DUCKDUCKGO_URL: urls.duckduckgo,
       }),
       { cache: new MemoryCache(100), logger: false },
     );
@@ -54,9 +56,9 @@ describe("catalog", () => {
     expect((await app.inject("/v1/catalog")).statusCode).toBe(401);
   });
 
-  it("lists the 5 platforms with counts that match the scrapers", async () => {
+  it("lists the 7 platforms with counts that match the scrapers", async () => {
     const { platforms } = (await get("/v1/catalog")).json();
-    expect(platforms.map((p: any) => p.id)).toEqual(["tiktok", "youtube", "twitter", "instagram", "threads"]);
+    expect(platforms.map((p: any) => p.id)).toEqual(["tiktok", "youtube", "twitter", "instagram", "threads", "yandex", "duckduckgo"]);
     for (const p of platforms) {
       expect(p.action_count).toBe((manifest as any)[p.id].length);
       expect(p.categories.reduce((n: number, c: any) => n + c.action_count, 0)).toBe(p.action_count);

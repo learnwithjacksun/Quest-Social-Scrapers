@@ -2659,5 +2659,978 @@
       "title": "Resolve Post",
       "description": "Usernames and post codes to numeric IDs, and back"
     }
+  ],
+  "yandex": [
+    {
+      "path": "/search",
+      "params": [
+        {
+          "name": "query",
+          "required": true,
+          "type": "string",
+          "description": "the search text, as typed into Yandex (its operators work: \"exact phrase\", -word, site:)"
+        },
+        {
+          "name": "page",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 25,
+          "default": 1,
+          "description": "result page, 10 results each (1 to 25)"
+        },
+        {
+          "name": "domain",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "yandex.com",
+            "yandex.ru",
+            "yandex.com.tr"
+          ],
+          "default": "yandex.com",
+          "description": "the Yandex site to search on: yandex.com (default, international), yandex.ru (Russia) or yandex.com.tr (Türkiye)"
+        },
+        {
+          "name": "region",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "description": "Yandex region id the search is made from (84 United States, 213 Moscow, 10393 London); default 84 on yandex.com and 213 on yandex.ru"
+        },
+        {
+          "name": "sort_by",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "best_match",
+            "newest_first"
+          ],
+          "default": "",
+          "description": "best_match (default) or newest_first"
+        },
+        {
+          "name": "time_range",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "past_day",
+            "past_3_months",
+            "past_6_months",
+            "past_year",
+            "past_2_years"
+          ],
+          "description": "only pages from this period: past_day, past_3_months, past_6_months, past_year or past_2_years"
+        },
+        {
+          "name": "site",
+          "required": false,
+          "type": "string",
+          "description": "results from one site only: a domain (wikipedia.org) or a link of the site"
+        },
+        {
+          "name": "safe_search",
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": "true = family search: adult results are left out"
+        },
+        {
+          "name": "autocorrect",
+          "required": false,
+          "type": "boolean",
+          "default": true,
+          "description": "false = search the text exactly as typed, without Yandex's spelling fix (default true)"
+        }
+      ],
+      "title": "Web Search",
+      "description": "10 results a page with sitelinks, plus panel, places, images and videos"
+    },
+    {
+      "path": "/search/suggestions",
+      "params": [
+        {
+          "name": "query",
+          "required": true,
+          "type": "string",
+          "description": "the text typed so far"
+        },
+        {
+          "name": "limit",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30,
+          "default": 10,
+          "description": "how many suggestions (default 10, 30 at most)"
+        },
+        {
+          "name": "region",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "description": "Yandex region id the suggestions are for (84 United States, 213 Moscow); default 84"
+        },
+        {
+          "name": "language",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "en",
+            "tr"
+          ],
+          "default": "en",
+          "description": "language of the search box: en (default) or tr (Turkish)"
+        }
+      ],
+      "title": "Search Suggestions",
+      "description": "Up to 30 suggestions from Yandex's search box as you type"
+    },
+    {
+      "path": "/images/search",
+      "params": [
+        {
+          "name": "query",
+          "required": true,
+          "type": "string",
+          "description": "the search text, as typed into Yandex (its operators work: \"exact phrase\", -word, site:)"
+        },
+        {
+          "name": "page",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 1,
+          "description": "result page, 30 images each (1 to 50)"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "large",
+            "medium",
+            "small",
+            "wallpaper"
+          ],
+          "description": "large, medium, small or wallpaper"
+        },
+        {
+          "name": "orientation",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "horizontal",
+            "vertical",
+            "square"
+          ],
+          "description": "horizontal, vertical or square"
+        },
+        {
+          "name": "type",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "photo",
+            "clipart",
+            "lineart",
+            "face",
+            "demotivator"
+          ],
+          "description": "photo, clipart, lineart, face or demotivator"
+        },
+        {
+          "name": "color",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "color",
+            "gray",
+            "red",
+            "green",
+            "blue",
+            "white",
+            "black"
+          ],
+          "description": "color (colour pictures only), gray (black and white), red, green, blue, white or black"
+        },
+        {
+          "name": "file_type",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "jpg",
+            "png",
+            "gif"
+          ],
+          "description": "jpg, png or gif (animated)"
+        },
+        {
+          "name": "time_range",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "past_week"
+          ],
+          "description": "past_week = only pictures found in the last 7 days"
+        },
+        {
+          "name": "site",
+          "required": false,
+          "type": "string",
+          "description": "results from one site only: a domain (wikipedia.org) or a link of the site"
+        }
+      ],
+      "title": "Image Search",
+      "description": "30 images a page with full-size link, size and source page"
+    },
+    {
+      "path": "/images/reverse-search",
+      "params": [
+        {
+          "name": "image",
+          "required": true,
+          "type": "string",
+          "description": "a direct link of the picture to search by (Yandex downloads it, so it must be public)"
+        },
+        {
+          "name": "page",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30,
+          "default": 1,
+          "description": "page of the pages holding the picture and of the similar pictures, 40 similar pictures each (1 to 30)"
+        }
+      ],
+      "title": "Reverse Image Search",
+      "description": "Pages holding a picture, 1,200 similar pictures, tags and sizes"
+    },
+    {
+      "path": "/videos/search",
+      "params": [
+        {
+          "name": "query",
+          "required": true,
+          "type": "string",
+          "description": "the search text, as typed into Yandex (its operators work: \"exact phrase\", -word, site:)"
+        },
+        {
+          "name": "page",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 1,
+          "description": "result page, 20 videos each (1 to 50)"
+        },
+        {
+          "name": "duration",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "short",
+            "medium",
+            "long"
+          ],
+          "description": "short (under 10 minutes), medium (10 to 65 minutes) or long (over 65 minutes); Yandex's own filter, and medium and long often find only a few videos"
+        },
+        {
+          "name": "time_range",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "past_day",
+            "past_week"
+          ],
+          "description": "only videos from this period: past_day or past_week"
+        },
+        {
+          "name": "sort_by",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "best_match",
+            "newest_first"
+          ],
+          "default": "",
+          "description": "best_match (default) or newest_first"
+        }
+      ],
+      "title": "Video Search",
+      "description": "20 videos a page with channel, duration, views and embed link"
+    }
+  ],
+  "duckduckgo": [
+    {
+      "path": "/search",
+      "params": [
+        {
+          "name": "query",
+          "required": true,
+          "type": "string",
+          "description": "what to search for, as typed into duckduckgo's search box (its operators work: site:example.com, \"exact phrase\")"
+        },
+        {
+          "name": "page",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 1,
+          "description": "the result page, from 1 (10 results on the first page, 15 on every later one per page); a page past the end is empty"
+        },
+        {
+          "name": "region",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "ar-es",
+            "at-de",
+            "au-en",
+            "be-fr",
+            "be-nl",
+            "bg-bg",
+            "br-pt",
+            "ca-en",
+            "ca-fr",
+            "ch-de",
+            "ch-fr",
+            "cl-es",
+            "cn-zh",
+            "co-es",
+            "ct-ca",
+            "cz-cs",
+            "de-de",
+            "dk-da",
+            "ee-et",
+            "es-ca",
+            "es-es",
+            "fi-fi",
+            "fr-fr",
+            "gr-el",
+            "hk-tzh",
+            "hr-hr",
+            "hu-hu",
+            "id-en",
+            "ie-en",
+            "il-en",
+            "in-en",
+            "is-is",
+            "it-it",
+            "jp-jp",
+            "kr-kr",
+            "lt-lt",
+            "lv-lv",
+            "mx-es",
+            "my-en",
+            "nl-nl",
+            "no-no",
+            "nz-en",
+            "pe-es",
+            "ph-en",
+            "pk-en",
+            "pl-pl",
+            "pt-pt",
+            "ro-ro",
+            "ru-ru",
+            "se-sv",
+            "sg-en",
+            "sk-sk",
+            "sl-sl",
+            "th-en",
+            "tr-tr",
+            "tw-tzh",
+            "ua-uk",
+            "uk-en",
+            "us-en",
+            "us-es",
+            "vn-en",
+            "xa-ar",
+            "za-en"
+          ],
+          "default": "us-en",
+          "description": "the region whose results to return, as a duckduckgo region code: us-en (default), uk-en, de-de, fr-fr, in-en, jp-jp, ..."
+        },
+        {
+          "name": "safe_search",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "strict",
+            "moderate",
+            "off"
+          ],
+          "default": "moderate",
+          "description": "the adult-content filter: strict, moderate (default) or off"
+        },
+        {
+          "name": "time",
+          "required": false,
+          "type": "string",
+          "description": "only results from the past day, week, month or year, or between two dates written 2024-01-01..2024-03-31"
+        }
+      ],
+      "title": "Web Search",
+      "description": "Results with sitelinks, ads, product ads, knowledge panel and AI answer"
+    },
+    {
+      "path": "/search/suggestions",
+      "params": [
+        {
+          "name": "query",
+          "required": true,
+          "type": "string",
+          "description": "the text typed so far, e.g. \"coffee ma\""
+        },
+        {
+          "name": "region",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "ar-es",
+            "at-de",
+            "au-en",
+            "be-fr",
+            "be-nl",
+            "bg-bg",
+            "br-pt",
+            "ca-en",
+            "ca-fr",
+            "ch-de",
+            "ch-fr",
+            "cl-es",
+            "cn-zh",
+            "co-es",
+            "ct-ca",
+            "cz-cs",
+            "de-de",
+            "dk-da",
+            "ee-et",
+            "es-ca",
+            "es-es",
+            "fi-fi",
+            "fr-fr",
+            "gr-el",
+            "hk-tzh",
+            "hr-hr",
+            "hu-hu",
+            "id-en",
+            "ie-en",
+            "il-en",
+            "in-en",
+            "is-is",
+            "it-it",
+            "jp-jp",
+            "kr-kr",
+            "lt-lt",
+            "lv-lv",
+            "mx-es",
+            "my-en",
+            "nl-nl",
+            "no-no",
+            "nz-en",
+            "pe-es",
+            "ph-en",
+            "pk-en",
+            "pl-pl",
+            "pt-pt",
+            "ro-ro",
+            "ru-ru",
+            "se-sv",
+            "sg-en",
+            "sk-sk",
+            "sl-sl",
+            "th-en",
+            "tr-tr",
+            "tw-tzh",
+            "ua-uk",
+            "uk-en",
+            "us-en",
+            "us-es",
+            "vn-en",
+            "xa-ar",
+            "za-en"
+          ],
+          "default": "us-en",
+          "description": "the region whose results to return, as a duckduckgo region code: us-en (default), uk-en, de-de, fr-fr, in-en, jp-jp, ..."
+        },
+        {
+          "name": "type",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "web",
+            "images",
+            "videos",
+            "maps"
+          ],
+          "default": "web",
+          "description": "the search tab the suggestions are for: web (default), images, videos or maps"
+        }
+      ],
+      "title": "Search Suggestions",
+      "description": "Up to 8 suggestions from DuckDuckGo's search box as you type"
+    },
+    {
+      "path": "/images/search",
+      "params": [
+        {
+          "name": "query",
+          "required": true,
+          "type": "string",
+          "description": "what to search for, as typed into duckduckgo's search box (its operators work: site:example.com, \"exact phrase\")"
+        },
+        {
+          "name": "page",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10,
+          "default": 1,
+          "description": "the result page, from 1 (about 100 images per page); a page past the end is empty"
+        },
+        {
+          "name": "region",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "ar-es",
+            "at-de",
+            "au-en",
+            "be-fr",
+            "be-nl",
+            "bg-bg",
+            "br-pt",
+            "ca-en",
+            "ca-fr",
+            "ch-de",
+            "ch-fr",
+            "cl-es",
+            "cn-zh",
+            "co-es",
+            "ct-ca",
+            "cz-cs",
+            "de-de",
+            "dk-da",
+            "ee-et",
+            "es-ca",
+            "es-es",
+            "fi-fi",
+            "fr-fr",
+            "gr-el",
+            "hk-tzh",
+            "hr-hr",
+            "hu-hu",
+            "id-en",
+            "ie-en",
+            "il-en",
+            "in-en",
+            "is-is",
+            "it-it",
+            "jp-jp",
+            "kr-kr",
+            "lt-lt",
+            "lv-lv",
+            "mx-es",
+            "my-en",
+            "nl-nl",
+            "no-no",
+            "nz-en",
+            "pe-es",
+            "ph-en",
+            "pk-en",
+            "pl-pl",
+            "pt-pt",
+            "ro-ro",
+            "ru-ru",
+            "se-sv",
+            "sg-en",
+            "sk-sk",
+            "sl-sl",
+            "th-en",
+            "tr-tr",
+            "tw-tzh",
+            "ua-uk",
+            "uk-en",
+            "us-en",
+            "us-es",
+            "vn-en",
+            "xa-ar",
+            "za-en"
+          ],
+          "default": "us-en",
+          "description": "the region whose results to return, as a duckduckgo region code: us-en (default), uk-en, de-de, fr-fr, in-en, jp-jp, ..."
+        },
+        {
+          "name": "safe_search",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "default": "on",
+          "description": "the adult-content filter: on (default) or off (the image search has these two levels)"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "small",
+            "medium",
+            "large",
+            "wallpaper"
+          ],
+          "description": "image size: small, medium, large or wallpaper"
+        },
+        {
+          "name": "color",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "color",
+            "monochrome",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "blue",
+            "purple",
+            "pink",
+            "brown",
+            "black",
+            "gray",
+            "teal",
+            "white"
+          ],
+          "description": "color (any color photo), monochrome, or a dominant color: red, orange, yellow, green, blue, purple, pink, brown, black, gray, teal, white"
+        },
+        {
+          "name": "type",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "photo",
+            "clipart",
+            "gif",
+            "transparent",
+            "line_drawing"
+          ],
+          "description": "kind of image: photo, clipart, gif, transparent or line_drawing"
+        },
+        {
+          "name": "layout",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "square",
+            "tall",
+            "wide"
+          ],
+          "description": "shape: square, tall or wide"
+        },
+        {
+          "name": "license",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "any",
+            "public_domain",
+            "share",
+            "share_commercially",
+            "modify",
+            "modify_commercially"
+          ],
+          "description": "usage rights: any (all Creative Commons), public_domain, share, share_commercially, modify or modify_commercially"
+        },
+        {
+          "name": "time",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "day",
+            "week",
+            "month",
+            "year"
+          ],
+          "description": "only images found in the past day, week, month or year"
+        }
+      ],
+      "title": "Image Search",
+      "description": "100 images a page with size, color, type, layout and license filters"
+    },
+    {
+      "path": "/videos/search",
+      "params": [
+        {
+          "name": "query",
+          "required": true,
+          "type": "string",
+          "description": "what to search for, as typed into duckduckgo's search box (its operators work: site:example.com, \"exact phrase\")"
+        },
+        {
+          "name": "page",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10,
+          "default": 1,
+          "description": "the result page, from 1 (60 videos per page); a page past the end is empty"
+        },
+        {
+          "name": "region",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "ar-es",
+            "at-de",
+            "au-en",
+            "be-fr",
+            "be-nl",
+            "bg-bg",
+            "br-pt",
+            "ca-en",
+            "ca-fr",
+            "ch-de",
+            "ch-fr",
+            "cl-es",
+            "cn-zh",
+            "co-es",
+            "ct-ca",
+            "cz-cs",
+            "de-de",
+            "dk-da",
+            "ee-et",
+            "es-ca",
+            "es-es",
+            "fi-fi",
+            "fr-fr",
+            "gr-el",
+            "hk-tzh",
+            "hr-hr",
+            "hu-hu",
+            "id-en",
+            "ie-en",
+            "il-en",
+            "in-en",
+            "is-is",
+            "it-it",
+            "jp-jp",
+            "kr-kr",
+            "lt-lt",
+            "lv-lv",
+            "mx-es",
+            "my-en",
+            "nl-nl",
+            "no-no",
+            "nz-en",
+            "pe-es",
+            "ph-en",
+            "pk-en",
+            "pl-pl",
+            "pt-pt",
+            "ro-ro",
+            "ru-ru",
+            "se-sv",
+            "sg-en",
+            "sk-sk",
+            "sl-sl",
+            "th-en",
+            "tr-tr",
+            "tw-tzh",
+            "ua-uk",
+            "uk-en",
+            "us-en",
+            "us-es",
+            "vn-en",
+            "xa-ar",
+            "za-en"
+          ],
+          "default": "us-en",
+          "description": "the region whose results to return, as a duckduckgo region code: us-en (default), uk-en, de-de, fr-fr, in-en, jp-jp, ..."
+        },
+        {
+          "name": "safe_search",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "strict",
+            "moderate",
+            "off"
+          ],
+          "default": "moderate",
+          "description": "the adult-content filter: strict, moderate (default) or off"
+        },
+        {
+          "name": "duration",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "short",
+            "medium",
+            "long"
+          ],
+          "description": "video length: short (under about 5 minutes), medium (5 to 20 minutes) or long (over 20 minutes)"
+        },
+        {
+          "name": "time",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "day",
+            "week",
+            "month"
+          ],
+          "description": "only videos published in the past day, week or month"
+        }
+      ],
+      "title": "Video Search",
+      "description": "60 videos a page with duration, views, publisher and date"
+    },
+    {
+      "path": "/news/search",
+      "params": [
+        {
+          "name": "query",
+          "required": true,
+          "type": "string",
+          "description": "what to search for, as typed into duckduckgo's search box (its operators work: site:example.com, \"exact phrase\")"
+        },
+        {
+          "name": "page",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10,
+          "default": 1,
+          "description": "the result page, from 1 (up to 30 articles per page); a page past the end is empty"
+        },
+        {
+          "name": "region",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "ar-es",
+            "at-de",
+            "au-en",
+            "be-fr",
+            "be-nl",
+            "bg-bg",
+            "br-pt",
+            "ca-en",
+            "ca-fr",
+            "ch-de",
+            "ch-fr",
+            "cl-es",
+            "cn-zh",
+            "co-es",
+            "ct-ca",
+            "cz-cs",
+            "de-de",
+            "dk-da",
+            "ee-et",
+            "es-ca",
+            "es-es",
+            "fi-fi",
+            "fr-fr",
+            "gr-el",
+            "hk-tzh",
+            "hr-hr",
+            "hu-hu",
+            "id-en",
+            "ie-en",
+            "il-en",
+            "in-en",
+            "is-is",
+            "it-it",
+            "jp-jp",
+            "kr-kr",
+            "lt-lt",
+            "lv-lv",
+            "mx-es",
+            "my-en",
+            "nl-nl",
+            "no-no",
+            "nz-en",
+            "pe-es",
+            "ph-en",
+            "pk-en",
+            "pl-pl",
+            "pt-pt",
+            "ro-ro",
+            "ru-ru",
+            "se-sv",
+            "sg-en",
+            "sk-sk",
+            "sl-sl",
+            "th-en",
+            "tr-tr",
+            "tw-tzh",
+            "ua-uk",
+            "uk-en",
+            "us-en",
+            "us-es",
+            "vn-en",
+            "xa-ar",
+            "za-en"
+          ],
+          "default": "us-en",
+          "description": "the region whose results to return, as a duckduckgo region code: us-en (default), uk-en, de-de, fr-fr, in-en, jp-jp, ..."
+        },
+        {
+          "name": "safe_search",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "strict",
+            "moderate",
+            "off"
+          ],
+          "default": "moderate",
+          "description": "the adult-content filter: strict, moderate (default) or off"
+        },
+        {
+          "name": "time",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "day",
+            "week",
+            "month"
+          ],
+          "description": "only articles of the past day, week or month"
+        }
+      ],
+      "title": "News Search",
+      "description": "30 articles a page with source, excerpt and publish time"
+    },
+    {
+      "path": "/places/search",
+      "params": [
+        {
+          "name": "query",
+          "required": true,
+          "type": "string",
+          "description": "what to find and where: \"pizza in new york\", \"hotels in paris france\", \"eiffel tower\"; with latitude and longitude the place can be left out (\"dentist\")"
+        },
+        {
+          "name": "latitude",
+          "required": false,
+          "type": "number",
+          "description": "search around this point (with longitude): its latitude in degrees, e.g. 51.5074"
+        },
+        {
+          "name": "longitude",
+          "required": false,
+          "type": "number",
+          "description": "search around this point (with latitude): its longitude in degrees, e.g. -0.1278"
+        }
+      ],
+      "title": "Places Search",
+      "description": "Up to 20 businesses with phone, website, rating, reviews and hours"
+    }
   ]
 }

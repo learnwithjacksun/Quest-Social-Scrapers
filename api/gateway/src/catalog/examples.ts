@@ -49,6 +49,13 @@ export const EXAMPLES: Record<string, Record<string, string>> = {
     query: "ai",
     tag: "photography",
   },
+  yandex: {
+    query: "nasa",
+    image: "https://upload.wikimedia.org/wikipedia/commons/a/a3/Eq_it-na_pizza-margherita_sep2005_sml.jpg",
+  },
+  duckduckgo: {
+    query: "nasa",
+  },
 };
 
 /** Per-action overrides, where an action needs a special kind of item. */
