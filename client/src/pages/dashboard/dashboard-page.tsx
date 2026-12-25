@@ -9,7 +9,7 @@ import { bytes, num } from '@/lib/format'
 import { type Usage, useMe } from '@/lib/gateway'
 import { useTitle } from '@/lib/use-title'
 
-const PLATFORM_NAME: Record<string, string> = { tiktok: 'TikTok', youtube: 'YouTube', twitter: 'X', instagram: 'Instagram', threads: 'Threads' }
+const PLATFORM_NAME: Record<string, string> = { tiktok: 'TikTok', youtube: 'YouTube', twitter: 'X', instagram: 'Instagram', threads: 'Threads', yandex: 'Yandex', duckduckgo: 'DuckDuckGo' }
 
 const STEPS = [
   ['/developers', Key01Icon, 'Your API keys', 'Create, replace or revoke the keys your apps use.'],

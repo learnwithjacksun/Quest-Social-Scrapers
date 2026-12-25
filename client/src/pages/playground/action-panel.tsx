@@ -44,6 +44,7 @@ export function ActionPanel({ platform, action }: { platform: PlatformCatalog; a
                 endpoint <code className="text-ink">GET {action.endpoint}</code>
               </span>
               {action.paginated && <span>pages with cursor</span>}
+              {!action.paginated && action.params.some((p) => p.name === 'page') && <span>pages with page</span>}
               {action.unified && (
                 <span>
                   unified: <code className="text-ink">{action.unified.route}</code>
@@ -66,8 +67,8 @@ export function ActionPanel({ platform, action }: { platform: PlatformCatalog; a
         ranWith={ranWith}
         result={run.data}
         running={run.isPending}
-        onNextPage={(cursor) => {
-          const next = { ...values, cursor }
+        onNextPage={(page) => {
+          const next = { ...values, ...page }
           setValues(next)
           submit(next)
         }}

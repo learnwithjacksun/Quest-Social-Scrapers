@@ -1,10 +1,10 @@
-import { Bot, GrammyError, InlineKeyboard } from "grammy";
-import { AiError, aiState, coolingDown, reply as aiReply, rewrite, transcribe, translate, usageToday, vibeCheck } from "./ai.js";
-import { ApiError, downloadUrlToFile, findProfiles, getCommentTexts, getMedia, getPost, getProfile, getUserPosts, searchPosts } from "./api.js";
-import { buildCaption, splitText } from "./caption.js";
+import { Bot, InlineKeyboard } from "grammy";
+import { AiError, aiState, answerFromWeb, coolingDown, reply as aiReply, rewrite, transcribe, translate, usageToday, vibeCheck } from "./ai.js";
+import { ApiError, downloadUrlToFile, findProfiles, getCommentTexts, getMedia, getPost, getProfile, getUserPosts, searchPosts, webSearch } from "./api.js";
+import { buildCaption } from "./caption.js";
 import { config } from "./config.js";
 import { ffmpegState } from "./ffmpeg.js";
-import { parseSearchIntent, platformFromWord } from "./intent.js";
+import { parseSearchIntent, parseWebIntent, platformFromWord } from "./intent.js";
 import { classifyLink, findHandle, findLink } from "./links.js";
 import {
   allowAi,
@@ -25,21 +25,18 @@ import {
   tryLock,
   unlock,
 } from "./pending.js";
-import { ADMIN_HELP, adminCommands, aiErrorLine, errorLine, escapeHtml, help, LANGS, languageName, say, startAgain, startHello, STYLES, welcome } from "./persona.js";
+import { ADMIN_HELP, adminCommands, aiErrorLine, escapeHtml, help, LANGS, languageName, say, startAgain, startHello, STYLES, welcome } from "./persona.js";
 import { schedulerState } from "./scheduler.js";
-import { sendAudioTrack, sendPost } from "./send.js";
+import { qualityOrder, sendAudioTrack, sendPost, shortLabel, sizeLabel } from "./send.js";
 import { callName, DAILY_KINDS, getUser, touch, updateUser, userCount } from "./store.js";
+import { compact, friendlyError, keepTyping, PLATFORM_TROUBLE, replyTo, safeDelete, safeEdit, sendLongText } from "./tg.js";
 import { TooLongError, transcriptFor } from "./transcript.js";
+import { placesNearMe, registerWeb, runWebSearch } from "./web.js";
 import { backupEnabled, backupMedia, hasFfmpeg, youtubeId } from "./youtube.js";
 
 const PLATFORM = { tiktok: "TikTok", youtube: "YouTube", instagram: "Instagram", threads: "Threads", twitter: "X" };
 const PLATFORM_ICON = { tiktok: "🎵", youtube: "▶️", instagram: "📸", threads: "🧵", twitter: "𝕏" };
 const SEARCHABLE = ["tiktok", "youtube", "instagram", "threads"];
-
-export function friendlyError(err) {
-  if (err instanceof ApiError) return errorLine(err.code, err.message);
-  return errorLine();
-}
 
 /** "TikTok · @alice · 1 video" */
 function describe(media) {
@@ -64,55 +61,33 @@ function choiceKeyboard(id, media) {
   return kb;
 }
 
-async function safeEdit(api, chatId, messageId, text, extra = {}) {
-  try {
-    await api.editMessageText(chatId, messageId, text, extra);
-  } catch (err) {
-    if (!(err instanceof GrammyError && /not modified/i.test(err.description))) console.warn("edit failed:", err.message);
-  }
+const QUALITY_BUTTONS = 8;
+
+/** The one video a quality can be picked for: a post that is a single video with several qualities. */
+function pickableVideo(media) {
+  const visual = (media.items ?? []).filter((it) => it.kind === "video" || it.kind === "image");
+  const item = visual.length === 1 && visual[0].kind === "video" ? visual[0] : null;
+  return item && (item.qualities ?? []).length > 1 ? item : null;
 }
 
-async function safeDelete(api, chatId, messageId) {
-  try {
-    await api.deleteMessage(chatId, messageId);
-  } catch {
-    // already gone, or too old to delete
-  }
-}
-
-/** Shows "sending a video…" in the chat header while working. */
-function keepTyping(api, chatId, action) {
-  const tick = () => api.sendChatAction(chatId, action).catch(() => {});
-  tick();
-  const timer = setInterval(tick, 4000);
-  return () => clearInterval(timer);
-}
-
-const replyTo = (id) => (id ? { reply_parameters: { message_id: id, allow_sending_without_reply: true } } : {});
-
-/** Sends text split at 4096 characters, each part replying to the one before. Returns the first and last message. */
-async function sendLongText(api, chatId, text, { replyTo: to = null, lastKeyboard = null } = {}) {
-  const parts = splitText(text);
-  let first = null;
-  let last = null;
-  for (const [i, part] of parts.entries()) {
-    last = await api.sendMessage(chatId, part, {
-      link_preview_options: { is_disabled: true },
-      ...replyTo(to),
-      ...(lastKeyboard && i === parts.length - 1 ? { reply_markup: lastKeyboard } : {}),
+/** ⚡ Best that fits, then each quality ("1080p · H.265 · 10 MB"), highest first. Over the limit: "· 🔗 link". */
+function qualityKeyboard(id, item) {
+  const kb = new InlineKeyboard().text(say.bestFitButton, `ql:${id}:b`).row();
+  const all = item.qualities ?? [];
+  qualityOrder(item)
+    .slice(0, QUALITY_BUTTONS)
+    .forEach((q) => {
+      const tooBig = typeof q.size_bytes === "number" && q.size_bytes > config.maxUploadBytes;
+      const label = [shortLabel(q), sizeLabel(q) ?? "? MB"].join(" · ") + (tooBig ? " · 🔗 link" : "");
+      kb.text(label, `ql:${id}:${all.indexOf(q)}`).row();
     });
-    first ??= last;
-    to = last.message_id;
-  }
-  return { first, last };
+  return kb.text(say.backButton, `qb:${id}`);
 }
 
 const logAiProblem = (err) => {
   if (!(err instanceof AiError)) console.error("AI failed:", err);
   else if (["bad_key", "model_not_found", "failed"].includes(err.code)) console.error(`AI ${err.code}: ${err.message}`);
 };
-
-const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 
 // ---- download ---------------------------------------------------------------------------------
 
@@ -233,9 +208,6 @@ async function showResults(api, { chatId, statusId, userId, heading, posts }) {
   const text = `${heading}\n\n${posts.map((p, i) => resultLine(p, i + 1)).join("\n\n")}`;
   await safeEdit(api, chatId, statusId, text, { reply_markup: kb, link_preview_options: { is_disabled: true } });
 }
-
-/** Errors that mean "this platform can't search right now", so the others are tried. */
-const PLATFORM_TROUBLE = new Set(["platform_blocked", "platform_down", "upstream_error", "upstream_timeout", "scraper_unavailable", "rate_limited"]);
 
 /** Runs a search. If one platform's search is down, says so and searches the rest. */
 async function runSearch(api, { chatId, userId, query, platform }) {
@@ -370,6 +342,11 @@ async function chat(api, { chatId, from, text }) {
       await runSearch(api, { chatId, userId, query, platform });
       return;
     }
+    if (answer.web) {
+      stopTyping();
+      await answerWithWeb(api, { chatId, from, text, query: answer.web.query });
+      return;
+    }
     pushExchange(userId, text, answer.text);
     await sendLongText(api, chatId, answer.text);
   } catch (err) {
@@ -381,6 +358,37 @@ async function chat(api, { chatId, from, text }) {
   } finally {
     stopTyping();
     unlock(`ai:${userId}`);
+  }
+}
+
+/**
+ * The AI asked for the web: search it, then let the AI answer from the results, with the
+ * sources below. When there are no results or the AI can't write the answer, the list is shown.
+ */
+async function answerWithWeb(api, { chatId, from, text, query }) {
+  const userId = from.id;
+  const stopTyping = keepTyping(api, chatId, "typing");
+  try {
+    const found = await webSearch(query).catch(() => null);
+    if (!found?.results.length || !allowAi(userId)) {
+      pushExchange(userId, text, `(looked up "${query}" on the web and showed the results)`);
+      stopTyping();
+      return await runWebSearch(api, { chatId, userId, kind: "web", query });
+    }
+    const history = [...getHistory(userId), { role: "user", text }];
+    let answerText;
+    try {
+      answerText = await answerFromWeb(history, from.first_name, getUser(userId)?.address ?? null, query, found.results);
+    } catch (err) {
+      logAiProblem(err);
+      stopTyping();
+      return await runWebSearch(api, { chatId, userId, kind: "web", query });
+    }
+    pushExchange(userId, text, answerText);
+    const sources = found.results.slice(0, 3).map((r) => `• ${r.link}`).join("\n");
+    await sendLongText(api, chatId, `${answerText}\n\n${say.webSources()}\n${sources}`);
+  } finally {
+    stopTyping();
   }
 }
 
@@ -397,6 +405,9 @@ async function handleText(api, { chatId, chatType, from, text, message = null, r
   if (chatType !== "private") return;
   const handle = findHandle(text);
   if (handle) return findCreator(api, { chatId, userId: from.id, handle });
+  const web = parseWebIntent(text);
+  if (web?.nearMe) return placesNearMe(api, { chatId, chatType, userId: from.id, query: web.query });
+  if (web) return runWebSearch(api, { chatId, userId: from.id, kind: web.kind, query: web.query });
   const intent = parseSearchIntent(text);
   if (intent) return runSearch(api, { chatId, userId: from.id, ...intent });
   if (aiState.enabled) return chat(api, { chatId, from, text: text.trim().slice(0, 2000) });
@@ -538,6 +549,9 @@ export function createBot() {
     await runSearch(ctx.api, { chatId: ctx.chat.id, userId: ctx.from.id, query, platform: first ?? "all" });
   }));
 
+  // /web /img /news /video /places, ➡️ More, shared locations (before the text handler below)
+  registerWeb(bot, { background });
+
   // admin: is everything working?
   bot.command("status", async (ctx) => {
     if (!isAdmin(ctx)) return;
@@ -594,19 +608,57 @@ export function createBot() {
     await handleVoice(ctx);
   }));
 
-  // just video / + caption / audio
-  bot.callbackQuery(/^([vca]):([\w-]+)$/, background(async (ctx) => {
-    const [, mode, id] = ctx.match;
+  /** The checks every download button makes. Returns the pending entry, or null (after answering). */
+  async function pendingFor(ctx, id) {
     const entry = peekPending(id);
     if (!entry) {
       await ctx.answerCallbackQuery({ text: say.expired() });
       await ctx.editMessageReplyMarkup().catch(() => {});
-      return;
+      return null;
     }
     if (entry.userId !== ctx.from.id) {
       await ctx.answerCallbackQuery({ text: say.notYours() });
+      return null;
+    }
+    return entry;
+  }
+
+  // just video / + caption / audio. A single video with several qualities asks which one first.
+  bot.callbackQuery(/^([vca]):([\w-]+)$/, background(async (ctx) => {
+    const [, mode, id] = ctx.match;
+    const entry = await pendingFor(ctx, id);
+    if (!entry) return;
+    const item = mode === "a" ? null : pickableVideo(entry.media);
+    if (item) {
+      entry.mode = mode;
+      await ctx.answerCallbackQuery();
+      await ctx.editMessageText(say.pickQuality(config.maxUploadBytes), { reply_markup: qualityKeyboard(id, item) }).catch(() => {});
       return;
     }
+    await deliver(ctx, id, entry, mode, null);
+  }));
+
+  // a quality from the picker: ql:<id>:<index> or ql:<id>:b (best that fits)
+  bot.callbackQuery(/^ql:([\w-]+):(\d+|b)$/, background(async (ctx) => {
+    const [, id, pick] = ctx.match;
+    const entry = await pendingFor(ctx, id);
+    if (!entry) return;
+    const quality = pick === "b" ? null : (pickableVideo(entry.media)?.qualities?.[Number(pick)] ?? null);
+    if (pick !== "b" && !quality) return void (await ctx.answerCallbackQuery({ text: say.expired() }));
+    await deliver(ctx, id, entry, entry.mode ?? "v", quality);
+  }));
+
+  // ‹ Back from the picker to video / caption / audio
+  bot.callbackQuery(/^qb:([\w-]+)$/, async (ctx) => {
+    const id = ctx.match[1];
+    const entry = await pendingFor(ctx, id);
+    if (!entry) return;
+    await ctx.answerCallbackQuery();
+    await ctx.editMessageText(say.choose(describe(entry.media)), { reply_markup: choiceKeyboard(id, entry.media) }).catch(() => {});
+  });
+
+  /** Downloads and sends the post: audio only (mode a), media (v), or media + caption (c). */
+  async function deliver(ctx, id, entry, mode, quality) {
     if (!tryLock(entry.userId)) {
       await ctx.answerCallbackQuery({ text: say.busy() });
       return;
@@ -639,6 +691,7 @@ export function createBot() {
         chatId,
         link,
         media,
+        quality,
         maxBytes: config.maxUploadBytes,
         replyTo: requestMessageId,
         keyboard: withCaption ? null : extrasKeyboard(postId, media),
@@ -675,7 +728,7 @@ export function createBot() {
       stopTyping();
       unlock(entry.userId);
     }
-  }));
+  }
 
   // caption menus: m:<id>:r (styles), m:<id>:t (languages), m:<id>:b (back). No AI, no cost.
   bot.callbackQuery(/^m:([\w-]+):([rtb])$/, async (ctx) => {
@@ -785,6 +838,9 @@ export function createBot() {
     if (q.userId !== ctx.from.id) return void (await ctx.answerCallbackQuery({ text: say.notYours() }));
     await ctx.answerCallbackQuery();
     await ctx.editMessageReplyMarkup().catch(() => {});
+    const web = parseWebIntent(q.text);
+    if (web?.nearMe) return void (await placesNearMe(ctx.api, { chatId: ctx.chat.id, chatType: ctx.chat.type, userId: ctx.from.id, query: web.query }));
+    if (web) return void (await runWebSearch(ctx.api, { chatId: ctx.chat.id, userId: ctx.from.id, kind: web.kind, query: web.query }));
     const intent = parseSearchIntent(q.text) ?? { query: q.text, platform: "all" };
     await runSearch(ctx.api, { chatId: ctx.chat.id, userId: ctx.from.id, ...intent });
   }));

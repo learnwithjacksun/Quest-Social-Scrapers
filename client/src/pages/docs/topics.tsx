@@ -146,6 +146,46 @@ export const TOPICS: Topic[] = [
     ),
   },
   {
+    id: 'search-engines',
+    title: 'Search engines',
+    intro: 'Web, image, video, news and places search from DuckDuckGo and Yandex.',
+    body: () => (
+      <>
+        <Table
+          rows={[
+            row(<C>/v1/duckduckgo/search</C>, 'Web results, plus the quick answer and knowledge panel when there is one.'),
+            row(<C>/v1/duckduckgo/images/search</C>, 'About 100 images a page, with size, color, type and license filters.'),
+            row(<C>/v1/duckduckgo/videos/search</C>, 'Videos with duration, views and publisher.'),
+            row(<C>/v1/duckduckgo/news/search</C>, 'News articles with source and publish time.'),
+            row(<C>/v1/duckduckgo/places/search</C>, 'Businesses near a place or a point: rating, phone, hours.'),
+            row(<C>/v1/yandex/search</C>, 'Yandex web results. Also images, reverse image search and videos.'),
+          ]}
+        />
+        <H>Search the web</H>
+        <CodeTabs request={{ method: 'GET', path: '/v1/duckduckgo/search', query: { query: 'best laptops 2026' } }} />
+        <Response
+          code={`{
+  "current_page": 1,
+  "next": "/search?query=best+laptops+2026&page=2",
+  "results": [
+    { "title": "…", "link": "https://…", "domain": "…", "description": "…" }
+  ],
+  "ai_answer": null,
+  "knowledge_panel": null
+}`}
+        />
+        <H>Find pages that use a picture</H>
+        <CodeTabs request={{ method: 'GET', path: '/v1/yandex/images/reverse-search', query: { image: 'https://example.com/photo.jpg' } }} />
+        <H>Pages</H>
+        <P>
+          These use page numbers, not cursors: send <C>page=2</C>, <C>page=3</C>… while the answer has a <C>next</C>.{' '}
+          <C>/v1/ddg/…</C> works as a short form of <C>/v1/duckduckgo/…</C>.
+        </P>
+        <Try to="/play/duckduckgo/search">Try DuckDuckGo search</Try>
+      </>
+    ),
+  },
+  {
     id: 'jobs',
     title: 'Jobs & webhooks',
     intro: 'For big pulls, like thousands of comments.',

@@ -27,8 +27,19 @@ const BRANDS: Record<string, Brand> = {
     logo: mono(BRAND_PATHS.instagram),
   },
   threads: { tile: 'bg-black', logo: mono(BRAND_PATHS.threads) },
+  duckduckgo: { tile: 'bg-[#DE5833]', logo: mono(BRAND_PATHS.duckduckgo) },
+  // Simple Icons only has Yandex's wide wordmark; its app icon is a white Я on red
+  yandex: {
+    tile: 'bg-[#FC3F1D]',
+    logo: (
+      <text x="12" y="19.5" textAnchor="middle" fontSize="21" fontWeight="700" fontFamily="Arial, Helvetica, sans-serif" fill="#fff">
+        Я
+      </text>
+    ),
+  },
 }
 BRANDS.x = BRANDS.twitter
+BRANDS.ddg = BRANDS.duckduckgo
 
 export function PlatformBadge({ platform, size = 'md' }: { platform: string; size?: 'sm' | 'md' | 'lg' }) {
   const brand = BRANDS[platform]

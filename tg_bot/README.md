@@ -1,7 +1,7 @@
 # Jackson (@tryjackson_bot)
 
-A Telegram bot that downloads TikTok, YouTube, Instagram, Threads and X posts through the
-scraper API gateway (`../api`). Plain JavaScript (ES modules), Node 22.9+, grammY.
+A Telegram bot that downloads TikTok, YouTube, Instagram, Threads and X posts, and searches
+the web (DuckDuckGo, with Yandex as backup), through the scraper API gateway (`../api`). Plain JavaScript (ES modules), Node 22.9+, grammY.
 
 Jackson is nonchalant, lazy and dry, but he always delivers. Capitals are the only formal thing about him. Every line he says, and the
 instructions that give the AI his character, live in `src/persona.js`.
@@ -10,11 +10,16 @@ instructions that give the AI his character, live in `src/persona.js`.
 
 | Send | Jackson |
 |---|---|
-| a post link | 🎬 Just video · 📝 With caption · 🎵 Audio (when the post has a sound track) |
+| a post link | 🎬 Just video · 📝 With caption · 🎵 Audio (when the post has a sound track). A single video then asks for the quality ("1080p · H.265 · 10 MB", ⚡ Best that fits); one over 50 MB comes as its signed download link (valid 30 min) instead of a smaller file |
 | a profile link, or `@handle` | creator card (avatar, followers, bio) and 📼 latest posts with ⬇️ buttons; `@handle` checks every platform |
 | "find cats on tiktok", "#fyp", `/search tiktok cats` | search through the gateway, no AI needed; if one platform's search is down, he searches the others |
+| "search the web for …", "google …", `/web …` | web results with links, DuckDuckGo's quick answer, ⬇️ for video links, ➡️ More |
+| "pictures of …", "… wallpapers", `/img …` | an album of 10 pictures, their sources, ➡️ More |
+| "news about …", "… news", `/news …` | headlines with source and time |
+| `/video …` | videos from the whole web, ⬇️ for the ones Jackson can download |
+| "pizza near me", "hotels in Lekki", `/places …`, a shared 📍 location | places with rating, address, phone, opening state and a map link; "near me" asks for the location once (kept 15 min) |
 | a voice note | Whisper writes it down, then it's handled like typed text |
-| anything else | chat (AI) |
+| anything else | chat (AI); for things that change (news, scores, prices) the AI searches the web, answers from the results, and lists the sources |
 
 Under captions: ✍️ Rewrite (6 styles, 🔁 again) and 🌐 Translate. Under videos: 📝 Transcript
 and 💬 Vibe check (an AI summary of the comments). `/me` sets how Jackson addresses you and which
@@ -47,7 +52,8 @@ for people who've been away 18 h or more (10:00–21:00). All times are in `BOT_
 Groq first, then a second Groq model, then Gemini. A provider that just failed is skipped for
 a minute. Voice notes and transcripts use Groq Whisper (`whisper-large-v3-turbo`).
 
-**Search never needs AI.** Without any key, links, search, creators and 🎵 still work.
+**Search never needs AI.** Without any key, links, search (posts and the web), places, creators and 🎵 still work.
+An answer from the web costs two AI calls (the search request, then the answer).
 
 **Limits:**
 - 20 AI answers per person per 10 minutes
@@ -119,11 +125,13 @@ src/bot.js            commands, messages, buttons
 src/persona.js        Jackson's voice and the AI instructions
 src/ai.js             AI chain (Groq → Gemini), Whisper, rewrite/translate, vibe check, daily lines
 src/api.js            gateway client
-src/send.js           downloads and uploads, MP3
+src/send.js           downloads and uploads, qualities, MP3
+src/web.js            web, pictures, news, videos, places (DuckDuckGo → Yandex)
+src/tg.js             small Telegram helpers (edit, typing, long texts)
 src/transcript.js     📝 transcripts
 src/youtube.js        YouTube backup (RapidAPI)
 src/ffmpeg.js         finds or downloads ffmpeg
-src/intent.js         plain search requests, no AI
+src/intent.js         plain search requests (posts and the web), no AI
 src/links.js          link finding, post vs profile, @handle
 src/scheduler.js      daily messages
 src/daily-content.js  quotes, facts, fallback lines

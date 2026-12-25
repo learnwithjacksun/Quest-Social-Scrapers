@@ -200,6 +200,109 @@ async function searchUnified(platform, query, limit) {
   return interleave([body.items ?? []], limit);
 }
 
+// ---- the web: DuckDuckGo first, Yandex when DuckDuckGo can't answer ------------------------------
+
+/** Answers that mean "this engine can't search right now" (so the other one is asked). */
+const ENGINE_TROUBLE = new Set(["platform_blocked", "platform_down", "upstream_error", "upstream_timeout", "scraper_unavailable", "rate_limited", "not_found"]);
+
+/** Asks DuckDuckGo, then (when it's blocked or down, and there is one) Yandex. Returns { engine, body }. */
+async function askEngines(ddgPath, yandexPath, params) {
+  try {
+    return { engine: "duckduckgo", body: await getJson(`/v1/duckduckgo${ddgPath}`, params) };
+  } catch (err) {
+    if (!yandexPath || !(err instanceof ApiError) || !ENGINE_TROUBLE.has(err.code)) throw err;
+    console.warn(`DuckDuckGo ${ddgPath} failed (${err.code}); asking Yandex`);
+    try {
+      return { engine: "yandex", body: await getJson(`/v1/yandex${yandexPath}`, params) };
+    } catch {
+      throw err; // report DuckDuckGo's problem
+    }
+  }
+}
+
+const hasNext = (body) => Boolean(body?.next ?? body?.pagination?.has_next);
+const str = (v) => (typeof v === "string" && v.trim() ? v.trim() : null);
+/** A link given as a string or as { link }. */
+const linkOf = (v) => (typeof v === "string" ? str(v) : typeof v?.link === "string" ? str(v.link) : null);
+
+/** Web results: { engine, results: [{ title, link, domain, description }], answer: { text, source, link } | null, hasNext }. */
+export async function webSearch(query, page = 1) {
+  const { engine, body } = await askEngines("/search", "/search", { query, page });
+  const results = (body.results ?? [])
+    .filter((r) => r?.link)
+    .map((r) => ({ title: str(r.title) ?? r.link, link: r.link, domain: str(r.domain), description: str(r.description) }));
+  let answer = null;
+  const ai = body.ai_answer;
+  const panel = body.knowledge_panel;
+  if (str(ai?.text)) answer = { text: ai.text.trim(), source: str(ai.sources?.[0]?.site) ?? str(ai.sources?.[0]?.title), link: ai.sources?.[0]?.link ?? null };
+  else if (str(panel?.description)) answer = { text: panel.description.trim(), source: str(panel.source), link: panel.source_link ?? null };
+  return { engine, results, answer, hasNext: hasNext(body) };
+}
+
+/** Images: { engine, images: [{ title, image, thumbnail, link }], hasNext }. link: the page it's on. */
+export async function imageSearch(query, page = 1) {
+  const { engine, body } = await askEngines("/images/search", "/images/search", { query, page });
+  const images = (body.images ?? [])
+    .filter((i) => i?.image || i?.thumbnail)
+    // (a string has a .link() method of its own: check the type, don't just reach for .link)
+    .map((i) => ({ title: str(i.title), image: str(i.image), thumbnail: linkOf(i.thumbnail), link: str(i.link) ?? linkOf(i.source) }));
+  return { engine, images, hasNext: hasNext(body) };
+}
+
+/** News (DuckDuckGo only): { articles: [{ title, link, source, ago, excerpt }], hasNext }. */
+export async function newsSearch(query, page = 1) {
+  const body = await getJson("/v1/duckduckgo/news/search", { query, page });
+  const articles = (body.articles ?? [])
+    .filter((a) => a?.link)
+    .map((a) => ({ title: str(a.title) ?? a.link, link: a.link, source: str(a.source), ago: str(a.published_ago), excerpt: str(a.excerpt) }));
+  return { engine: "duckduckgo", articles, hasNext: hasNext(body) };
+}
+
+/** Videos from the whole web: { engine, videos: [{ title, link, by, duration, views }], hasNext }. */
+export async function videoSearch(query, page = 1) {
+  const { engine, body } = await askEngines("/videos/search", "/videos/search", { query, page });
+  const videos = (body.videos ?? [])
+    .filter((v) => v?.link)
+    .map((v) => ({
+      title: str(v.title) ?? v.link,
+      link: v.link,
+      by: str(v.uploader) ?? str(v.channel?.name) ?? str(v.channel) ?? str(v.publisher) ?? str(v.host?.name) ?? str(v.domain),
+      duration: str(v.duration) ?? (v.duration_seconds ? clock(v.duration_seconds) : null),
+      views: typeof v.views === "number" ? v.views : null,
+    }));
+  return { engine, videos, hasNext: hasNext(body) };
+}
+
+const clock = (s) => {
+  const t = Math.round(s);
+  const h = Math.floor(t / 3600);
+  const m = Math.floor((t % 3600) / 60);
+  const sec = String(t % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`;
+};
+
+/** Places (DuckDuckGo): near a point (latitude + longitude) or a named place in the query. */
+export async function placesSearch({ query, latitude = null, longitude = null }) {
+  const params = { query, ...(latitude != null && longitude != null ? { latitude, longitude } : {}) };
+  const body = await getJson("/v1/duckduckgo/places/search", params);
+  const places = (body.places ?? [])
+    .filter((p) => p?.name)
+    .map((p) => ({
+      name: p.name,
+      rating: typeof p.rating === "number" ? p.rating : null,
+      reviews: typeof p.review_count === "number" ? p.review_count : null,
+      category: str(p.category),
+      address: str(p.address) ?? str(p.full_address),
+      phone: str(p.display_phone) ?? str(p.phone),
+      website: str(p.website),
+      openNow: typeof p.hours?.is_open_now === "boolean" ? p.hours.is_open_now : null,
+      lat: p.coordinates?.latitude ?? p.latitude ?? null,
+      lng: p.coordinates?.longitude ?? p.longitude ?? null,
+      link: str(p.link),
+    }));
+  return { engine: "duckduckgo", places };
+}
+
 function fileNameFrom(res, fallback) {
   const cd = res.headers.get("content-disposition") ?? "";
   const star = /filename\*=UTF-8''([^;]+)/i.exec(cd);
@@ -229,17 +332,20 @@ export async function downloadToFile({ link, item, quality, format, maxBytes, fa
   return saveResponse(res, maxBytes, fallbackName);
 }
 
-/** Downloads a plain file link (a backup source's stream) to a temp file, like downloadToFile. */
-export async function downloadUrlToFile({ url, maxBytes, fallbackName }) {
+/**
+ * Downloads a plain file link (a backup source's stream, a picture) to a temp file, like downloadToFile.
+ * accept: a pattern the content-type must match (e.g. /^image\//), else it's refused.
+ */
+export async function downloadUrlToFile({ url, maxBytes, fallbackName, timeoutMs = DOWNLOAD_TIMEOUT_MS, accept = null }) {
   let res;
   try {
-    res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) });
+    res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(timeoutMs) });
   } catch (err) {
     throw networkError(err);
   }
-  if (!res.ok) {
+  if (!res.ok || (accept && !accept.test(res.headers.get("content-type") ?? ""))) {
     await res.body?.cancel();
-    throw new ApiError("download_failed", `The file link answered ${res.status}`, res.status);
+    throw new ApiError("download_failed", `The file link answered ${res.status} (${res.headers.get("content-type") ?? "no type"})`, res.status);
   }
   return saveResponse(res, maxBytes, fallbackName);
 }

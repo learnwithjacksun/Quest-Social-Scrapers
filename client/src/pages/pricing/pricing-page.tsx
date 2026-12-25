@@ -9,6 +9,7 @@ import { useTitle } from '@/lib/use-title'
 const INCLUDED = [
   'Every endpoint: profiles, posts, comments and search',
   'TikTok, YouTube, X, Instagram and Threads',
+  'Web, image, video, news and places search (DuckDuckGo and Yandex)',
   'Media downloads and ZIP bundles',
   'Background jobs with webhooks and CSV / NDJSON export',
   'Up to 5 named API keys',

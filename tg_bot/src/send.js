@@ -26,12 +26,29 @@ export function qualityCandidates(item, maxBytes) {
   return out;
 }
 
-/** A browser link for the smallest version of the item (signed, valid 30 minutes). */
+const shortSide = (q) => (q.width && q.height ? Math.min(q.width, q.height) : Number(/(\d{3,4})p/.exec(q.label ?? q.id ?? "")?.[1]) || 0);
+
+/** An item's qualities, highest resolution first (then the bigger file: better bitrate). */
+export function qualityOrder(item) {
+  return [...(item.qualities ?? [])].sort((a, b) => shortSide(b) - shortSide(a) || (b.size_bytes ?? 0) - (a.size_bytes ?? 0));
+}
+
+/** "1080p · H.265 (smaller; some players can't play it)" -> "1080p · H.265", for buttons. */
+export const shortLabel = (q) => String(q.label || q.id || "Default").split(" (")[0];
+
+/** "10.2 MB", or null when the size isn't known. */
+export function sizeLabel(q) {
+  if (!known(q)) return null;
+  const mb = q.size_bytes / 1024 / 1024;
+  return `${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB`;
+}
+
+/** The browser link of one quality (signed, valid 30 minutes). Backup qualities carry the stream link itself. */
+export const qualityLink = (q, item) => q?.url ?? absolute(q?.download_url ?? item.download_url);
+
+/** A browser link for the best version of the item. */
 export function linkFor(item) {
-  const sized = (item.qualities ?? []).filter(known).sort((a, b) => a.size_bytes - b.size_bytes);
-  const pick = sized[0] ?? item.qualities?.[0];
-  // backup qualities carry the stream link itself
-  return pick?.url ?? absolute(pick?.download_url ?? item.download_url);
+  return qualityLink(qualityOrder(item)[0], item);
 }
 
 const extFor = (kind) => (kind === "image" ? "jpg" : kind === "audio" ? "m4a" : "mp4");
@@ -39,12 +56,15 @@ const extFor = (kind) => (kind === "image" ? "jpg" : kind === "audio" ? "m4a" : 
 /**
  * Downloads one item, falling back to a lower quality when one turns out too big.
  * Returns the file, or { tooBig: item } when nothing fits (item: the one to link to).
+ * With `chosen` (a quality the person picked), only that one is tried: when it's too big the
+ * answer is { tooBig: item, quality: chosen }, so they get a link to exactly what they picked.
  * A YouTube download that fails at the gateway is retried once through the RapidAPI backup.
  */
-async function fetchItem(media, link, item, maxBytes) {
+async function fetchItem(media, link, item, maxBytes, chosen = null) {
   const fallbackName = `${media.platform}-${media.post?.id || "post"}-${item.index}.${extFor(item.kind)}`;
+  if (chosen && known(chosen) && chosen.size_bytes > maxBytes) return { tooBig: item, quality: chosen };
   try {
-    for (const q of qualityCandidates(item, maxBytes)) {
+    for (const q of chosen ? [chosen] : qualityCandidates(item, maxBytes)) {
       try {
         const name = fallbackName.replace(/\.\w+$/, `.${q?.ext ?? "mp4"}`);
         const file = q?.audioUrl
@@ -54,7 +74,10 @@ async function fetchItem(media, link, item, maxBytes) {
             : await downloadToFile({ link, item: item.index, quality: q?.id ?? null, maxBytes, fallbackName });
         return { ...file, item };
       } catch (err) {
-        if (err instanceof TooBigError) continue;
+        if (err instanceof TooBigError) {
+          if (chosen) return { tooBig: item, quality: chosen };
+          continue;
+        }
         throw err;
       }
     }
@@ -67,6 +90,7 @@ async function fetchItem(media, link, item, maxBytes) {
     const backup = await media.backup.catch(() => {
       throw err; // the backup couldn't help either: report the first problem
     });
+    // the backup has its own qualities: the picked one can't carry over, so the best that fits
     return fetchItem(backup, link, backup.items[0], maxBytes);
   }
 }
@@ -131,9 +155,10 @@ export function albums(items) {
 
 /**
  * Sends every item of the post. Files that don't fit even at the smallest quality become a link.
+ * quality: the one the person picked, for a post with one item (else the best that fits).
  * Returns { firstMessageId, sentFiles, links } so the caption can go below the media.
  */
-export async function sendPost({ api, chatId, link, media, maxBytes, replyTo, onProgress, keyboard = null }) {
+export async function sendPost({ api, chatId, link, media, maxBytes, replyTo, onProgress, keyboard = null, quality = null }) {
   // keyboard: buttons for the media message itself; only possible when the post is one file (albums can't carry any)
   const items = (media.items ?? []).filter((it) => ["video", "image", "audio"].includes(it.kind));
   let firstMessageId = null;
@@ -146,9 +171,9 @@ export async function sendPost({ api, chatId, link, media, maxBytes, replyTo, on
     try {
       for (const item of batch) {
         await onProgress?.(done, items.length);
-        const file = await fetchItem(media, link, item, maxBytes);
+        const file = await fetchItem(media, link, item, maxBytes, items.length === 1 ? quality : null);
         done += 1;
-        if (file.tooBig) tooBig.push(file.tooBig);
+        if (file.tooBig) tooBig.push(file);
         else files.push(file);
       }
       if (files.length) {
@@ -162,15 +187,14 @@ export async function sendPost({ api, chatId, link, media, maxBytes, replyTo, on
     }
   }
 
-  const links = tooBig.map((item) => ({ item, url: linkFor(item) }));
+  const links = tooBig.map(({ tooBig: item, quality: q }) => ({ item, quality: q ?? null, url: q ? qualityLink(q, item) : linkFor(item) }));
   if (links.length) {
-    const lines = links.map(({ item, url }) => `${items.length > 1 ? `#${item.index + 1} ` : ""}${url}`);
     const mb = Math.round(maxBytes / 1024 / 1024);
-    const msg = await api.sendMessage(
-      chatId,
-      say.tooBig(mb, lines.join("\n")),
-      { link_preview_options: { is_disabled: true } },
-    );
+    const picked = links.length === 1 && links[0].quality;
+    const text = picked
+      ? say.tooBigChosen([shortLabel(picked), sizeLabel(picked)].filter(Boolean).join(" · "), mb, links[0].url)
+      : say.tooBig(mb, links.map(({ item, url }) => `${items.length > 1 ? `#${item.index + 1} ` : ""}${url}`).join("\n"));
+    const msg = await api.sendMessage(chatId, text, { link_preview_options: { is_disabled: true }, ...(replyTo ? { reply_parameters: { message_id: replyTo, allow_sending_without_reply: true } } : {}) });
     firstMessageId ??= msg.message_id;
   }
   return { firstMessageId, sentFiles, links, keyboardAttached: Boolean(keyboard && items.length === 1 && sentFiles === 1) };

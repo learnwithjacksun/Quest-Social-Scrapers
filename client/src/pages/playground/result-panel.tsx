@@ -10,6 +10,14 @@ import { env } from '@/lib/env'
 
 type Tab = 'response' | 'unified' | 'code'
 
+/** The params for the next page: a cursor, or (search engines) the next page number. */
+function nextPage(env: RunEnvelope, pageable: boolean): Record<string, string> | null {
+  if (env.next_cursor) return { cursor: env.next_cursor }
+  const data = env.data as { current_page?: unknown; next?: unknown } | null
+  if (pageable && data && typeof data.current_page === 'number' && data.next) return { page: String(data.current_page + 1) }
+  return null
+}
+
 export function ResultPanel({
   platform,
   action,
@@ -27,7 +35,7 @@ export function ResultPanel({
   ranWith: Record<string, string> | undefined
   result: Exchange<RunEnvelope> | undefined
   running: boolean
-  onNextPage: (cursor: string) => void
+  onNextPage: (params: Record<string, string>) => void
 }) {
   const [tab, setTab] = useState<Tab>('response')
   const tabs: [Tab, string][] = [
@@ -52,7 +60,7 @@ export function ResultPanel({
         {result && <Meta result={result} />}
       </div>
       <div className="p-4">
-        {tab === 'response' && <ResponseTab result={result} running={running} onNextPage={onNextPage} />}
+        {tab === 'response' && <ResponseTab result={result} running={running} pageable={action.params.some((p) => p.name === 'page')} onNextPage={onNextPage} />}
         {tab === 'unified' && action.unified && (
           <UnifiedTab platform={platform.id} action={action} ranWith={ranWith} live={values} />
         )}
@@ -97,11 +105,13 @@ const HINTS: Record<string, string> = {
 function ResponseTab({
   result,
   running,
+  pageable,
   onNextPage,
 }: {
   result: Exchange<RunEnvelope> | undefined
   running: boolean
-  onNextPage: (cursor: string) => void
+  pageable: boolean
+  onNextPage: (params: Record<string, string>) => void
 }) {
   const [envelope, setEnvelope] = useState(false)
   if (running) return <p className="animate-pulse text-sm text-muted">Scraping… (some actions take several seconds)</p>
@@ -113,6 +123,7 @@ function ResponseTab({
   }
 
   const env = result.data as RunEnvelope
+  const next = nextPage(env, pageable)
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -122,10 +133,10 @@ function ResponseTab({
         </label>
         <span className="ml-auto flex gap-2">
           <CopyButton text={JSON.stringify(envelope ? env : env.data, null, 2)} label="Copy JSON" />
-          {env.next_cursor && (
+          {next && (
             <button
               type="button"
-              onClick={() => onNextPage(env.next_cursor!)}
+              onClick={() => onNextPage(next)}
               className="rounded bg-brand px-2.5 py-0.5 text-xs text-white hover:bg-brand-hover"
             >
               Next page →

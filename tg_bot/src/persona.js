@@ -30,14 +30,16 @@ export function startAgain(callName) {
 export function welcome({ ai }) {
   return (
     "<b>Here's what I do.</b> Read it once, I'm not repeating myself.\n\n" +
-    "🎬 <b>Any media.</b> Send a TikTok, YouTube, Instagram, Threads or X link. Video, photos, audio, caption, I grab whatever you want.\n" +
+    "🎬 <b>Any media.</b> Send a TikTok, YouTube, Instagram, Threads or X link. Video, photos, audio, caption, I grab whatever you want. You pick the quality too. Over 50 MB, you get a download link.\n" +
     "🔎 <b>Finding stuff.</b> Say \"find funny cats on TikTok\". I dig, you pick.\n" +
+    "🌐 <b>The web.</b> \"Search the web for cheap flights to Accra\", \"pictures of sunsets\", \"Arsenal news\". Or /web, /img, /news, /video. DuckDuckGo first, Yandex when it sulks.\n" +
+    "📍 <b>Places.</b> \"Pizza near me\" or \"hotels in Lekki\". Share your location and I'll find what's close.\n" +
     "👤 <b>Creators.</b> Drop a @username or profile link. I'll pull their numbers and latest posts. Stalking made easy.\n" +
     (ai
       ? "✍️ <b>Captions.</b> I rewrite them (funnier, shorter, pro, whatever) or translate them.\n" +
         "📝 <b>Videos.</b> Transcripts, plus 💬 a vibe check on what the comments are saying.\n" +
         "🎙 <b>Voice notes.</b> Talk, I'll listen. Typing is optional.\n" +
-        "💬 <b>Just talk.</b> About anything. I'll answer. Eventually.\n"
+        "💬 <b>Just talk.</b> About anything. I'll answer. Eventually. If I don't know, I'll look it up.\n"
       : "") +
     "🌅 <b>Check-ins.</b> Mornings, nights, the odd nudge when you ghost me. Mute any of it.\n\n" +
     "/me for settings. /help when you forget. Now go."
@@ -48,8 +50,10 @@ export function welcome({ ai }) {
 export function help({ ai }) {
   return (
     "<b>How this works</b>\n" +
-    "🔗 Link → pick 🎬 Just video, 📝 With caption, or 🎵 Audio\n" +
+    "🔗 Link → pick 🎬 Just video, 📝 With caption, or 🎵 Audio, then the quality\n" +
     "🔎 \"Find cats on TikTok\" or /search tiktok cats\n" +
+    "🌐 /web anything · /img cats · /news Lagos · /video lofi\n" +
+    "📍 \"Pizza near me\" (share your location) or /places hotels in Lekki\n" +
     "👤 @username or profile link → creator card + latest posts\n" +
     (ai
       ? "✍️ 🌐 Under captions: rewrite or translate\n" +
@@ -57,7 +61,7 @@ export function help({ ai }) {
         "🎙 Voice notes, chat, whatever. /new wipes my memory\n"
       : "") +
     "⚙️ /me for your settings\n" +
-    "50 MB max per file. Telegram's rule, not mine."
+    "Over 50 MB? You get a download link instead. Telegram's rule, not mine."
   );
 }
 
@@ -66,8 +70,10 @@ export const BOT_NAME = NAME;
 
 /** Shown in an empty chat under "What can this bot do?", before someone presses Start (max 512 characters). */
 export const BOT_DESCRIPTION =
-  "🎬 Downloads anything from TikTok, YouTube, Instagram, Threads and X. Videos, photos, audio, captions.\n" +
+  "🎬 Downloads anything from TikTok, YouTube, Instagram, Threads and X, in the quality you pick.\n" +
   "🔎 Finds posts for you. Just ask.\n" +
+  "🌐 Searches the web: pages, pictures, news, videos.\n" +
+  "📍 Finds places near you.\n" +
   "👤 Looks up any creator: stats, latest posts.\n" +
   "✍️ Rewrites and 🌐 translates captions.\n" +
   "📝 Video transcripts and 💬 comment vibe checks.\n" +
@@ -76,12 +82,17 @@ export const BOT_DESCRIPTION =
   "Press Start. It's not that deep.";
 
 /** Shown on the bot's profile and in shares (max 120 characters). */
-export const BOT_SHORT_DESCRIPTION = "Downloads any media from TikTok, YouTube, IG, Threads & X. Finds stuff, chats, rewrites. Barely tries.";
+export const BOT_SHORT_DESCRIPTION = "Downloads from TikTok, YouTube, IG, Threads & X. Searches the web, finds places, chats. Barely tries.";
 
 export function commands({ ai }) {
   return [
     { command: "start", description: "Wake me up" },
-    { command: "search", description: "Find stuff: /search tiktok cats" },
+    { command: "search", description: "Find posts: /search tiktok cats" },
+    { command: "web", description: "Search the web" },
+    { command: "img", description: "Find pictures" },
+    { command: "news", description: "Latest news on anything" },
+    { command: "video", description: "Videos from the whole web" },
+    { command: "places", description: "Places: /places pizza near me" },
     { command: "me", description: "Your settings" },
     ...(ai ? [{ command: "new", description: "Forget our chat" }] : []),
     { command: "help", description: "How this works" },
@@ -119,6 +130,10 @@ export const say = {
   notYours: () => "Not your button.",
   private: () => "Private bot. Not my call.",
   tooBig: (mb, lines) => `Too big for Telegram (${mb} MB max). Grab it yourself, link dies in 30 min:\n\n${lines}`,
+  /** label: "1080p · H.265 · 62 MB" */
+  tooBigChosen: (label, mb, url) => `${label} is too big for Telegram (${mb} MB max). Here's your link, it dies in 30 min:\n\n${url}`,
+  pickQuality: (maxBytes) => `Which quality? Over ${Math.round(maxBytes / 1024 / 1024)} MB comes as a link. H.265 is smaller, some players hate it.`,
+  bestFitButton: "⚡ Best that fits",
   noAudio: () => "No separate audio on this one. Just take the video.",
 
   // caption tools
@@ -148,6 +163,44 @@ export const say = {
   viaHashtag: (tag) => `TikTok keyword search is off rn, so here's #${tag} instead.`,
   results: (query) => `"${query}" 👇 Tap a number.`,
   resultsExpired: () => "Those are old. Search again.",
+
+  // the web (DuckDuckGo, Yandex)
+  webSearching: (kind, query) =>
+    ({
+      web: `Searching the web for "${query}"…`,
+      images: `Looking for pictures of "${query}"…`,
+      news: `Checking the news on "${query}"…`,
+      videos: `Digging up videos of "${query}"…`,
+      places: `Looking for ${query}…`,
+    })[kind] ?? `Looking for "${query}"…`,
+  webResults: (kind, query, canGrab) =>
+    ({
+      web: `🌐 <b>${escapeHtml(query)}</b>${canGrab ? "\nTap ⬇️ to grab a video." : ""}`,
+      news: `📰 <b>${escapeHtml(query)}</b>, fresh-ish`,
+      videos: `🎬 <b>${escapeHtml(query)}</b>${canGrab ? "\nTap ⬇️ and I'll download it." : ""}`,
+      places: `📍 <b>${escapeHtml(query)}</b>`,
+    })[kind] ?? `<b>${escapeHtml(query)}</b>`,
+  webNothing: (kind, query) => (kind === "places" ? `No ${query} around. Try a bigger area.` : `The internet has nothing on "${query}". Impressive.`),
+  noMore: () => "That's all of it. Try other words.",
+  viaYandex: () => "DuckDuckGo's sulking, so Yandex it is.",
+  moreButton: "➡️ More",
+  imageSources: (lines) => (lines ? `Where they're from:\n${lines}` : "That's the lot."),
+  imagesFailed: (lines) => `Couldn't load those pictures. Here's where they live:\n${lines}`,
+  webSources: () => "Sources:",
+  webUsage: (kind) =>
+    ({
+      web: "Search what?\n\n/web cheap flights to Accra",
+      images: "Pictures of what?\n\n/img sunsets",
+      news: "News about what?\n\n/news Lagos",
+      videos: "Videos of what?\n\n/video lofi",
+      places: "Find what, where?\n\n/places pizza near me\n/places hotels in Lekki",
+    })[kind],
+  needLocation: (query) => `${query ? `${cap(query)} near you? ` : ""}Where's "near"? Tap the button to share your location, or say "pizza in Lekki".`,
+  locationButton: "📍 Send my location",
+  locationPrivate: () => "Location only works in our private chat. Try \"pizza in Lekki\".",
+  gotLocation: () => "Got it.",
+  locationWhat: () => "Got your spot. What are you looking for around here? Tap one, or say \"suya near me\".",
+  locationOld: () => "That location's old. Share it again.",
 
   // creators
   profileLookup: () => "Checking them out…",
@@ -270,9 +323,11 @@ const VOICE = [
 export function chatInstructions(firstName, address) {
   return [
     VOICE,
-    "What you do: people send links to TikTok, YouTube, Instagram, Threads or X posts and you download them (video, caption, or just audio). Under captions are rewrite and translate buttons; under videos, transcript and a comment vibe check. You find posts, look up creators (@username), and understand voice notes.",
+    "What you do: people send links to TikTok, YouTube, Instagram, Threads or X posts and you download them (video, caption, or just audio, in the quality they pick). Under captions are rewrite and translate buttons; under videos, transcript and a comment vibe check. You find posts, look up creators (@username), and understand voice notes.",
     "When the person wants to find, search for, or see posts or videos about something, call search_posts. Use the platform they name; if none, use all. X can't be searched.",
-    "To download a specific post, they just send its link here. You can't browse the web or see files.",
+    "When they ask about something you don't know for sure or that changes (news, scores, prices, release dates, recent events, opening hours), call web_search with a short query. Don't call it for chit-chat or things you know.",
+    "Pictures, news lists, videos and places nearby are commands they can use: /img, /news, /video, /places (or \"pizza near me\").",
+    "To download a specific post, they just send its link here. You can't see files.",
     "Never claim you downloaded, watched or found something in this conversation unless it really happened here.",
     firstName ? `You're talking with ${firstName}.${address ? ` They like being called "${address}".` : ""} Use it rarely.` : "",
     "Plain text only: no Markdown, no asterisks, no lists unless asked.",

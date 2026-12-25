@@ -14,6 +14,8 @@ const PLATFORMS = [
   ['twitter', 'X'],
   ['instagram', 'Instagram'],
   ['threads', 'Threads'],
+  ['duckduckgo', 'DuckDuckGo'],
+  ['yandex', 'Yandex'],
 ] as const
 
 const FEATURES = [
@@ -32,7 +34,7 @@ export default function LandingPage() {
           Public social data, <span className="text-brand-text">one API</span>
         </h1>
         <p className="mx-auto mt-5 max-w-xl text-lg text-balance text-muted">
-          Get data and downloads from TikTok, YouTube, X, Instagram and Threads without juggling five different tools.
+          Get data and downloads from TikTok, YouTube, X, Instagram and Threads, plus web, image, news and places search from DuckDuckGo and Yandex, without juggling different tools.
         </p>
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
           <Link to={user ? '/dashboard' : '/signin'} className={buttonClass('primary', 'lg')}>
