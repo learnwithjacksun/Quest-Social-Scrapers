@@ -256,6 +256,8 @@ const ERRORS = {
   unauthorized: "My keys are acting up. Tell the owner.",
   network: "Can't reach my stuff rn.",
   download_failed: "Download died halfway. Send it again.",
+  // the gateway doesn't have that route (e.g. web search before the server got the search engines)
+  route_not_found: "That's not switched on at my end yet. Tell the owner to update the server.",
 };
 
 export function errorLine(code, message) {
